@@ -1,0 +1,17 @@
+node_modules/
+dist/
+release/
+qa-results/
+*.log
+build-tools/
+.env
+.env.*
+.codex/
+auth.json
+config.toml
+luneta.json
+profiles.bin*
+workspace.bin*
+*.pem
+*.pfx
+*.key

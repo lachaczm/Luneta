@@ -1,0 +1,694 @@
+/* Mode colors are scoped to the chat and its settings preview. */
+.chat[data-effort='low'],
+.choice-row[data-level='low'] {
+  --fx-tone: #969fb2;
+}
+.chat[data-effort='medium'],
+.choice-row[data-level='medium'] {
+  --fx-tone: #42bc8e;
+}
+.chat[data-effort='high'],
+.choice-row[data-level='high'] {
+  --fx-tone: #5da3ed;
+}
+.chat[data-effort='xhigh'],
+.choice-row[data-level='xhigh'] {
+  --fx-tone: #c478e9;
+}
+.chat[data-effort='max'],
+.choice-row[data-level='max'] {
+  --fx-tone: #e379a4;
+}
+.choice-row[data-level='ultra'],
+.chat[data-effort='ultra'],
+.chat:has(.fx-state[data-live='ultra']),
+.fx-cinema[data-mode='ultra'],
+.fx-signal[data-mode='ultra'] {
+  --fx-tone: #4ddffc;
+  --fx-second: #a989ff;
+  --fx-deep: #223aaf;
+}
+.choice-row[data-level='persistent'],
+.chat[data-effort='persistent'],
+.chat:has(.fx-state[data-live='persistent']),
+.fx-cinema[data-mode='persistent'],
+.fx-signal[data-mode='persistent'] {
+  --fx-tone: #ffd177;
+  --fx-second: #bd94ff;
+  --fx-deep: #9d4311;
+}
+#app.light .choice-row[data-level],
+#app.light .chat {
+  --fx-ink: color-mix(in srgb, var(--fx-tone, var(--accent)) 57%, #101242);
+}
+#app.dark .choice-row[data-level],
+#app.dark .chat {
+  --fx-ink: color-mix(in srgb, var(--fx-tone, var(--accent)) 87%, white);
+}
+.chat[data-effort] .selector.effort svg:first-child {
+  color: var(--fx-ink);
+}
+.chat:is([data-effort='ultra'], [data-effort='persistent']) .selector.effort {
+  background-color: color-mix(in srgb, var(--fx-tone) 6%, var(--card));
+  border-color: color-mix(in srgb, var(--fx-tone) 36%, var(--strong));
+}
+.chat:is([data-effort='ultra'], [data-effort='persistent']) .selector.effort > span {
+  background: linear-gradient(
+    105deg,
+    var(--fx-ink) 15%,
+    color-mix(in srgb, var(--fx-second) 52%, var(--fg)) 84%
+  );
+  color: transparent;
+  background-clip: text;
+  font-weight: 620;
+}
+.chat:has(.fx-state[data-play='select']) .selector.effort {
+  animation: fx-spark 0.5s ease-out both;
+}
+.chat:has(.fx-state[data-play='select'][data-particles='true']) .selector.effort::before {
+  content: '';
+  position: absolute;
+  border-radius: 100%;
+  top: 50%;
+  left: 18px;
+  width: 3px;
+  height: 3px;
+  background: transparent;
+  box-shadow:
+    -17px -12px var(--fx-tone),
+    -10px 16px var(--fx-second),
+    18px 11px var(--fx-tone),
+    11px -17px var(--fx-second),
+    -28px 6px var(--fx-tone),
+    -6px -18px var(--fx-second);
+  pointer-events: none;
+  animation: fx-spray 0.5s ease-out both;
+}
+.chat[data-effort='persistent']:has(.fx-state[data-play='select']) .selector.effort > svg:first-child path {
+  stroke-dasharray: 72;
+  animation: fx-draw 0.49s ease-out;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chat:has(.fx-state[data-still='false'][data-low='false']):is(
+      [data-effort='medium'],
+      [data-effort='high'],
+      [data-effort='xhigh'],
+      [data-effort='max']
+    )
+    .selector.effort {
+    background-image: linear-gradient(
+      110deg,
+      transparent 20%,
+      color-mix(in srgb, var(--fx-tone) 18%, transparent) 48%,
+      transparent 72%
+    );
+    background-size: 240% 100%;
+    background-position: 50% center;
+    transition:
+      background-position 0.4s ease,
+      border-color 0.4s ease;
+    border-color: color-mix(in srgb, var(--fx-tone) 26%, var(--strong));
+  }
+  .chat[data-effort='medium'] .selector.effort svg:first-child {
+    filter: drop-shadow(0 0 3px color-mix(in srgb, var(--fx-tone) 45%, transparent));
+  }
+  .chat[data-effort='high'] .selector.effort:hover {
+    background-position: 75% center;
+  }
+  .chat:has(.fx-state[data-still='false'][data-low='false'])[data-effort='xhigh'] .selector.effort {
+    animation: fx-flow 5s linear infinite;
+  }
+  .chat:has(.fx-state[data-still='false'][data-low='false'])[data-effort='max'] .selector.effort {
+    animation: fx-glow 3.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes fx-flow {
+  from {
+    background-position: 100% center;
+  }
+  to {
+    background-position: 0 center;
+  }
+}
+@keyframes fx-glow {
+  to {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--fx-tone) 20%, transparent);
+    background-position: 80% center;
+  }
+}
+@keyframes fx-draw {
+  from {
+    stroke-dashoffset: 72;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fx-spray {
+  from {
+    transform: scale(0.2);
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+@keyframes fx-spark {
+  40% {
+    transform: translateY(-2px) scale(1.055);
+    box-shadow: 0 0 16px color-mix(in srgb, var(--fx-tone) 52%, transparent);
+  }
+}
+@property --fx-sweep {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+.chat:has(.fx-state[data-border='true']:is([data-live], [data-play='select'])) .composer {
+  position: relative;
+  border-color: color-mix(in srgb, var(--fx-tone) 35%, var(--strong));
+}
+.chat:has(.fx-state[data-border='true']:is([data-live], [data-play='select'])) .composer::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--fx-sweep),
+    transparent 7%,
+    var(--fx-tone) 28%,
+    transparent 43% 58%,
+    var(--fx-second) 80%,
+    transparent 97%
+  );
+  mask:
+    linear-gradient(black, black) content-box,
+    linear-gradient(black, black);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: fx-sweep 12s linear infinite;
+  opacity: 0.72;
+}
+.chat:has(.fx-state[data-play='select']) .composer::after {
+  animation: fx-sweep 0.5s ease-out both;
+  opacity: 1;
+}
+@keyframes fx-sweep {
+  to {
+    --fx-sweep: 360deg;
+  }
+}
+.chat .runline .running:has(.fx-signal),
+.chat-head .agent:has(.fx-signal) {
+  position: relative;
+}
+.chat .runline .running:has(.fx-signal) {
+  width: 24px;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.chat .runline .running:has(.fx-signal) > i,
+.chat-head .agent:has(.fx-signal) > i {
+  display: none;
+}
+.fx-signal {
+  width: 24px;
+  height: 24px;
+  color: var(--fx-ink);
+  overflow: visible;
+  pointer-events: none;
+}
+.fx-signal .fx-orbit {
+  animation: fx-orbit 6s linear infinite;
+}
+.fx-orbit,
+.fx-spin,
+.fx-pulse,
+.fx-nova,
+.fx-ribbon {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fx-signal .fx-satellite {
+  animation: fx-appear 0.48s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fx-signal .fx-comet {
+  animation: fx-track 3.4s linear infinite;
+}
+.fx-signal.done {
+  width: 15px;
+  height: 15px;
+  color: #dfa533;
+  animation: fx-appear 0.32s ease-out;
+}
+.fx-signal.done path {
+  stroke-dasharray: 1;
+  animation: fx-done 0.32s 0.28s ease-out both;
+}
+@keyframes fx-done {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fx-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes fx-appear {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  70% {
+    scale: 1.18;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes fx-track {
+  to {
+    stroke-dashoffset: -100;
+  }
+}
+
+/* The scene covers the transcript alone. The stop button and composer stay usable. */
+.fx-cinema {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  user-select: none;
+  isolation: isolate;
+  container-type: size;
+  clip-path: inset(0 0 -74px 0);
+  color: #fff;
+  display: block;
+  --fx-time: 1500ms;
+}
+.fx-cinema[data-mode='persistent'] {
+  --fx-time: 1700ms;
+}
+.fx-cosmos {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 48% 57% at 40% 47%,
+      color-mix(in srgb, var(--fx-deep) 29%, transparent),
+      transparent
+    ),
+    radial-gradient(ellipse 53% 64% at 65% 42%, #4928a541, transparent),
+    linear-gradient(140deg, #06071af7, #0c0c2dfb 48%, #040619f8);
+  animation: fx-space var(--fx-time) ease-in-out both;
+}
+.fx-cosmos::before {
+  position: absolute;
+  inset: 0;
+  content: '';
+  opacity: 0.63;
+  background:
+    radial-gradient(1px 1px at 45% 81%, white, transparent) 0 0 / 61px 67px,
+    radial-gradient(1.5px 1.5px at 17% 33%, var(--fx-second), transparent) 0 0 / 93px 109px,
+    radial-gradient(1.3px 1.3px at 71% 43%, var(--fx-tone), transparent) 0 0 / 135px 103px;
+  mask: radial-gradient(ellipse at 50% 46%, transparent, #000 62%, transparent);
+}
+.fx-cosmos canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mix-blend-mode: screen;
+}
+.fx-stage,
+.fx-light,
+.fx-flare,
+.fx-name {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  translate: -50% -50%;
+}
+.fx-stage {
+  width: min(76cqw, 111cqh, 420px);
+  aspect-ratio: 420/236;
+  animation: fx-stage var(--fx-time) ease-in-out both;
+}
+.fx-stage svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+.fx-light {
+  width: min(90cqw, 125cqh, 480px);
+  aspect-ratio: 1.55;
+  background: radial-gradient(ellipse, #fff 1%, var(--fx-tone) 10%, var(--fx-deep) 29%, transparent 67%);
+  opacity: 0.67;
+  mix-blend-mode: screen;
+  transform: rotate(-17deg);
+  animation: fx-light var(--fx-time) ease-out both;
+}
+.fx-flare {
+  width: min(101cqw, 650px);
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent 3%,
+    var(--fx-tone),
+    white 45% 55%,
+    var(--fx-second),
+    transparent 97%
+  );
+  box-shadow: 0 0 12px var(--fx-tone);
+  mask: linear-gradient(90deg, transparent, #000 38% 62%, transparent);
+  animation: fx-flare var(--fx-time) ease-in-out both;
+}
+.fx-cinema .fx-name {
+  top: calc(44% + min(22cqw, 31cqh, 123px));
+  line-height: 1.25;
+  letter-spacing: 0.19em;
+  text-indent: 0.19em;
+  font-size: clamp(12px, min(4.5cqw, 6.2cqh), 24px);
+  white-space: nowrap;
+  font-weight: 340;
+  color: #f5f5ff;
+  text-shadow: 0 0 13px #acb7fb73;
+  animation: fx-name var(--fx-time) ease-out both;
+}
+.fx-cinema .fx-name strong {
+  font-weight: 740;
+  background: linear-gradient(119deg, var(--fx-tone), #fff 53%, var(--fx-second));
+  color: transparent;
+  background-clip: text;
+}
+@keyframes fx-space {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  19%,
+  74% {
+    opacity: 1;
+  }
+}
+@keyframes fx-light {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.1;
+  }
+  34% {
+    opacity: 0.45;
+    scale: 0.7;
+  }
+  52% {
+    opacity: 0.93;
+    scale: 1.3;
+  }
+  75% {
+    opacity: 0.49;
+    scale: 1;
+  }
+}
+@keyframes fx-flare {
+  0%,
+  40%,
+  88%,
+  100% {
+    scale: 0 1;
+    opacity: 0;
+  }
+  57% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  73% {
+    scale: 0.9 1;
+    opacity: 0.32;
+  }
+}
+@keyframes fx-name {
+  0%,
+  43% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.92);
+    filter: blur(4px);
+  }
+  56%,
+  81% {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  95%,
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+@keyframes fx-stage {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  27% {
+    opacity: 1;
+    transform: scale(0.89);
+  }
+  47% {
+    transform: scale(0.79);
+  }
+  55% {
+    transform: scale(1.09);
+  }
+  66%,
+  76% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  97% {
+    opacity: 0.84;
+    transform: translate(var(--fx-x, 0), var(--fx-y, 0)) scale(0.075);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx-x, 0), var(--fx-y, 0)) scale(0.04);
+  }
+}
+.fx-nova {
+  filter: drop-shadow(0 0 8px #3ab5ffad);
+  animation: fx-nova 1.5s ease-out both;
+}
+.fx-spin {
+  animation: fx-orbit 3s cubic-bezier(0.27, 0.65, 0.45, 1) both;
+}
+.fx-pulse {
+  animation: fx-pulse 1.5s ease-out both;
+}
+@keyframes fx-nova {
+  0%,
+  14% {
+    opacity: 0.12;
+    scale: 0.35;
+    rotate: -56deg;
+  }
+  43% {
+    opacity: 1;
+    scale: 1;
+    rotate: -4deg;
+  }
+  80%,
+  100% {
+    rotate: 5deg;
+  }
+}
+@keyframes fx-pulse {
+  0%,
+  45% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  50% {
+    opacity: 1;
+    scale: 0.76;
+  }
+  79%,
+  100% {
+    opacity: 0;
+    scale: 2.7;
+  }
+}
+.fx-cinema[data-mode='persistent'] .fx-stage {
+  animation-name: fx-infinity-stage;
+}
+.fx-cinema[data-mode='persistent'] .fx-light {
+  transform: rotate(4deg);
+  width: min(95cqw, 108cqh, 442px);
+  aspect-ratio: 2.2;
+}
+.fx-cinema[data-mode='persistent'] .fx-name {
+  animation-delay: 100ms;
+}
+.fx-streams {
+  stroke-dasharray: 43 57;
+  filter: drop-shadow(0 0 4px currentColor);
+  animation: fx-stream 1.7s ease-in-out both;
+}
+.fx-streams ellipse:last-child {
+  scale: -1 1;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.fx-stage .fx-ribbon {
+  filter: drop-shadow(0 0 8px #ffb950a3);
+  animation: fx-ribbon 1.7s ease-out both;
+}
+.fx-stage .fx-comet {
+  filter: drop-shadow(0 0 6px #fffadb);
+  animation: fx-track 0.92s linear infinite;
+}
+@keyframes fx-infinity-stage {
+  0%,
+  12% {
+    opacity: 0;
+    scale: 0.8;
+  }
+  24%,
+  70% {
+    opacity: 1;
+    scale: 1;
+    transform: none;
+  }
+  97% {
+    opacity: 0.84;
+    transform: translate(var(--fx-x, 0), var(--fx-y, 0)) scale(0.09);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--fx-x, 0), var(--fx-y, 0)) scale(0.04);
+  }
+}
+@keyframes fx-stream {
+  0%,
+  11% {
+    opacity: 0;
+    stroke-dashoffset: 125;
+  }
+  24% {
+    opacity: 1;
+  }
+  52% {
+    opacity: 1;
+    stroke-dashoffset: -15;
+  }
+  66%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: -38;
+  }
+}
+@keyframes fx-ribbon {
+  0%,
+  30% {
+    opacity: 0;
+    scale: 0.82;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.05;
+  }
+  64%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.sky-twinkle {
+  animation: sky-twinkle 4.5s ease-in-out infinite;
+}
+.sky-shoot {
+  animation: sky-shoot 13s ease-out infinite;
+}
+.sky-shoot.second {
+  animation-delay: -8.1s;
+  animation-duration: 18s;
+}
+.sky-lens {
+  transform-box: fill-box;
+  transform-origin: 90% 90%;
+  animation: sky-lens 20s ease-in-out infinite;
+}
+@keyframes sky-twinkle {
+  0%,
+  100% {
+    opacity: 0.23;
+  }
+  56% {
+    opacity: 1;
+  }
+}
+@keyframes sky-shoot {
+  0% {
+    opacity: 0;
+    translate: 50px -30px;
+  }
+  2% {
+    opacity: 1;
+  }
+  7%,
+  100% {
+    opacity: 0;
+    translate: -62px 36px;
+  }
+}
+@keyframes sky-lens {
+  0%,
+  16%,
+  100% {
+    rotate: 0deg;
+  }
+  55%,
+  72% {
+    rotate: 5deg;
+  }
+}
+.chat:has(.fx-state[data-still='true'])
+  :is(.sky-twinkle, .sky-shoot, .sky-lens, .selector.effort, .selector.effort > svg path, .fx-signal *),
+.chat:has(.fx-state[data-low='true']) .composer::after {
+  animation: none !important;
+}
+.fx-cinema[data-low='true'] * {
+  animation: none !important;
+}
+.fx-cinema[data-low='true'] .fx-streams,
+.fx-cinema[data-low='true'] .fx-pulse,
+.fx-cinema[data-low='true'] .fx-flare {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-cinema *,
+  .fx-signal,
+  .fx-signal *,
+  .sky-twinkle,
+  .sky-shoot,
+  .sky-lens {
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .chat:is([data-effort='ultra'], [data-effort='persistent']) .selector.effort > span,
+  .fx-cinema .fx-name strong {
+    color: CanvasText;
+  }
+}

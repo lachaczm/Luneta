@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <title>Luneta 2.1 · Universal Edition · Instrukcja użytkownika</title>
+  <style>
+    :root{--bg:#0c101c;--panel:#141a2b;--line:#2d3650;--ink:#f0f4ff;--muted:#bbc8e3;--sky:#88d9ff;--gold:#ffd08b;--violet:#c4b9ff}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--muted);font:16px/1.64 'Segoe UI',sans-serif;overflow-wrap:anywhere}
+    .page{width:min(1060px,92%);margin:0 auto}
+    header{margin:32px auto 22px;border:1px solid #404e77;border-radius:24px;padding:clamp(24px,4.5vw,55px);position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 82% 10%,#264676 0,transparent 58%),linear-gradient(112deg,#161f39 28%,#283563 62%,#291f46)}
+    .brand,.eyebrow,footer{font-size:.82rem;letter-spacing:.09em;font-weight:650;text-transform:uppercase;color:var(--sky)}
+    .brand{display:flex;gap:12px;align-items:center;color:#e3ecff}
+    .brand svg{width:36px;height:36px;flex-shrink:0}
+    .orbit{width:48%;height:auto;position:absolute;right:-3%;top:50%;transform:translateY(-50%);z-index:-1}
+    h1,h2,h3,b,strong{color:var(--ink);font-weight:650}
+    h1,h2,h3{line-height:1.18;text-wrap:balance}
+    h1{font-size:clamp(2.65rem,6.2vw,4.75rem);margin:20px 0 12px;letter-spacing:-.06em}
+    h1 span{color:#a9dfff}
+    header p{max-width:57%;margin:0 0 26px;font-size:1.07rem;color:#d5def4}
+    .jump{display:inline-block;background:#d4ecff;color:#12244c;border-radius:10px;text-decoration:none;font-weight:650;padding:10px 18px}
+    .jump:hover{background:white}
+    a{color:var(--sky);text-underline-offset:.22em}
+    a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+    .layout{display:grid;grid-template-columns:210px minmax(0,1fr);gap:clamp(30px,6vw,80px);align-items:start}
+    nav{position:sticky;top:24px;padding:20px 0 8px;display:grid;gap:3px;max-height:calc(100vh - 48px);overflow:auto}
+    nav a{border-radius:9px;padding:8px 12px;display:flex;gap:14px;text-decoration:none;color:var(--muted);font-weight:550;font-size:.95rem;align-items:baseline}
+    nav a:hover,nav a:focus-visible{background:#222c48;color:var(--ink);outline-offset:-3px}
+    nav span{font:13px Consolas,monospace;color:var(--sky)}
+    nav .eyebrow{margin:0 0 8px 12px;color:#a4b3d4}
+    section{padding:34px 0 40px;scroll-margin:16px}
+    section+section{border-top:1px solid var(--line)}
+    section:target .eyebrow{color:var(--gold)}
+    h2{font-size:clamp(1.65rem,3vw,2.05rem);letter-spacing:-.035em;margin:6px 0 20px}
+    h3{font-size:1.14rem;margin:24px 0 7px;letter-spacing:-.01em}
+    p{margin:0 0 12px}
+    section>:last-child,article>:last-child,li>:last-child{margin-bottom:0}
+    ol{padding-left:1.45rem;margin:0}
+    li{padding-left:6px;margin-bottom:12px}
+    li::marker{color:var(--sky);font-weight:700}
+    code,kbd{font: .91em/1.5 Consolas,monospace;background:#20283f;color:#deebff;border-radius:5px;padding:1px 5px}
+    kbd{white-space:nowrap;border:1px solid #425070;box-shadow:0 1px #425070;display:inline-block}
+    .note,blockquote{margin:18px 0 0;border-radius:0 12px 12px 0;border-left:3px solid var(--violet);background:#1d2039;padding:15px 19px;color:#d8dbfa}
+    .note strong,blockquote strong{color:var(--violet)}
+    .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+    article{border-radius:16px;border:1px solid var(--line);padding:20px;background:var(--panel)}
+    article h3{display:flex;align-items:center;gap:10px;font-size:1.3rem;color:var(--sky);margin:0 0 12px}
+    article svg{width:30px;height:30px;flex:none}
+    .ultra{background:linear-gradient(135deg,#172f4c,#151d32);border-color:#345781}
+    .persistent{background:linear-gradient(135deg,#322431,#241f33);border-color:#614357}
+    .persistent h3{color:var(--gold)}
+    .shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;margin:0}
+    .shortcuts div{border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:baseline;justify-content:space-between;padding:10px 0;break-inside:avoid}
+    dt,dd{margin:0;font-size:.94rem}
+    footer{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding:21px 0 36px;color:var(--muted);font-size:.73rem}
+    @media(max-width:930px){.layout{display:block}nav{position:static;display:flex;flex-wrap:wrap;gap:6px;padding:0;max-height:none;overflow:visible}nav .eyebrow,nav span{display:none}nav a{font-size:.88rem;background:var(--panel);padding:6px 11px}}
+    @media(max-width:660px){.page{width:90%}header{margin-top:18px}header p{max-width:none;font-size:1rem}.orbit{opacity:.42;width:60%;right:-19%;top:18%}.brand{font-size:.73rem}.cards,.shortcuts{grid-template-columns:1fr}section{padding:26px 0}article{padding:16px}nav a{padding:6px 9px}}
+    @media print{
+      @page{margin:15mm}
+      :root{color-scheme:light;--ink:#17223e;--muted:#24334d;--sky:#21508a;--gold:#784b11;--violet:#423a81;--line:#bbc6da}
+      *{background:transparent!important;box-shadow:none!important}
+      body{font-size:10pt}.page{width:100%}.layout{display:block}nav,.jump,.orbit,footer a{display:none}
+      header{margin:0;padding:0;border:none}.brand,header p,h1 span,.note,blockquote{color:var(--muted)}
+      h1{font-size:28pt;margin:8px 0}header p{max-width:none;margin-bottom:8px}section{padding:15px 0}
+      h2{font-size:16pt;margin:3px 0 10px}h3{font-size:12pt;margin-top:12px}.eyebrow{font-size:9pt}
+      h1,h2,h3,.eyebrow{break-after:avoid}article,blockquote,.note,li,p{break-inside:avoid}
+      article,.note,blockquote{padding:10px}code,kbd{color:var(--ink);border-color:var(--line)}.shortcuts{display:block}.shortcuts div{padding:4px 0}
+    }
+  </style>
+</head>
+<body id="gora">
+  <div class="page">
+    <header>
+      <svg class="orbit" aria-hidden="true" viewBox="0 0 500 390" fill="none">
+        <defs>
+          <radialGradient id="aura"><stop stop-color="#95ebff" stop-opacity=".65"/><stop offset=".5" stop-color="#5287fb" stop-opacity=".5"/><stop offset="1" stop-color="#5554ff" stop-opacity="0"/></radialGradient>
+          <linearGradient id="planet" x2=".85" y2=".65"><stop stop-color="#d1ffff"/><stop offset=".32" stop-color="#68cbff"/><stop offset=".63" stop-color="#6657e1"/><stop offset="1" stop-color="#191b50"/></linearGradient>
+          <path id="star" d="M0 -9 Q1 -1 8 0 Q1 1 0 9 Q-1 1 -8 0 Q-1 -1 0 -9Z" fill="#d5efff"/>
+        </defs>
+        <circle cx="238" cy="200" r="183" fill="url(#aura)"/>
+        <g stroke="#bbdcff" stroke-opacity=".42" transform="rotate(-26 238 200)">
+          <ellipse cx="238" cy="200" rx="211" ry="95"/>
+          <ellipse cx="238" cy="200" rx="169" ry="64" stroke-dasharray="2 7"/>
+          <ellipse cx="238" cy="200" rx="143" ry="37"/>
+          <circle cx="238" cy="200" r="76" fill="url(#planet)"/>
+          <path d="M95 200 a143 37 0 0 0 286 0" stroke="#efffff" stroke-opacity=".9" stroke-width="2"/>
+          <circle cx="449" cy="200" r="10" fill="#ffcf87"/><circle cx="69" cy="200" r="6" fill="#9afff2"/>
+        </g>
+        <use href="#star" x="153" y="81"/><use href="#star" x="336" y="282"/><use href="#star" x="97" y="200"/>
+        <g fill="#d8eaff"><circle cx="226" cy="52" r="2"/><circle cx="126" cy="124" r="1.5"/><circle cx="393" cy="189" r="3"/><circle cx="60" cy="132" r="2"/><circle cx="312" cy="95" r="2.5"/><circle cx="212" cy="291" r="1.5"/><circle cx="160" cy="340" r="3"/><circle cx="416" cy="240" r="1.5"/></g>
+      </svg>
+      <div class="brand"><svg aria-hidden="true" viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="glass" x1="0.13" x2="0.83" y1="0" y2="1"><stop stop-color="#65D3FF"/><stop offset=".46" stop-color="#377CFF"/><stop offset="1" stop-color="#4338BB"/></linearGradient>
+<linearGradient id="night" x2="0.8" y2="1"><stop stop-color="#131a49"/><stop offset="1" stop-color="#285add"/></linearGradient>
+</defs>
+<rect x="4" y="4" width="248" height="248" rx="66" fill="url(#glass)"/>
+<circle cx="128" cy="127" r="87" fill="url(#night)"/>
+<path d="M136 43a86 86 0 1 0 76 103C148 192 76 99 136 43Z" fill="#fff"/>
+<path d="M174 35Q176 78 216 85Q176 89 174 133Q166 90 128 85Q166 77 174 35Z" fill="#a5faff"/>
+<circle cx="199" cy="122" r="6" fill="white"/>
+</svg> Universal Edition · Instrukcja</div>
+      <h1>Luneta <span>2.1</span></h1>
+      <p>Połącz własne API lub wybierz lokalny profil CLI. Otwórz projekt i śledź pracę agentów w jednym oknie.</p>
+      <a class="jump" href="#start">Pierwsze kroki ↓</a>
+    </header>
+    <div class="layout">
+      <nav aria-label="Spis treści">
+        <div class="eyebrow">W przewodniku</div>
+        <a href="#start"><span>01</span>Uruchamianie</a>
+        <a href="#astra"><span>02</span>Tryby i agenci</a>
+        <a href="#kolejka"><span>03</span>Kolejka zadań</a>
+        <a href="#materialy"><span>04</span>Załączniki</a>
+        <a href="#historia"><span>05</span>Historia i eksport</a>
+        <a href="#ustawienia"><span>06</span>Ustawienia i dane</a>
+        <a href="#pomoc"><span>07</span>Pomoc</a>
+        <a href="#skroty"><span>08</span>Skróty</a>
+      </nav>
+      <main>
+        <section id="start">
+          <div class="eyebrow">01 · Uruchamianie</div>
+          <h2>Od instalacji do pierwszej rozmowy</h2>
+          <p>Luneta zawiera środowisko aplikacji i Codex CLI. Na Windows 11 x64 potrzebujesz własnego dostępu do usługi AI. Wybierz jeden z dwóch sposobów uruchomienia.</p>
+          <div class="cards">
+            <article>
+              <h3>Instalator</h3>
+              <p>Uruchom <code>Luneta-2.1-Setup.exe</code>. Po instalacji otwórz <b>Luneta Universal</b> na pulpicie lub w menu Start.</p>
+              <p>Pliki aplikacji znajdują się w <code>%LOCALAPPDATA%\Programs\Luneta Universal</code>. Program instaluje się na bieżącym koncie Windows.</p>
+            </article>
+            <article>
+              <h3>Wersja ZIP</h3>
+              <p>Rozpakuj całe archiwum <code>Luneta-2.1-Portable.zip</code>. W folderze <code>Luneta-win32-x64</code> otwórz <b>Luneta.exe</b>. Zachowaj wszystkie sąsiednie pliki i foldery.</p>
+              <p>Oba warianty korzystają z <a href="#ustawienia">tych samych danych użytkownika</a>.</p>
+            </article>
+          </div>
+          <h3>Masz klucz od dostawcy?</h3>
+          <ol>
+            <li>Na ekranie powitalnym wybierz <b>Własne API</b>. W polu <b>Nazwa dostawcy</b> wpisz dowolną nazwę, po której rozpoznasz profil.</li>
+            <li>Podaj zaufany <b>Adres bazowy API</b> z dokumentacji dostawcy, np. <code>https://api.example.com/v1</code>. Zastąp ten przykład adresem swojej usługi. Pomiń końcówkę <code>/responses</code>, <code>/models</code> lub <code>/chat/completions</code>, dane logowania, parametry i fragmenty adresu. Wymagane są <b>Responses API</b> i HTTPS. Adresy HTTP są dozwolone dla <code>localhost</code>, <code>127.0.0.1</code> i <code>[::1]</code>.</li>
+            <li>Wklej własny <b>Klucz API</b> i wpisz identyfikator w polu <b>Model</b>. Możesz też kliknąć <b>Pobierz modele</b>. Luneta użyje klucza do pobrania listy od dostawcy. Sprawdź wybrany identyfikator i w razie potrzeby kliknij strzałkę w polu modelu.</li>
+            <li>Jeśli chcesz sprawdzić usługę, wybierz <b>Testuj połączenie</b>. Sprawdź model i adres. Dopiero przycisk <b>Wyślij test</b> wysyła krótkie polecenie. <strong>Dostawca może naliczyć opłatę.</strong> Ten krok można pominąć.</li>
+            <li>Kliknij <b>Zapisz i użyj</b>. Luneta zabezpieczy klucz na Twoim koncie Windows i otworzy pulpit.</li>
+          </ol>
+          <h3>Masz już działający profil CLI?</h3>
+          <p>Wybierz <b>Profil CLI</b>. Rozwiń listę <b>Wykryty profil CLI</b> i wskaż właściwą pozycję. W razie potrzeby użyj <b>Odśwież listę</b>. Sprawdź nazwę dostawcy i kliknij <b>Zapisz i użyj</b>. Luneta wykrywa lokalną konfigurację Codex CLI oraz opcjonalny profil Xingchi. Logowanie i historia wybranego profilu pozostają w CLI.</p>
+          <div class="note"><strong>Połączono</strong> w lewym dolnym rogu oznacza, że działa lokalny CLI. Dostęp do wybranego modelu, opłaty i limity zależą od dostawcy.</div>
+          <h3>Rozpocznij pracę</h3>
+          <p>Kliknij <b>Wybierz folder</b> i wskaż katalog projektu lub wybierz <b>Wznów z CLI</b>. Sprawdź model i dostępny poziom rozumowania. Wpisz zadanie i kliknij <b>Wyślij</b> albo naciśnij <kbd>Enter</kbd>. Nową linię dodasz przez <kbd>Shift + Enter</kbd>.</p>
+          <blockquote><strong>Wypróbuj na początek</strong><br>„Wyjaśnij, jak uruchomić ten projekt. Wskaż pliki z instrukcjami. Na razie niczego nie zmieniaj.”</blockquote>
+        </section>
+        <section id="astra">
+          <div class="eyebrow">02 · Tryby i agenci</div>
+          <h2>Kiedy model podzieli zadanie?</h2>
+          <p>Przy złożonym zadaniu poproś wprost o równoległą pracę. Możesz wskazać niezależne części projektu, oczekiwany wynik i sposób jego sprawdzenia. O uruchomieniu dodatkowych agentów decyduje model w ramach konfiguracji CLI. <b>Dostępność Ultra i Persistent zależy od modelu i profilu.</b> Oba efekty można podejrzeć w ustawieniach.</p>
+          <div class="cards">
+            <article class="ultra">
+              <h3><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="10" stroke-dasharray="2 3"/><path d="M16 1Q17 15 31 16Q17 17 16 31Q15 17 1 16Q15 15 16 1Z" fill="currentColor"/></svg>Ultra</h3>
+              <p>Wybierz do zadań, które można podzielić na części. Model obsługujący ten tryb, np. Astra, może delegować je automatycznie. Proste polecenie może wykonać sam.</p>
+              <p>Błękitny rozbłysk <b>Supernova</b> trwa 1,5 s. Sygnalizuje start zadania. Liczbę agentów sprawdź w panelu.</p>
+            </article>
+            <article class="persistent">
+              <h3><svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 16C22 6 30 7 30 16S22 26 16 16S2 6 2 16S10 26 16 16Z"/></svg>Persistent</h3>
+              <p>Wybierz przy długiej pracy nad jednym celem. Pozostaw Lunetę otwartą, dopóki zadanie trwa.</p>
+              <p>Złota animacja <b>Infinity</b> rysuje symbol nieskończoności przez 1,7 s. Udane zakończenie wyróżnia złoty pierścień przy włączonej ramce.</p>
+            </article>
+          </div>
+          <h3>Sprawdź, kto pracuje</h3>
+          <p>Otwórz prawy panel przez <kbd>Ctrl + J</kbd>, wybierz zadanie i zakładkę <b>Agenci</b>. Kliknij numer na orbicie lub wiersz na liście, aby zobaczyć status, przydział pracy, model, czas i wynik, o ile CLI je przekazał. Mapę możesz powiększyć.</p>
+          <p>Licznik obejmuje dodatkowych agentów zgłoszonych przez CLI w wybranym zadaniu, także w innych trybach. Pusta mapa oznacza, że Luneta nie otrzymała takich zdarzeń. <b>Brak potwierdzenia</b> oznacza, że nie dotarł końcowy status agenta.</p>
+          <h3>Kontroluj przebieg i zmiany</h3>
+          <p>W zakładce <b>Przebieg</b> wyszukaj lub przefiltruj zdarzenia i rozwiń polecenie, aby odczytać wynik. Jeśli CLI udostępni plan i liczbę tokenów, zobaczysz je nad listą. W zakładce <b>Zmiany</b> sprawdź status edycji i porównaj linie dodane (+) z usuniętymi (−).</p>
+          <p>Gdy CLI poprosi o zgodę, przeczytaj zakres operacji i ścieżki. Wybierz <b>Zezwól</b> albo <b>Odrzuć</b>. Na pytanie możesz odpowiedzieć w formularzu. Zasady uprawnień ustala profil CLI.</p>
+        </section>
+        <section id="kolejka">
+          <div class="eyebrow">03 · Karty i kolejka</div>
+          <h2>Doprecyzować teraz czy wykonać później?</h2>
+          <p><b>Wskazówka do bieżącej pracy.</b> W pracującej karcie wpisz uzupełnienie i wybierz <b>Dodaj wskazówkę</b> lub domyślnie naciśnij <kbd>Enter</kbd>. Po przyjęciu przez CLI wskazówka pojawi się w rozmowie. Jeśli zadanie zdążyło się zakończyć, sprawdź bieżącą etykietę przycisku przed wysłaniem.</p>
+          <p><b>Osobne zadanie.</b> Podczas pracy użyj w tej samej karcie przycisku <b>Do kolejki</b>. Możesz też przejść do innej karty lub otworzyć drugi projekt i wybrać <b>Dodaj do kolejki</b>. Luneta zachowa kartę, treść, załączniki i wybór modelu dla tej pozycji.</p>
+          <div class="note"><strong>Jedna kolejka dla wszystkich kart.</strong> Kolejne zadanie ruszy automatycznie po sukcesie głównego zadania. Zakończenie pracy pojedynczego agenta nie wystarcza. Możesz mieć do 40 otwartych kart i 100 oczekujących zadań.</div>
+          <h3>Zarządzaj kolejnością przez <kbd>Ctrl + Q</kbd></h3>
+          <ol>
+            <li>Przeciągnij zadanie za uchwyt albo użyj strzałek. Kliknięcie nazwy rozmowy przeniesie Cię do jej karty.</li>
+            <li><b>Wstrzymaj</b> blokuje start następnych zadań. Edycja również wstrzymuje kolejkę. Zapisz zmianę lub ją anuluj, a potem wybierz <b>Wznów</b>.</li>
+            <li><b>Zatrzymaj</b> przerywa bieżącą pracę. Zapisane zmiany pozostają na dysku. Przed zamknięciem karty zakończ jej pracę i usuń z kolejki jej oczekujące zadania.</li>
+          </ol>
+          <p>Po błędzie, przerwaniu, rozłączeniu lub ponownym uruchomieniu aplikacji sprawdź historię i stan plików. Wznów kolejkę ręcznie. Jeśli widać <b>Brak potwierdzenia wysłania</b>, sprawdź, czy zadanie dotarło do CLI. Jeśli tak, usuń oczekującą pozycję. W przeciwnym razie wybierz <b>Ponów</b> i potwierdź ponowną wysyłkę.</p>
+        </section>
+        <section id="materialy">
+          <div class="eyebrow">04 · Załączniki i szablony</div>
+          <h2>Dołącz materiały do zadania</h2>
+          <p><b>Plik z projektu.</b> Wpisz <kbd>@</kbd> i fragment nazwy. Wybierz plik z listy strzałkami i zatwierdź przez <kbd>Enter</kbd>. Do wiadomości trafi odwołanie do pliku. Zachowaj go pod tą ścieżką do czasu wykonania zadania.</p>
+          <p><b>Obraz lub zrzut ekranu.</b> Gdy model obsługuje obrazy, kliknij <b>Dodaj obraz</b>, przeciągnij obraz na czat albo wklej go w polu wiadomości przez <kbd>Ctrl + V</kbd>. Dodaj opis zadania. Możesz użyć łącznie do 6 załączników w jednej wiadomości. Obsługiwane obrazy to PNG, JPEG i WebP do 10 MiB i 40 megapikseli każdy.</p>
+          <p><b>Powtarzalne polecenia.</b> W <b>Ustawieniach</b> otwórz <b>Szablony</b>, wpisz nazwę i treść, a następnie wybierz <b>Dodaj szablon</b>. Wstawiaj gotowy tekst z menu <b>Szablony</b> w polu wiadomości. Przed wysłaniem możesz go zmienić.</p>
+        </section>
+        <section id="historia">
+          <div class="eyebrow">05 · Historia i eksport</div>
+          <h2>Wróć do wątku i zachowaj wynik</h2>
+          <p><b>Wznawianie.</b> Zakończ pracę w drugim kliencie, zanim otworzysz ten sam wątek w Lunecie. Naciśnij <kbd>Ctrl + K</kbd>, wpisz tytuł lub wklej pełne ID rozmowy. Możesz zawęzić wyniki do <b>Ten projekt</b> lub <b>Z terminala</b>. Jeśli brakuje rozmowy, sprawdź <b>Wszystkie projekty</b>. Wątek otworzy się w swoim folderze.</p>
+          <p><b>Porządkowanie.</b> Gwiazdka przy folderze dodaje projekt do ulubionych. W historii po lewej wybierz wielokropek przy rozmowie, by zmienić nazwę, przypiąć ją lub przenieść do archiwum. W oknie <kbd>Ctrl + K</kbd> wybierz <b>Archiwum</b> i kliknij wątek, aby przywrócić go do historii.</p>
+          <p><b>Wyszukiwanie i zapis.</b> Użyj <kbd>Ctrl + F</kbd> w rozmowie. Klawisz <kbd>Enter</kbd> przechodzi do kolejnego wyniku, <kbd>Shift + Enter</kbd> do poprzedniego. W długiej rozmowie najpierw wybierz <b>Wczytaj starsze wiadomości</b>, jeśli chcesz je przeszukać lub zapisać.</p>
+          <p>Kliknij <b>Eksportuj rozmowę do Markdown</b> obok lupy i zapisz plik z rozszerzeniem <code>.md</code>. Eksport obejmuje wczytaną część rozmowy, nazwy załączników oraz dostępne plany i zbiorcze różnice. Same obrazy pozostają poza plikiem.</p>
+        </section>
+        <section id="ustawienia">
+          <div class="eyebrow">06 · Ustawienia i dane</div>
+          <h2>Dostosuj Lunetę przez <kbd>Ctrl + ,</kbd></h2>
+          <p><b>Wygląd.</b> Ustaw jasny, ciemny lub systemowy motyw, akcent, rozmiar tekstu i widok kompaktowy. Przeciągaj granice paneli, aby zmienić ich szerokość. Podwójne kliknięcie granicy przywraca domyślny rozmiar.</p>
+          <p><b>Praca z AI</b> lub <b>Praca z Astrą.</b> Wybierz domyślny model i poziom rozumowania nowych rozmów lub pozostaw <b>Z profilu</b>. Możesz zmienić skrót wysyłania na <kbd>Ctrl + Enter</kbd> i wyłączyć automatyczne przewijanie.</p>
+          <p><b>Animacje.</b> Przyciski <b>Ultra</b> i <b>Persistent</b> uruchamiają lokalny podgląd bez wysyłania zadania. Dostosuj intensywność, efekt wyboru, animację startu, ramkę, cząsteczki i animację mapy. Dźwięk startu jest domyślnie wyłączony. Ograniczenie ruchu w systemie i oszczędzanie energii na baterii mogą uprościć efekty.</p>
+          <p><b>Prywatność.</b> Wybierz, czy Windows ma powiadamiać o zakończeniu pracy, błędzie lub potrzebnej decyzji, gdy pracujesz poza oknem Lunety. Powiadomienia pomijają treść rozmów i nazwy plików.</p>
+          <h3>Jak zmienić dostawcę?</h3>
+          <p>Kliknij nazwę aktywnego dostawcy w lewym dolnym rogu albo otwórz <b>Ustawienia → Dostawcy i profile</b>. Możesz zapisać do 50 profili. Użyj <b>Dodaj profil</b>, aby uruchomić kreator, lub wybierz <b>Przełącz</b> przy zapisanej konfiguracji. Zmiana profilu jest dostępna po zakończeniu zadania.</p>
+          <p><b>Edytuj</b> pozwala zmienić nazwę wyświetlaną. Przy własnym API możesz też zmienić model i klucz. Pozostaw puste pole klucza, aby zachować go dla tego samego adresu. Zmiana adresu czyści pole klucza i wymaga wpisania go ponownie. Zapis innego adresu utworzy osobny profil, zachowując dotychczasowy. <b>Zapisz i użyj</b> aktywuje edytowany profil.</p>
+          <p>Jeśli zapis szkiców jest wyłączony, przed przełączeniem zachowaj potrzebną treść, wyczyść szkice i opróżnij kolejkę lub włącz ich zapis. Po powrocie do profilu sprawdź i wznów kolejkę ręcznie.</p>
+          <p><b>Usuń → Usuń profil</b> usuwa wpis z listy. Przy własnym API utracisz dostęp do historii tego profilu w Lunecie. Katalog sesji pozostanie na dysku. Usunięcie odwołania do istniejącego profilu CLI pozostawia jego konfigurację i historię bez zmian. Po usunięciu ostatniego profilu zobaczysz kreator.</p>
+          <h3>Gdzie są moje dane?</h3>
+          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Odinstalowanie aplikacji go zachowuje. Wcześniejsze wydania mają osobne katalogi.</p>
+          <p><b>profiles.bin</b> zawiera zaszyfrowaną listę profili i wpisane ręcznie klucze. Każdy profil ma swój folder <code>profiles\&lt;UUID&gt;</code> z danymi opisanymi poniżej. Przy własnym API historia CLI jest przechowywana osobno dla każdego profilu.</p>
+          <p><b>workspace.bin</b> przechowuje w postaci zaszyfrowanej w profilu Windows otwarte karty, szkice, powiązane załączniki i kolejkę. Opcja <b>Wyczyść szkice</b> usuwa szkice ze wszystkich kart i zachowuje kolejkę. Wyłączenie <b>Zapisuj szkice i kolejkę</b> po potwierdzeniu usuwa zapis z dysku. Dane robocze pozostaną w pamięci do zamknięcia aplikacji.</p>
+          <p><b>luneta.json</b> zawiera jawne ustawienia, szablony, ścieżki projektów i przypięcia. Plik wyeksportowany do Markdown również jest jawny. Sprawdź jego zawartość przed udostępnieniem.</p>
+          <div class="note"><strong>Historia pozostaje w CLI.</strong> Wiadomości i załączniki przetwarza dostawca skonfigurowany w profilu. Nie umieszczaj haseł ani kluczy w czacie, szablonach lub na zrzutach ekranu.</div>
+        </section>
+        <section id="pomoc">
+          <div class="eyebrow">07 · Pomoc</div>
+          <h2>Gdy praca się zatrzyma</h2>
+          <h3>Nie widzę lokalnego profilu</h3>
+          <p>Wybierz <b>Profil CLI → Odśwież listę</b>. Luneta sprawdza katalog wskazany przez <code>CODEX_HOME</code> lub domyślnie <code>%USERPROFILE%\.codex</code>. Dla opcjonalnego profilu Xingchi potrzebne są jego konfiguracja i lokalny launcher. Po zmianach zmiennych środowiskowych uruchom Lunetę ponownie. Jeśli masz własny klucz API, możesz skorzystać z <a href="#start">konfiguracji ręcznej</a>.</p>
+          <h3>Brakuje modeli lub test połączenia kończy się błędem</h3>
+          <p>Jeśli dostawca nie udostępnia listy modeli, wpisz identyfikator modelu ręcznie. Sprawdź, czy adres bazowy prowadzi bezpośrednio do usługi obsługującej <b>Responses API</b>. Test odrzuca przekierowania. Przy kodzie 401 lub 403 sprawdź klucz i uprawnienia, przy 429 sprawdź limity. Każdy kolejny test może być płatny.</p>
+          <h3>Nie można odczytać profili</h3>
+          <p>Sprawdź, czy używasz tego samego konta Windows i masz dostęp do katalogu danych. Luneta zachowuje nieczytelny plik <code>profiles.bin</code> i blokuje jego nadpisanie. Przed próbą przywrócenia własnej kopii zamknij aplikację i zabezpiecz bieżący plik.</p>
+          <h3>Nie udało się połączyć przy starcie</h3>
+          <p>Sprawdź wybrany profil i kliknij <b>Połącz ponownie z CLI</b>. Gdy brakuje dołączonego CLI, rozpakuj cały ZIP lub zainstaluj aplikację ponownie. Dla profilu lokalnego sprawdź logowanie i działanie jego konfiguracji.</p>
+          <h3>Połączenie z działającym CLI zostało utracone</h3>
+          <p>Luneta podejmie do trzech prób połączenia z kolejnymi przerwami 2, 5 i 15 sekund. Nie wyśle ponownie poprzedniego zadania. Po powrocie połączenia sprawdź rozmowę i <a href="#kolejka">kolejkę</a>.</p>
+          <h3>Usługa zgłasza HTTP 503</h3>
+          <p>Jeśli CLI ponawia próbę, poczekaj albo wybierz <b>Zatrzymaj</b>. Po błędzie sprawdź, czy w projekcie zapisano już zmiany. Przy pustym polu wiadomości użyj <b>Przywróć treść do ponowienia</b>, jeśli przycisk jest dostępny. Wyślij zadanie po powrocie usługi.</p>
+          <h3>Nie można odczytać szyfrowanych szkiców</h3>
+          <p>Luneta zachowuje nieczytelny plik i wstrzymuje jego nadpisywanie. Zabezpiecz nowe szkice przed zamknięciem. Sprawdź konto Windows i dostęp do folderu danych. Zachowaj kopię <code>workspace.bin</code> przed zmianą ustawienia zapisu, ponieważ jego wyłączenie usuwa plik.</p>
+        </section>
+        <section id="skroty">
+          <div class="eyebrow">08 · Skróty klawiszowe</div>
+          <h2>Najczęstsze czynności</h2>
+          <dl class="shortcuts">
+            <div><dt>Nowa karta</dt><dd><kbd>Ctrl + N</kbd></dd></div>
+            <div><dt>Otwórz folder</dt><dd><kbd>Ctrl + O</kbd></dd></div>
+            <div><dt>Następna karta</dt><dd><kbd>Ctrl + Tab</kbd></dd></div>
+            <div><dt>Poprzednia karta</dt><dd><kbd>Ctrl + Shift + Tab</kbd></dd></div>
+            <div><dt>Zamknij kartę</dt><dd><kbd>Ctrl + W</kbd></dd></div>
+            <div><dt>Historia z CLI</dt><dd><kbd>Ctrl + K</kbd></dd></div>
+            <div><dt>Szukaj w rozmowie</dt><dd><kbd>Ctrl + F</kbd></dd></div>
+            <div><dt>Pole wiadomości</dt><dd><kbd>Ctrl + L</kbd></dd></div>
+            <div><dt>Kolejka</dt><dd><kbd>Ctrl + Q</kbd></dd></div>
+            <div><dt>Ustawienia</dt><dd><kbd>Ctrl + ,</kbd></dd></div>
+            <div><dt>Lewy panel</dt><dd><kbd>Ctrl + B</kbd></dd></div>
+            <div><dt>Prawy panel</dt><dd><kbd>Ctrl + J</kbd></dd></div>
+            <div><dt>Tryb skupienia</dt><dd><kbd>Ctrl + .</kbd></dd></div>
+            <div><dt>Wklej obraz</dt><dd><kbd>Ctrl + V</kbd></dd></div>
+          </dl>
+        </section>
+      </main>
+    </div>
+    <footer><span>Luneta 2.1.0 · Universal Edition · Windows 11 x64</span><a href="#gora">Wróć na górę ↑</a></footer>
+  </div>
+</body>
+</html>

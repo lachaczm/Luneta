@@ -1,0 +1,198 @@
+.queue-panel {
+  padding: 14px 0 6px;
+  font-size: 12px;
+  color: var(--body);
+  overflow-wrap: anywhere;
+}
+.queue-reader {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.queue-running,
+.queue-paused {
+  border-radius: 10px;
+  padding: 9px 12px;
+  margin: 0 0 12px;
+  color: var(--accent);
+  background: var(--tint);
+}
+.queue-running > b {
+  display: block;
+  margin-bottom: 3px;
+}
+.queue-paused {
+  color: var(--warn);
+  background: color-mix(in srgb, var(--warn) 9%, transparent);
+}
+.queue-paused p {
+  color: var(--body);
+  margin-top: 4px;
+}
+.queue-head,
+.queue-controls,
+.queue-meta,
+.queue-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.queue-head {
+  justify-content: space-between;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.queue-head b {
+  color: var(--fg);
+}
+.queue-panel .primary,
+.queue-panel .secondary {
+  padding: 5px 9px;
+  min-height: 29px;
+  gap: 5px;
+  font-size: 11px;
+}
+.queue-jobs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.queue-job {
+  padding: 7px 10px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.queue-job.queue-target {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+  background: var(--active);
+}
+.queue-job.queue-moving {
+  opacity: 0.65;
+}
+.queue-meta {
+  font-size: 11px;
+  color: var(--muted);
+  gap: 5px;
+}
+.queue-meta time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.queue-meta b {
+  color: var(--body);
+}
+.queue-meta .queue-grip {
+  width: 22px;
+  margin-left: -5px;
+  cursor: grab;
+}
+.queue-grip:active {
+  cursor: grabbing;
+}
+.queue-link {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 11px;
+  color: var(--accent);
+  gap: 3px;
+  text-align: left;
+}
+.queue-link span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.queue-link:hover {
+  text-decoration: underline;
+}
+.queue-text {
+  white-space: pre-wrap;
+  user-select: text;
+  unicode-bidi: plaintext;
+  margin: 5px 0 8px;
+  max-height: 126px;
+  overflow: auto;
+  color: var(--fg);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.queue-panel .queue-job textarea {
+  display: block;
+  resize: vertical;
+  width: 100%;
+  border: 1px solid var(--strong);
+  padding: 7px;
+  line-height: 1.5;
+  font-size: 12px;
+  min-height: 76px;
+  max-height: 44vh;
+  border-radius: 7px;
+  background: var(--bg);
+  color: var(--fg);
+  margin: 6px 0 8px;
+}
+.queue-job textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+.queue-settings {
+  font-size: 11px;
+  color: var(--muted);
+  user-select: text;
+}
+.queue-warning,
+.queue-retry {
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 550;
+}
+.queue-warning {
+  margin-top: 6px;
+}
+.queue-controls,
+.queue-confirm {
+  justify-content: flex-end;
+  margin-top: 7px;
+  border-top: 1px solid var(--border);
+  padding-top: 5px;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.queue-controls > span {
+  flex: 1;
+}
+.queue-controls .icon {
+  width: 26px;
+  height: 26px;
+}
+.queue-confirm {
+  padding-block: 9px;
+  gap: 7px;
+}
+.queue-confirm p {
+  flex-basis: 100%;
+  margin-bottom: 3px;
+}
+.queue-clear {
+  font-size: 11px;
+  margin-top: 14px;
+  color: var(--muted);
+  padding: 6px;
+}
+.queue-clear:hover,
+.queue-controls button:last-child.icon:enabled:hover {
+  color: var(--negative);
+}
+.queue-retry {
+  padding: 4px;
+}
+.queue-retry:hover {
+  text-decoration: underline;
+}

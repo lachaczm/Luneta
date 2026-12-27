@@ -1,0 +1,320 @@
+.connection > div {
+  min-width: 0;
+  flex: 1;
+}
+.connection .provider-name {
+  display: flex;
+  color: var(--fg);
+  max-width: 100%;
+  margin: 0;
+  gap: 5px;
+}
+.connection .provider-name b {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.connection .provider-name:hover {
+  color: var(--accent);
+}
+.connection .provider-name + span {
+  display: none;
+}
+.setup {
+  flex: 1;
+  display: flex;
+  background: radial-gradient(ellipse at 22% 50%, var(--tint), transparent 55%), var(--panel);
+  padding: clamp(15px, 4vh, 45px) 3vw;
+}
+.setup-layout {
+  margin: auto;
+  width: min(100%, 1010px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(420px, 48%);
+  align-items: center;
+  gap: clamp(24px, 4vw, 60px);
+}
+.setup-intro {
+  text-align: center;
+}
+.setup-intro .sky {
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+}
+.setup-intro h1 {
+  font-size: clamp(25px, 2.5vw, 36px);
+  line-height: 1.25;
+  letter-spacing: -1.1px;
+  font-weight: 650;
+}
+.setup-intro p {
+  max-width: 34ch;
+  margin: 12px auto;
+  color: var(--body);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.setup-card {
+  padding: clamp(18px, 3vh, 32px) clamp(20px, 2vw, 32px);
+  border-radius: 19px;
+  background: var(--bg);
+  border: 1px solid var(--strong);
+  box-shadow: var(--shade);
+  min-width: 0;
+}
+.setup-card h2 {
+  font-size: 21px;
+  letter-spacing: -0.65px;
+  margin-bottom: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .setup-intro .sky {
+    animation: profile-in 0.55s ease-out both;
+  }
+  .setup-card {
+    animation: profile-in 0.33s ease-out both;
+  }
+}
+@keyframes profile-in {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.profiles {
+  overflow-wrap: anywhere;
+}
+.profiles fieldset {
+  margin: 0;
+  padding: 0;
+  border: none;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.profiles .secondary,
+.profiles .primary {
+  padding: 7px 12px;
+  font-size: 12px;
+  gap: 6px;
+}
+.profile-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 4px;
+  gap: 3px;
+}
+.profile-modes button {
+  height: 33px;
+  color: var(--muted);
+  font-weight: 550;
+}
+.profile-modes button:hover:enabled {
+  background: var(--hover);
+}
+.profile-modes button[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--active);
+  box-shadow: inset 0 0 0 1px var(--tint);
+}
+.profile-field {
+  display: grid;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--body);
+}
+.profiles p,
+.profile-field small {
+  margin: 0;
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.48;
+}
+.profile-field small {
+  font-size: 11.5px;
+}
+.profile-field input,
+.profile-field > select {
+  color: var(--fg);
+  width: 100%;
+  min-width: 0;
+  height: 37px;
+  background: var(--field);
+  font-size: 13px;
+  font-weight: 400;
+  border: 1px solid var(--strong);
+  border-radius: 8px;
+  padding-inline: 11px;
+  appearance: auto;
+}
+.profile-field input:focus,
+.profile-field select:focus {
+  border-color: var(--accent);
+}
+.profile-control {
+  min-width: 0;
+  position: relative;
+}
+.profile-control input {
+  padding-right: 36px;
+}
+.profile-control .icon,
+.profile-picker {
+  position: absolute;
+  right: 5px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.profile-picker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--accent);
+  background: var(--tint);
+}
+.profile-picker:focus-within {
+  outline: 2px solid var(--accent);
+}
+.profile-picker select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
+}
+.profile-model,
+.profile-actions,
+.profile-entry-title,
+.profile-entry-title span,
+.profiles .profile-security,
+.profile-notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.profile-model > button {
+  flex-shrink: 0;
+}
+.profile-model > .profile-control {
+  flex: 1;
+}
+.profile-refresh {
+  justify-self: start;
+}
+.profile-actions {
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.profile-actions .primary,
+.profile-confirm .profile-danger {
+  margin-left: auto;
+}
+.profiles .profile-warning,
+.profile-confirm strong {
+  color: var(--warn);
+}
+.profile-confirm {
+  padding: 13px;
+  background: var(--soft);
+  border: 1px solid var(--strong);
+  border-radius: 10px;
+}
+.profile-confirm p {
+  margin: 5px 0 12px;
+}
+.profile-entry {
+  border: 1px solid var(--strong);
+  border-radius: 12px;
+  padding: 15px;
+  margin-bottom: 12px;
+}
+.profile-entry-title {
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.profile-entry-title > svg {
+  color: var(--accent);
+}
+.profile-entry-title span {
+  margin-left: auto;
+  font-size: 11px;
+  color: var(--positive);
+  gap: 4px;
+}
+.profiles .profile-address {
+  font-size: 11px;
+  font-family: JetBrains, monospace;
+  user-select: text;
+}
+.profile-entry > .profile-actions,
+.profile-entry .profile-confirm {
+  margin-top: 12px;
+}
+.profile-entry .profile-danger {
+  color: var(--negative);
+}
+.profile-notice {
+  font-size: 12px;
+  margin-top: 13px;
+  color: var(--positive);
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--soft);
+  user-select: text;
+}
+.profile-notice[role='alert'] {
+  color: var(--negative);
+}
+.profiles > p.profile-notice {
+  margin-bottom: 14px;
+  color: var(--warn);
+}
+@media (max-height: 630px) {
+  .setup {
+    padding-block: 10px;
+  }
+  .setup-card {
+    padding-block: 14px;
+  }
+  .setup-card h2 {
+    font-size: 18px;
+    margin-bottom: 8px;
+  }
+  .setup-card fieldset {
+    gap: 8px;
+  }
+  .setup-card .profile-field {
+    gap: 3px;
+  }
+  .setup-card input,
+  .setup-card button,
+  .setup-card .secondary {
+    height: 32px;
+    min-height: 32px;
+  }
+}
+@media (max-width: 750px) {
+  .setup-layout {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 490px;
+    gap: 15px;
+  }
+  .setup-intro .sky {
+    display: none;
+  }
+  .setup-intro p {
+    margin: 6px auto;
+  }
+}

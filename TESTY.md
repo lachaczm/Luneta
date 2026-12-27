@@ -1,0 +1,44 @@
+# Luneta 2.1.0 · Universal Edition
+
+**Raport z 27 grudnia 2026 r.** · Windows 11 x64, kompilacja 26340 · Electron 45.8.2 · Codex CLI 0.180.0 · Node.js 26.13.1
+
+## Wyniki
+
+| Zakres | Wynik | Co sprawdzono |
+| --- | --- | --- |
+| Kompilacja | OK | Kontrola typów, budowanie interfejsu i procesu głównego, pakowanie programu, NSIS i ZIP. |
+| Testy jednostkowe | 68/68 | Profile, walidacja adresu, szyfrowanie i obsługa błędów zapisu, CLI, rozmowy, agenci, kolejka, szkice i odzyskiwanie połączenia. |
+| Własne API | OK | Pierwszy start z pustą listą, brak uruchomionego CLI przed wyborem, HTTP 401, pobieranie i ręczny wybór modelu, potwierdzenie testu, zapis i restart, wiadomość z odpowiedzią strumieniową. |
+| Rozdzielenie profili | OK | Zmiana adresu wymaga nowego klucza. Drugi dostawca ma osobne dane. Powrót przywraca rozmowę i szkic. Podczas zadania nie można usunąć aktywnego profilu. |
+| Profil lokalny | OK | Wykrycie testowego profilu Codex po odświeżeniu, restart, dwie wiadomości z odrębnym uwierzytelnianiem i modelem spoza katalogu. Usunięcie profilu z Lunety pozostawiło plik konfiguracji CLI bez zmian. |
+| CLI i dane | OK | Rzeczywisty dołączony proces CLI, Responses API z SSE na lokalnym serwerze, wznowienie wątku i brak klucza w środowisku testowego polecenia PowerShell. W sprawdzonym katalogu danych nie znaleziono testowych kluczy w UTF-8 ani UTF-16LE. Program zachował uszkodzony plik profili. |
+| Interfejs | 11/11 | Uruchamianie i zamykanie, wyszukiwanie plików, obsługa HTTP 503, menu modeli, dopisywanie do zadania, utrata CLI, układ okna, projekty, kolejka, obrazy, eksport Markdown, preferencje, agenci i animacje Ultra oraz Persistent. |
+| Instalacja i deinstalacja | OK | Instalacja w oddzielnym katalogu z polskimi znakami, kontrola dwóch skrótów, test kreatora i profili na zainstalowanym EXE, ponowna instalacja, naprawa pliku, usunięcie programu, zachowanie obcego pliku i skrótu, odmowa nadpisania zajętego katalogu. |
+| Zgodność wydania | 88/88 | Sumy SHA-256 wszystkich plików aplikacji po instalacji oraz po rozpakowaniu ZIP zgadzają się ze spisem wygenerowanym po kompilacji. |
+| Kod źródłowy | OK | W osobnej kopii przygotowano CLI z archiwum w pamięci podręcznej, ponownie sprawdzono start skryptu, komunikację CLI, instalację zależności offline, typy, kompilację i 68 testów. |
+
+W pierwszym pełnym przebiegu podczas kompresji test obsługi HTTP 503 wykonał wszystkie sprawdzenia funkcjonalne, po czym zamknięcie procesu przekroczyło limit 12 sekund. Dwie osobne powtórki i kolejny pełny przebieg 11 scenariuszy zakończyły się powodzeniem przy tym samym limicie.
+
+## Zakres i ograniczenia
+
+- Użyto tymczasowych katalogów, fikcyjnych kluczy, lokalnego serwera HTTP i symulatorów zdarzeń CLI. Testy nie korzystały z płatnego API ani z prywatnej konfiguracji autora. Zachowanie wobec konkretnej zewnętrznej usługi wymaga sprawdzenia na koncie odbiorcy. Własne API wymaga zgodności z Responses API. Dostępność agentów, obrazów oraz trybów rozumowania zależy od CLI i modelu.
+- Scenariusze interfejsu obejmowały gotowy program, testy okna w Electron oraz wybrane komponenty w Edge z WebGL. Sprawdzono prezentację zdarzeń agentów i animacje. Nie mierzono, jak często zewnętrzny model deleguje zadania.
+- Instalator testowano w trybie izolowanym na istniejącym Windows 11. Skróty powstały w katalogu próbnym. Nie sprawdzano interaktywnej instalacji na czystej maszynie wirtualnej, wpisu w HKCU ani zapisu na rzeczywistym pulpicie i w menu Start. Instalator nie ma podpisu Authenticode.
+- Sprawdzono listę plików programu, zawartość pakietu aplikacji i źródła pod kątem danych profili, ścieżek użytkownika i osadzonych adresów usług. Do wydania nie włączono folderów danych użytkownika, logów, testowych katalogów roboczych ani pamięci podręcznej narzędzi. Sumy EXE wersji 2.0 i jej dotychczasowego skrótu pozostały bez zmian.
+
+## Powtórzenie testów
+
+W PowerShell przejdź do folderu `Luneta-kod`. Do zbudowania wydania potrzebne są narzędzia opisane w README. Testy komponentów używają Microsoft Edge lub kanału wskazanego przez `LUNETA_BROWSER`.
+
+```powershell
+npm.cmd ci
+npm.cmd test
+npm.cmd run package
+npm.cmd run installer
+npm.cmd run test:cli
+npm.cmd run test:profiles
+npm.cmd run test:gui
+npm.cmd run test:installer
+```
+
+Uruchamiaj zestawy kolejno. Ostatni test ponownie sprawdza kreator w zainstalowanej kopii. Dane pomocnicze i zrzuty testów interfejsu powstają w katalogach `qa-results`.

@@ -1,0 +1,485 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  AlertCircle,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  KeyRound,
+  LoaderCircle,
+  LockKeyhole,
+  Pencil,
+  Plus,
+  RefreshCcw,
+  SquareTerminal,
+  Trash2,
+} from 'lucide-react'
+import type { Profile, ProfileAction, ProfileInput, ProfileResult, ProfileState } from '../profiles.ts'
+import type { State } from '../shared.ts'
+import { Sky } from './sky.tsx'
+
+export function providerName(s: State) {
+  return s.profiles?.list.find((p) => p.id === s.profiles?.active)?.name || 'Codex CLI'
+}
+
+export function ProfileSetup({ s, profiles }: { s: State; profiles: ProfileState }) {
+  const dark = s.prefs.system ? matchMedia('(prefers-color-scheme:dark)').matches : s.prefs.theme === 'dark'
+  return (
+    <div id="app" className={dark ? 'dark' : 'light'} data-accent={s.prefs.accent}>
+      <header className="titlebar">
+        <div className="brand">
+          <img alt="" src="./icon.png" />
+          Luneta<small>2.1</small>
+        </div>
+      </header>
+      <main className="setup scroll">
+        <div className="setup-layout">
+          <div className="setup-intro">
+            <Sky />
+            <h1>Witaj w Lunecie</h1>
+            <p>Połącz się ze swoim dostawcą AI. Kolejne profile dodasz w ustawieniach.</p>
+          </div>
+          <section className="setup-card" aria-labelledby="setup-title">
+            <h2 id="setup-title">{profiles.list.length ? 'Wybierz profil' : 'Skonfiguruj połączenie'}</h2>
+            <Profiles profiles={profiles} running={false} />
+          </section>
+        </div>
+      </main>
+    </div>
+  )
+}
+
+function fresh(kind: Profile['kind'] = 'manual'): ProfileInput {
+  return { kind, name: '', baseUrl: '', model: '', models: [] }
+}
+
+type Props = { profiles: ProfileState; running: boolean }
+export function Profiles({ profiles, running }: Props) {
+  const [draft, edit] = useState<ProfileInput | null>(() => (profiles.list.length ? null : fresh()))
+  const [pending, wait] = useState<ProfileAction['action']>()
+  const [result, show] = useState<ProfileResult>({})
+  const [confirmDelete, ask] = useState('')
+  const notice = useRef<HTMLDivElement>(null)
+  const busy = !!pending || running || !!profiles.error
+  const error = result.error || profiles.error
+  const message = error || result.message
+  useEffect(() => {
+    if (message) notice.current?.scrollIntoView({ block: 'nearest' })
+  }, [result, message])
+  function change(next: ProfileInput | null) {
+    show({})
+    ask('')
+    edit(next)
+  }
+  async function request(action: ProfileAction) {
+    if (busy) return
+    wait(action.action)
+    show({})
+    try {
+      const response = await window.luneta.profile(action)
+      if (!response.error) {
+        if (action.action === 'models' && response.models && draft) {
+          const models = response.models
+          edit({ ...draft, models, model: draft.model || models[0] || '' })
+        }
+        if (action.action === 'save' || action.action === 'delete' || action.action === 'switch') {
+          change(action.action === 'delete' && profiles.list.length === 1 ? fresh() : null)
+        }
+      }
+      show(response)
+    } catch {
+      show({ error: 'Nie udało się wykonać operacji. Spróbuj ponownie.' })
+    } finally {
+      wait(undefined)
+    }
+  }
+  return (
+    <div className="profiles" aria-busy={!!pending}>
+      {running && <p className="profile-notice">Profile można zmieniać po zakończeniu zadania.</p>}
+      {draft ? (
+        <ProfileEditor
+          draft={draft}
+          profiles={profiles}
+          busy={busy}
+          pending={pending}
+          change={change}
+          request={request}
+        />
+      ) : (
+        <>
+          {profiles.list.map((p) => {
+            const current = p.id === profiles.active
+            const local = p.kind === 'local'
+            const source = profiles.local.find((cli) => cli.id === p.localId)
+            return (
+              <section className="profile-entry" key={p.id} aria-label={p.name}>
+                <div className="profile-entry-title">
+                  {local ? <SquareTerminal size={17} /> : <KeyRound size={17} />}
+                  <b>{p.name}</b>
+                  {current && (
+                    <span>
+                      <Check size={13} />
+                      Aktywny
+                    </span>
+                  )}
+                </div>
+                <p>{local ? 'Profil CLI · ' + (source?.name || 'niedostępny') : p.model}</p>
+                <p className="profile-address">{local ? source?.detail : p.baseUrl}</p>
+                {confirmDelete === p.id ? (
+                  <div className="profile-confirm">
+                    <strong>Usunąć profil „{p.name}”?</strong>
+                    <p>
+                      {local
+                        ? 'Ustawienia i historia w CLI pozostaną bez zmian.'
+                        : 'Stracisz dostęp do tego profilu i jego historii w Lunecie.'}{' '}
+                      Dane sesji pozostaną na dysku.
+                    </p>
+                    <div className="profile-actions">
+                      <button className="secondary" disabled={!!pending} onClick={() => ask('')}>
+                        Anuluj
+                      </button>
+                      <button
+                        className="secondary profile-danger"
+                        disabled={busy}
+                        onClick={() => request({ action: 'delete', id: p.id })}
+                      >
+                        Usuń profil
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="profile-actions">
+                    <button className="secondary" disabled={busy} onClick={() => change({ ...p })}>
+                      <Pencil size={14} />
+                      Edytuj
+                    </button>
+                    <button
+                      className="secondary profile-danger"
+                      disabled={busy}
+                      onClick={() => {
+                        show({})
+                        ask(p.id)
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      Usuń
+                    </button>
+                    {!current && (
+                      <button
+                        className="primary"
+                        disabled={busy}
+                        onClick={() => request({ action: 'switch', id: p.id })}
+                      >
+                        Przełącz
+                        <ArrowRight size={14} />
+                      </button>
+                    )}
+                  </div>
+                )}
+              </section>
+            )
+          })}
+          <button className="secondary" disabled={busy} onClick={() => change(fresh())}>
+            <Plus size={15} />
+            Dodaj profil
+          </button>
+        </>
+      )}
+      {message && (
+        <div className="profile-notice" ref={notice} role={error ? 'alert' : 'status'}>
+          {error ? <AlertCircle size={16} /> : <Check size={16} />}
+          {message}
+        </div>
+      )}
+    </div>
+  )
+}
+function ProfileEditor({
+  profiles,
+  draft,
+  change,
+  busy,
+  pending,
+  request,
+}: {
+  profiles: ProfileState
+  draft: ProfileInput
+  change: (next: ProfileInput | null) => void
+  busy: boolean
+  pending?: ProfileAction['action']
+  request: (action: ProfileAction) => void
+}) {
+  const [visible, reveal] = useState(false)
+  const [testing, confirm] = useState(false)
+  const confirmBox = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (testing) confirmBox.current?.scrollIntoView({ block: 'nearest' })
+  }, [testing])
+  const local = draft.kind === 'local'
+  const original = profiles.list.find((p) => p.id === draft.id)
+  const source = profiles.local.find((cli) => cli.id === draft.localId)
+  const moved =
+    !!original && !local && URL.parse(draft.baseUrl)?.href.replace(/\/+$/, '') !== original.baseUrl
+  const hasKey = !!original && !moved
+  const credentials = !!draft.baseUrl.trim() && (!!draft.key?.trim() || hasKey)
+  const ready = !!draft.name.trim() && (local ? !!source : credentials && !!draft.model.trim())
+  function update(next: Partial<ProfileInput>) {
+    confirm(false)
+    change({ ...draft, ...next })
+  }
+  function submit(action: 'save' | 'models' | 'test') {
+    reveal(false)
+    confirm(false)
+    request({ action, input: draft })
+  }
+  const provider = (
+    <label className="profile-field">
+      Nazwa dostawcy
+      <input
+        aria-label="Nazwa dostawcy"
+        placeholder="Np. Moje AI"
+        maxLength={64}
+        value={draft.name}
+        required
+        onChange={(e) => update({ name: e.target.value })}
+      />
+    </label>
+  )
+  return (
+    <form
+      autoComplete="off"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ready && !testing) submit('save')
+      }}
+    >
+      <fieldset disabled={busy}>
+        {!original ? (
+          <div className="profile-modes" role="group" aria-label="Źródło połączenia">
+            {(['manual', 'local'] as const).map((kind) => (
+              <button
+                type="button"
+                key={kind}
+                aria-pressed={draft.kind === kind}
+                onClick={() => {
+                  if (draft.kind === kind) return
+                  reveal(false)
+                  confirm(false)
+                  change(fresh(kind))
+                }}
+              >
+                {kind === 'manual' ? (
+                  <>
+                    <KeyRound size={16} />
+                    Własne API
+                  </>
+                ) : (
+                  <>
+                    <SquareTerminal size={16} />
+                    Profil CLI
+                  </>
+                )}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <b>Edytuj profil „{original.name}”</b>
+        )}
+        {local ? (
+          <>
+            <p>Wybierz konfigurację CLI na tym komputerze. Logowanie i klucze pozostają w CLI.</p>
+            <label className="profile-field">
+              Wykryty profil CLI
+              <select
+                aria-label="Wykryty profil CLI"
+                required
+                value={source?.id || ''}
+                disabled={!profiles.local.length}
+                onChange={(e) => {
+                  const cli = profiles.local.find((p) => p.id === e.target.value)
+                  update({ localId: cli?.id, name: cli?.name.slice(0, 64) || '' })
+                }}
+              >
+                <option value="">
+                  {profiles.local.length && !original ? 'Wybierz profil…' : 'Nie znaleziono profilu'}
+                </option>
+                {profiles.local.map((cli) => (
+                  <option key={cli.id} value={cli.id}>
+                    {cli.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {source ? (
+              <p className="profile-address">{source.detail}</p>
+            ) : (
+              (!profiles.local.length || original) && (
+                <p>Sprawdź konfigurację CLI i odśwież listę. Możesz też dodać własne API.</p>
+              )
+            )}
+            <button
+              type="button"
+              className="secondary profile-refresh"
+              onClick={() => request({ action: 'scan' })}
+            >
+              <RefreshCcw size={14} className={pending === 'scan' ? 'spin' : ''} />
+              Odśwież listę
+            </button>
+            {source && provider}
+            {original && source && original.localId !== source.id && (
+              <p className="profile-warning">Zmiana konfiguracji CLI utworzy osobny profil.</p>
+            )}
+          </>
+        ) : (
+          <>
+            {provider}
+            <label className="profile-field">
+              Adres bazowy API
+              <input
+                aria-label="Adres bazowy API"
+                type="url"
+                spellCheck={false}
+                required
+                maxLength={2048}
+                value={draft.baseUrl}
+                placeholder="https://api.example.com/v1"
+                onChange={(e) => {
+                  reveal(false)
+                  update({ baseUrl: e.target.value, key: '', models: [] })
+                }}
+              />
+              <small>Wymagane Responses API i HTTPS. Lokalnie możesz użyć HTTP.</small>
+            </label>
+            {moved && (
+              <p className="profile-warning">
+                Zmiana adresu utworzy osobny profil. Wpisz klucz dla nowego adresu.
+              </p>
+            )}
+            <div className="profile-field">
+              <label htmlFor="provider-key">Klucz API</label>
+              <div className="profile-control">
+                <input
+                  id="provider-key"
+                  aria-label="Klucz API"
+                  type={visible ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  spellCheck={false}
+                  maxLength={8192}
+                  required={!hasKey}
+                  value={draft.key || ''}
+                  placeholder={
+                    hasKey ? 'Zostaw puste, aby zachować zapisany klucz' : 'Wklej swój klucz API'
+                  }
+                  onChange={(e) => {
+                    if (!e.target.value) reveal(false)
+                    update({ key: e.target.value })
+                  }}
+                />
+                <button
+                  className="icon"
+                  type="button"
+                  disabled={!draft.key}
+                  onClick={() => reveal(!visible)}
+                  aria-label={visible ? 'Ukryj klucz' : 'Pokaż klucz'}
+                >
+                  {visible ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+            </div>
+            <div className="profile-field">
+              <label htmlFor="provider-model">Model</label>
+              <div className="profile-model">
+                <div className="profile-control">
+                  <input
+                    id="provider-model"
+                    aria-label="Model"
+                    spellCheck={false}
+                    required
+                    maxLength={200}
+                    value={draft.model}
+                    placeholder="Wpisz identyfikator"
+                    onChange={(e) => update({ model: e.target.value })}
+                  />
+                  {!!draft.models.length && (
+                    <div className="profile-picker">
+                      <ChevronDown size={16} />
+                      <select
+                        aria-label="Dostępne modele"
+                        title="Wybierz model z listy"
+                        value={draft.models.includes(draft.model) ? draft.model : ''}
+                        onChange={(e) => update({ model: e.target.value })}
+                      >
+                        <option value="" disabled>
+                          Wybierz model…
+                        </option>
+                        {draft.models.map((name) => (
+                          <option key={name} value={name}>
+                            {name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  className="secondary"
+                  disabled={!credentials}
+                  onClick={() => submit('models')}
+                >
+                  <RefreshCcw size={14} className={pending === 'models' ? 'spin' : ''} />
+                  Pobierz modele
+                </button>
+              </div>
+            </div>
+            <p className="profile-security">
+              <LockKeyhole size={14} />
+              Klucz zostanie zaszyfrowany na Twoim koncie Windows.
+            </p>
+            {testing && (
+              <div className="profile-confirm" ref={confirmBox}>
+                <strong>Dostawca może naliczyć opłatę.</strong>
+                <p>
+                  Wysłać krótką wiadomość testową do modelu „{draft.model}” pod adresem {draft.baseUrl}?
+                </p>
+                <div className="profile-actions">
+                  <button type="button" className="secondary" onClick={() => confirm(false)}>
+                    Anuluj test
+                  </button>
+                  <button type="button" className="primary" onClick={() => submit('test')}>
+                    Wyślij test
+                  </button>
+                </div>
+              </div>
+            )}
+          </>
+        )}
+        <div className="profile-actions">
+          {!!profiles.list.length && (
+            <button type="button" className="secondary" onClick={() => change(null)}>
+              Anuluj
+            </button>
+          )}
+          {!local && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={!ready || testing}
+              onClick={() => {
+                reveal(false)
+                confirm(true)
+              }}
+            >
+              {pending === 'test' && <LoaderCircle className="spin" size={14} />}Testuj połączenie
+            </button>
+          )}
+          <button type="submit" className="primary" disabled={!ready || testing}>
+            Zapisz i użyj
+            {pending === 'save' ? <LoaderCircle size={15} className="spin" /> : <ArrowRight size={15} />}
+          </button>
+        </div>
+      </fieldset>
+    </form>
+  )
+}
