@@ -1,5 +1,7 @@
 # Luneta 2.1.0 · Universal Edition
 
+**[Oficjalna strona Lunety](https://lachaczm.github.io/Luneta/)**
+
 Luneta to polska aplikacja do pracy z Codex CLI na Windows 11 x64. Otwieraj projekty, wznawiaj rozmowy, układaj zadania w kolejce i obserwuj pracę agentów w jednym oknie.
 
 **[Pobierz instalator dla Windows 11 x64 · 359 MB](https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Setup.exe)** &nbsp; · &nbsp; [Wersja przenośna ZIP](https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Portable.zip) &nbsp; · &nbsp; [Wszystkie pliki wydania](https://github.com/lachaczm/Luneta/releases/tag/v2.1.0)
