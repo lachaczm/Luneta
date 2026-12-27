@@ -21,6 +21,10 @@ export const cliHash = '1ced3037c27ab68bd7e53e7ef5801293fea743ec7474b6318d2788c8
 const openai = 'https://raw.githubusercontent.com/openai/codex/rust-v' + cliVersion + '/'
 const ripgrep = 'https://raw.githubusercontent.com/BurntSushi/ripgrep/16.0.0/'
 const assets = {
+  'Luneta-2.1-Setup.exe': [
+    'https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Setup.exe',
+    'c9b1b1820b4f58ab200b1ea86b053157a8224ed528459a54591a63d0637304ec',
+  ],
   'codex-package.tar.gz': [
     'https://github.com/openai/codex/releases/download/rust-v' +
       cliVersion +
@@ -71,7 +75,7 @@ export async function inventory(root) {
   return files
 }
 
-async function artifact(name) {
+export async function artifact(name) {
   const [url, expected] = assets[name]
   const file = join(cache, name)
   if (existsSync(file) && (await sha256(file)) === expected) return file

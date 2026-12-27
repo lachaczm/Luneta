@@ -580,6 +580,7 @@ article:nth-child(6) {
   --icon: #c699ff;
 }
 .start,
+.changes,
 .faq {
   display: grid;
   gap: 10%;
@@ -592,15 +593,15 @@ ol {
   padding: 0;
   counter-reset: setup;
 }
-li {
+ol li {
   counter-increment: setup;
   position: relative;
   padding-left: 54px;
 }
-li + li {
+ol li + li {
   margin-top: 26px;
 }
-li::before {
+ol li::before {
   content: counter(setup);
   position: absolute;
   left: 0;
@@ -667,6 +668,7 @@ details a {
   padding-top: 20px;
   border-top: 1px solid var(--line);
 }
+.changes,
 .faq {
   grid-template-columns: 1fr 1.8fr;
   align-items: start;
@@ -700,7 +702,7 @@ summary::after {
     linear-gradient(var(--accent) 0 0) center / 100% 2px no-repeat,
     linear-gradient(var(--accent) 0 0) center / 2px 100% no-repeat;
 }
-details[open] summary::after {
+details[open] > summary::after {
   background-size:
     100% 2px,
     0;
@@ -708,6 +710,115 @@ details[open] summary::after {
 details p {
   margin: 0;
   padding: 0 24px 24px 0;
+}
+/* Release history */
+.changes .guide {
+  margin-top: 24px;
+  font-size: 15px;
+}
+.timeline {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  border-left: 1px solid #8f93ff55;
+  padding-left: 25px;
+  margin-left: 5px;
+}
+.release {
+  position: relative;
+  padding-inline: clamp(18px, 2.2vw, 32px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.release + .release {
+  margin-top: 18px;
+}
+.release:first-child {
+  background: radial-gradient(ellipse at top right, #45387b55, transparent 65%), #101529;
+  border-color: #8f93ff55;
+  color: var(--text);
+}
+.release::before {
+  content: '';
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  top: 31px;
+  left: -31px;
+  background: #777da4;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px var(--page);
+}
+.release:first-child::before {
+  background: #c0baff;
+  box-shadow:
+    0 0 0 6px #221e47,
+    0 0 19px #a198ff;
+}
+.release > summary > span {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 13px;
+}
+.release strong {
+  border-radius: 8px;
+  background: #a69dff15;
+  color: #c2baff;
+  font-weight: 600;
+  font-size: 14px;
+  padding: 3px 9px;
+  font-variant-numeric: tabular-nums;
+}
+.release time {
+  font-size: 13px;
+  font-weight: 450;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.release .added {
+  --label: #c4aeff;
+}
+.release .fixed {
+  --label: #71e5b9;
+}
+.release .removed {
+  --label: #ffab9f;
+  border-bottom: none;
+}
+.release h3,
+.removed > summary {
+  color: var(--label);
+  font-weight: 620;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.removed > summary {
+  justify-content: start;
+  width: fit-content;
+  padding: 0;
+  margin-bottom: 22px;
+}
+.removed > summary::after {
+  width: 12px;
+  height: 12px;
+  --accent: var(--label);
+}
+.removed[open] > summary {
+  margin-bottom: 0;
+}
+.release ul {
+  padding-left: 20px;
+  margin: 8px 0 22px;
+  font-size: 15px;
+  color: #d5daef;
+}
+.release li + li {
+  margin-top: 6px;
+}
+.release li::marker {
+  color: var(--label);
 }
 footer {
   padding-block: 34px 48px;
@@ -778,6 +889,7 @@ footer .small {
   .grid {
     grid-template-columns: repeat(2, 1fr);
   }
+  .changes,
   .faq {
     gap: 5%;
   }
@@ -828,6 +940,7 @@ footer .small {
   .summary {
     max-width: 44%;
   }
+  .changes,
   .faq {
     grid-template-columns: 1fr;
   }
@@ -835,10 +948,10 @@ footer .small {
     grid-template-columns: 1fr 1fr;
     gap: 4%;
   }
-  li {
+  ol li {
     padding-left: 40px;
   }
-  li::before {
+  ol li::before {
     width: 28px;
     line-height: 28px;
     top: 0;
@@ -852,8 +965,12 @@ footer .small {
   .grid {
     margin-top: 43px;
   }
+  .changes,
   .faq {
     gap: 16px;
+  }
+  .changes .guide {
+    margin-block: 16px 10px;
   }
 }
 @media (max-width: 740px) {
@@ -1029,8 +1146,11 @@ footer .small {
     margin-top: 6px;
     font-size: 15px;
   }
-  li {
+  ol li {
     padding-left: 46px;
+  }
+  .release time {
+    flex-basis: 100%;
   }
   .packages {
     padding: 28px;

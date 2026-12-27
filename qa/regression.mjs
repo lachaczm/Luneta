@@ -14,6 +14,7 @@ for (const name of process.argv.length > 2
       'preferences',
       'agents',
       'effects',
+      'updates',
     ]) {
   console.log('>>>', name)
   const result = spawnSync(process.execPath, ['qa/' + name + '.mjs'], { stdio: 'inherit', timeout: 210000 })

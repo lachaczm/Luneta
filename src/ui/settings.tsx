@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   Palette,
   Sparkles,
@@ -9,12 +9,13 @@ import {
   Play,
   Plus,
   Cable,
+  CloudDownload,
 } from 'lucide-react'
 import { version, type State, type Prefs } from '../shared.ts'
 import { Modal } from './format.tsx'
 import { previewEffect } from './effects.tsx'
 import { Profiles } from './profiles.tsx'
-const icons = [Palette, Keyboard, Sparkles, NotebookPen, ShieldCheck, Cable]
+import { UpdateCenter, useInstallBlock, useInstalling } from './updates.tsx'
 const levels: Record<string, string> = {
   none: 'Brak',
   minimal: 'Minimalne',
@@ -28,7 +29,7 @@ const levels: Record<string, string> = {
 }
 export function Settings({
   s,
-  profiles,
+  initial,
   prefs: p,
   save,
   close,
@@ -36,18 +37,25 @@ export function Settings({
   report,
 }: {
   s: State
-  profiles: boolean
+  initial: true | 'profiles' | 'updates'
   prefs: Prefs
   save: (p: Prefs) => void
   close: () => void
   preview: () => void
   report: (s: string) => void
 }) {
-  const [tab, pick] = useState(profiles ? 5 : 0),
+  const updatesIndex = s.profiles ? 6 : 5
+  const [tab, pick] = useState(initial === 'profiles' ? 5 : initial === 'updates' ? updatesIndex : 0),
     [ask, confirm] = useState(''),
     [name, label] = useState(''),
     [text, write] = useState(''),
     [edit, index] = useState(-1)
+  const installing = useInstalling()
+  useInstallBlock(name || text || edit >= 0 ? 'Zapisz lub anuluj edycję szablonu.' : '')
+  const page = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    page.current?.scrollTo(0, 0)
+  }, [tab])
   const change = (v: Partial<Prefs>) => save({ ...p, ...v })
   const model = s.models.find((m) => m.name === p.model) || s.models.find((m) => m.default) || s.models[0]
   const sections = [
@@ -57,7 +65,13 @@ export function Settings({
     'Szablony',
     'Prywatność',
   ]
-  if (s.profiles) sections.push('Dostawcy i profile')
+  const icons = [Palette, Keyboard, Sparkles, NotebookPen, ShieldCheck]
+  if (s.profiles) {
+    sections.push('Dostawcy i profile')
+    icons.push(Cable)
+  }
+  sections.push('Aktualizacje i zmiany')
+  icons.push(CloudDownload)
   const fx = p.fx
   const toggle = (title: string, value: boolean, set: (v: boolean) => void, detail = '') => (
     <label className="pref-row">
@@ -92,7 +106,7 @@ export function Settings({
     reset()
   }
   return (
-    <Modal title="Ustawienia Lunety" onClose={close}>
+    <Modal title="Ustawienia Lunety" onClose={close} locked={installing}>
       <div className="settings">
         <nav>
           {sections.map((name, i) => {
@@ -100,6 +114,7 @@ export function Settings({
             return (
               <button
                 key={name}
+                disabled={installing}
                 aria-pressed={tab === i}
                 onClick={() => {
                   pick(i)
@@ -113,7 +128,7 @@ export function Settings({
           })}
           <small>Luneta {version}</small>
         </nav>
-        <div className="pref-page scroll" key={tab}>
+        <div className="pref-page scroll" ref={page}>
           <h2>{sections[tab]}</h2>
           {tab === 0 && (
             <>
@@ -293,7 +308,7 @@ export function Settings({
                 <Plus size={15} />
                 {edit < 0 ? 'Dodaj szablon' : 'Zapisz zmiany'}
               </button>{' '}
-              {edit >= 0 && (
+              {(edit >= 0 || name || text) && (
                 <button className="secondary" onClick={reset}>
                   Anuluj
                 </button>
@@ -354,9 +369,12 @@ export function Settings({
               <p>Powiadomienia nie zawierają treści rozmowy ani nazw plików.</p>
             </>
           )}
-          {tab === 5 && s.profiles && (
-            <Profiles profiles={s.profiles} running={!!s.runningTab || !!s.active} />
+          {s.profiles && (
+            <div hidden={tab !== 5}>
+              <Profiles profiles={s.profiles} running={!!s.runningTab || !!s.active} />
+            </div>
           )}
+          {tab === updatesIndex && <UpdateCenter s={s} />}
         </div>
       </div>
     </Modal>

@@ -1,0 +1,32 @@
+[
+  {
+    "version": "2.2.0",
+    "date": "2026-12-27",
+    "name": "Centrum aktualizacji",
+    "added": [
+      "Kliknij numer wersji, żeby sprawdzić dostępność aktualizacji i przejrzeć zmiany. Historia działa też bez internetu.",
+      "Luneta sprawdza nowe wydania na GitHubie raz na dobę. Pobieranie zaczyna się po kliknięciu. W każdej chwili możesz je anulować.",
+      "Po sprawdzeniu sumy SHA-256 pliku możesz uruchomić instalator lub otworzyć folder z archiwum Portable.",
+      "Po aktualizacji zobaczysz jednorazowe powitanie z najważniejszymi nowościami."
+    ],
+    "fixed": [
+      "Strona pobierania pokazuje zgodne numery wersji, rozmiary i odnośniki również przy wyłączonym JavaScripcie. Ostrzeżenie o braku podpisu pozostaje widoczne.",
+      "Poprawiliśmy komunikaty o odświeżaniu listy projektów i limicie załączanych obrazów."
+    ],
+    "removed": [
+      "Znieśliśmy ograniczenie instalatora do wydań z serii 2.1."
+    ]
+  },
+  {
+    "version": "2.1.0",
+    "date": "2026-12-27",
+    "name": "Universal Edition",
+    "added": [
+      "Instalator dla bieżącego użytkownika Windows i wydanie Portable zawierają aplikację oraz Codex CLI.",
+      "W kreatorze skonfigurujesz własnego dostawcę, adres API i model lub wybierzesz istniejący profil CLI na komputerze.",
+      "Każdy profil ma oddzielne ustawienia, karty, szkice i kolejkę. Windows szyfruje listę profili i ręcznie wprowadzone klucze."
+    ],
+    "fixed": [],
+    "removed": []
+  }
+]

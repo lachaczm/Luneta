@@ -1,3 +1,4 @@
+import { version } from '../src/shared.ts'
 import { createRequire } from 'node:module'
 import { chromium } from 'playwright-core'
 import { resolve, join } from 'node:path'
@@ -32,6 +33,8 @@ export function testEnvironment(
   user,
   { wizard = false, missing = false, outage = false, steer = false, menus = false, studio = false } = {},
 ) {
+  const prefs = join(user, 'updates.json')
+  if (!existsSync(prefs)) writeFileSync(prefs, JSON.stringify({ auto: false, lastSeen: version }))
   const env = { ...process.env }
   // Match Explorer: do not advertise the test parent as the originator.
   delete env.CODEX_INTERNAL_ORIGINATOR_OVERRIDE
@@ -116,7 +119,7 @@ export async function launch(user, options = {}) {
   const activePort = join(user, 'DevToolsActivePort')
   const previousPort = existsSync(activePort) ? readFileSync(activePort, 'utf8') : ''
   const child = spawn(
-    exe,
+    options.exe || exe,
     ['--user-data-dir=' + user, '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=0'],
     { cwd: user, env, windowsHide: false, stdio: ['ignore', 'ignore', 'pipe'] },
   )

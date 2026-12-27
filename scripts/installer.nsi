@@ -37,6 +37,7 @@ BrandingText "Luneta Universal ${VERSION}"
 !insertmacro MUI_LANGUAGE "Polish"
 
 Var Mode
+Var WaitRetries
 Var DesktopLink
 Var MenuLink
 
@@ -48,10 +49,18 @@ Var MenuLink
 
 !macro CheckClosed relative
   ${If} ${FileExists} "$INSTDIR\${relative}"
+    !define WaitLabel "retry_${__LINE__}"
+    ${WaitLabel}:
     System::Call 'kernel32::CreateFileW(w "$INSTDIR\${relative}", i 0x40000000, i 1, p 0, i 3, i 0, p 0) p .r0'
     ${If} $0 P= -1
+      ${If} $WaitRetries > 0
+        IntOp $WaitRetries $WaitRetries - 1
+        Sleep 250
+        Goto ${WaitLabel}
+      ${EndIf}
       !insertmacro Fail "Zamknij Lunetę Universal oraz jej procesy CLI i spróbuj ponownie."
     ${EndIf}
+    !undef WaitLabel
     System::Call 'kernel32::CloseHandle(p r0)'
   ${EndIf}
 !macroend
@@ -102,6 +111,13 @@ Function .onInit
   ${IfNot} ${AtLeastWin11}
   ${OrIfNot} ${IsNativeAMD64}
     !insertmacro Fail "Luneta Universal wymaga Windows 11 x64."
+  ${EndIf}
+  ; The update launches while the app and CLI are still shutting down.
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/UPDATE" $1
+  ${IfNot} ${Errors}
+    StrCpy $WaitRetries 80
   ${EndIf}
   !insertmacro Init
 FunctionEnd

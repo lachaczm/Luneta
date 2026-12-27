@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs'
+import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { Resvg } from '@resvg/resvg-js'
 mkdirSync('dist', { recursive: true })
 const shared = { bundle: true, logLevel: 'info', legalComments: 'eof', minify: true }
@@ -25,7 +25,11 @@ const bundle = await build({
   loader: { '.woff2': 'file' },
   define: { 'process.env.NODE_ENV': '"production"' },
 })
-copyFileSync('src/ui/index.html', 'dist/index.html')
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
+writeFileSync(
+  'dist/index.html',
+  readFileSync('src/ui/index.html', 'utf8').replaceAll('__APP_VERSION__', version),
+)
 const src = readFileSync('src/ui/icon.svg', 'utf8')
 const sizes = [16, 24, 32, 48, 64, 128, 256]
 const frames = sizes.map((width) =>

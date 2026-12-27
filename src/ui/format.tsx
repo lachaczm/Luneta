@@ -182,7 +182,7 @@ export function Modal({
         if (!locked) onClose()
       }}
       onClick={(e) => {
-        if (e.target === ref.current) onClose()
+        if (!locked && e.target === ref.current) onClose()
       }}
     >
       <section>

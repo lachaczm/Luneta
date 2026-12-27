@@ -1,0 +1,165 @@
+name: Luneta
+run-name: Luneta · ${{ inputs.tryb }} · ${{ github.ref_name }}
+on:
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: 'Próba bez publikacji, nowe wydanie lub ponowne wdrożenie strony'
+        type: choice
+        required: true
+        default: proba
+        options: [proba, wydanie, strona]
+
+permissions: {}
+concurrency:
+  group: luneta-publication
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Sprawdź repozytorium i gałąź
+        env:
+          MODE: ${{ inputs.tryb }}
+        run: |
+          test "$GITHUB_REPOSITORY" = lachaczm/Luneta
+          test "$GITHUB_REF" = refs/heads/main
+          case "$MODE" in proba|wydanie|strona) ;; *) exit 1 ;; esac
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Sprawdź wersję, historię zmian, tag i stan main
+        if: inputs.tryb != 'strona'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/release.mjs preflight
+  windows:
+    needs: validate
+    if: inputs.tryb != 'strona'
+    runs-on: windows-2025
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+          architecture: x64
+      - run: npm ci --no-audit --no-fund
+      - name: Zbuduj, przetestuj instalację i aktualizację, sprawdź stronę offline
+        run: npm run release:rehearse
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: luneta-windows
+          path: release/publish/
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+  rehearsal:
+    needs: windows
+    if: inputs.tryb == 'proba'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: luneta-windows
+          path: release/publish/
+      - name: Zweryfikuj przesłane pliki i przygotuj próbny pakiet Pages
+        run: node scripts/release.mjs inspect
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  publish:
+    needs: windows
+    if: inputs.tryb == 'wydanie' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: luneta-windows
+          path: release/publish/
+      - name: Sprawdź sumy, wyślij do szkicu i opublikuj po weryfikacji GitHuba
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LUNETA_MODE: ${{ inputs.tryb }}
+        run: node scripts/release.mjs publish
+  site:
+    needs: [validate, publish]
+    if: >-
+      !cancelled() && needs.validate.result == 'success' &&
+      (inputs.tryb == 'strona' || (inputs.tryb == 'wydanie' && needs.publish.result == 'success'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Pobierz i zweryfikuj metadane najnowszego publicznego wydania
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.tryb }}
+        run: node scripts/release.mjs site "$MODE"
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: _site
+  deploy:
+    needs: site
+    if: "!cancelled() && needs.site.result == 'success' && github.ref == 'refs/heads/main'"
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  verify:
+    needs: deploy
+    if: "!cancelled() && needs.deploy.result == 'success'"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+      - name: Porównaj stronę, instrukcję i pliki z opublikowanym wydaniem
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.tryb }}
+        run: node scripts/release.mjs verify "$MODE"

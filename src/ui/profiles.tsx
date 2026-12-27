@@ -18,21 +18,34 @@ import {
 import type { Profile, ProfileAction, ProfileInput, ProfileResult, ProfileState } from '../profiles.ts'
 import type { State } from '../shared.ts'
 import { Sky } from './sky.tsx'
+import { Modal } from './format.tsx'
+import { UpdateBadge, UpdateCenter, UpdateNotices, useInstallBlock, useInstalling } from './updates.tsx'
 
 export function providerName(s: State) {
   return s.profiles?.list.find((p) => p.id === s.profiles?.active)?.name || 'Codex CLI'
 }
 
 export function ProfileSetup({ s, profiles }: { s: State; profiles: ProfileState }) {
+  const [updates, showUpdates] = useState(false)
+  const installing = useInstalling()
   const dark = s.prefs.system ? matchMedia('(prefers-color-scheme:dark)').matches : s.prefs.theme === 'dark'
   return (
     <div id="app" className={dark ? 'dark' : 'light'} data-accent={s.prefs.accent}>
       <header className="titlebar">
         <div className="brand">
           <img alt="" src="./icon.png" />
-          Luneta<small>2.1</small>
+          Luneta
+          <UpdateBadge open={() => showUpdates(true)} />
         </div>
       </header>
+      <UpdateNotices open={() => showUpdates(true)} wizard />
+      {updates && (
+        <Modal title="Aktualizacje i zmiany" locked={installing} onClose={() => showUpdates(false)}>
+          <div className="pref-page scroll setup-updates">
+            <UpdateCenter s={s} />
+          </div>
+        </Modal>
+      )}
       <main className="setup scroll">
         <div className="setup-layout">
           <div className="setup-intro">
@@ -64,6 +77,15 @@ export function Profiles({ profiles, running }: Props) {
   const busy = !!pending || running || !!profiles.error
   const error = result.error || profiles.error
   const message = error || result.message
+  const editing =
+    draft && (draft.id || draft.name || draft.key || draft.model || draft.baseUrl || draft.localId)
+  useInstallBlock(
+    pending
+      ? 'Poczekaj na zakończenie operacji na profilu.'
+      : editing
+        ? 'Dokończ konfigurację profilu lub anuluj zmiany.'
+        : '',
+  )
   useEffect(() => {
     if (message) notice.current?.scrollIntoView({ block: 'nearest' })
   }, [result, message])

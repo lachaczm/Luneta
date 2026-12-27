@@ -33,6 +33,7 @@ import {
 import type { State, Msg, Draft, Attachment } from '../shared.ts'
 import { Prose, CopyButton, nameOf, time } from './format.tsx'
 import { Sky } from './sky.tsx'
+import { useInstallBlock } from './updates.tsx'
 import { Selector } from './selector.tsx'
 import { Effects, previewEffect } from './effects.tsx'
 import './chat.css'
@@ -259,6 +260,19 @@ export function Chat({
   const [submittedRevision, submit] = useState<number | null>(null)
   const submitting = !!s.draftPending || submittedRevision === s.draftRevision
   const [importing, setImporting] = useState(false)
+  const unsaved =
+    text !== s.draft.text ||
+    model !== s.draft.model ||
+    effort !== s.draft.effort ||
+    attachments.length !== (s.draft.attachments?.length || 0) ||
+    attachments.some((item, i) => item.id !== s.draft.attachments?.[i].id)
+  useInstallBlock(
+    importing || submitting
+      ? 'Poczekaj na zakończenie operacji w czacie.'
+      : unsaved
+        ? 'Szkic nie został jeszcze zapisany. Sprawdź pole wiadomości.'
+        : '',
+  )
   const [dragging, setDragging] = useState(false)
   const mounted = useRef(true)
   const adding = useRef(false)

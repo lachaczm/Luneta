@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Luneta 2.1 · Universal Edition · Instrukcja użytkownika</title>
+  <title>Luneta · Universal Edition · Instrukcja użytkownika</title>
   <style>
     :root{--bg:#0c101c;--panel:#141a2b;--line:#2d3650;--ink:#f0f4ff;--muted:#bbc8e3;--sky:#88d9ff;--gold:#ffd08b;--violet:#c4b9ff}
     *{box-sizing:border-box}
@@ -103,7 +103,7 @@
 <path d="M174 35Q176 78 216 85Q176 89 174 133Q166 90 128 85Q166 77 174 35Z" fill="#a5faff"/>
 <circle cx="199" cy="122" r="6" fill="white"/>
 </svg> Universal Edition · Instrukcja</div>
-      <h1>Luneta <span>2.1</span></h1>
+      <h1>Luneta <span data-release="version"></span></h1>
       <p>Połącz własne API lub wybierz lokalny profil CLI. Otwórz projekt i śledź pracę agentów w jednym oknie.</p>
       <a class="jump" href="#start">Pierwsze kroki ↓</a>
     </header>
@@ -127,15 +127,16 @@
           <div class="cards">
             <article>
               <h3>Instalator</h3>
-              <p>Uruchom <code>Luneta-2.1-Setup.exe</code>. Po instalacji otwórz <b>Luneta Universal</b> na pulpicie lub w menu Start.</p>
+              <p>Uruchom <code data-release="setup-name">instalator EXE</code>. Po instalacji otwórz <b>Luneta Universal</b> na pulpicie lub w menu Start.</p>
               <p>Pliki aplikacji znajdują się w <code>%LOCALAPPDATA%\Programs\Luneta Universal</code>. Program instaluje się na bieżącym koncie Windows.</p>
             </article>
             <article>
               <h3>Wersja ZIP</h3>
-              <p>Rozpakuj całe archiwum <code>Luneta-2.1-Portable.zip</code>. W folderze <code>Luneta-win32-x64</code> otwórz <b>Luneta.exe</b>. Zachowaj wszystkie sąsiednie pliki i foldery.</p>
+              <p>Rozpakuj całe <code data-release="portable-name">archiwum ZIP</code>. W folderze <code>Luneta-win32-x64</code> otwórz <b>Luneta.exe</b>. Zachowaj wszystkie sąsiednie pliki i foldery.</p>
               <p>Oba warianty korzystają z <a href="#ustawienia">tych samych danych użytkownika</a>.</p>
             </article>
           </div>
+          <div class="note"><strong>Instalator nie ma podpisu cyfrowego.</strong> Windows może wyświetlić ostrzeżenie. Przy pobieraniu przez przeglądarkę porównaj SHA-256 pliku z sumą w tym samym wydaniu na GitHubie. Suma kontrolna pomaga wykryć uszkodzony plik. Do potwierdzenia tożsamości wydawcy potrzebny jest podpis cyfrowy.</div>
           <h3>Masz klucz od dostawcy?</h3>
           <ol>
             <li>Na ekranie powitalnym wybierz <b>Własne API</b>. W polu <b>Nazwa dostawcy</b> wpisz dowolną nazwę, po której rozpoznasz profil.</li>
@@ -210,13 +211,25 @@
           <p><b>Praca z AI</b> lub <b>Praca z Astrą.</b> Wybierz domyślny model i poziom rozumowania nowych rozmów lub pozostaw <b>Z profilu</b>. Możesz zmienić skrót wysyłania na <kbd>Ctrl + Enter</kbd> i wyłączyć automatyczne przewijanie.</p>
           <p><b>Animacje.</b> Przyciski <b>Ultra</b> i <b>Persistent</b> uruchamiają lokalny podgląd bez wysyłania zadania. Dostosuj intensywność, efekt wyboru, animację startu, ramkę, cząsteczki i animację mapy. Dźwięk startu jest domyślnie wyłączony. Ograniczenie ruchu w systemie i oszczędzanie energii na baterii mogą uprościć efekty.</p>
           <p><b>Prywatność.</b> Wybierz, czy Windows ma powiadamiać o zakończeniu pracy, błędzie lub potrzebnej decyzji, gdy pracujesz poza oknem Lunety. Powiadomienia pomijają treść rozmów i nazwy plików.</p>
+          <!-- updater -->
+          <h3 id="aktualizacje">Jak zaktualizować Lunetę?</h3>
+          <p>Jeśli masz jeszcze wersję 2.1.0, pobierz nowe wydanie ze <a href="https://lachaczm.github.io/Luneta/#pobierz">strony Lunety</a>. Zamknij aplikację i uruchom instalator lub rozpakuj ZIP w osobnym folderze. Korzystaj z tego samego konta Windows, aby zachować profile i ustawienia.</p>
+          <p>Kliknij numer wersji w oknie aplikacji albo wejdź w <b>Ustawienia → Aktualizacje i zmiany</b>. Znajdziesz tam historię wydań. Rozwiń starsze wersje i sekcję <b>Usunięto</b>, żeby zobaczyć szczegóły.</p>
+          <p>Luneta sprawdza stabilne wydania na GitHubie po uruchomieniu i co 24 godziny. Do sprawdzania nie używa klucza API ani treści rozmów. Przełącznik <b>Sprawdzaj automatycznie</b> działa dla wszystkich profili. W każdej chwili możesz wybrać <b>Sprawdź teraz</b>.</p>
+          <ol>
+            <li>Kliknij <b>Pobierz instalator</b> lub <b>Pobierz ZIP</b>. Możesz śledzić postęp, anulować pobieranie lub ponowić próbę po błędzie. Luneta sprawdzi rozmiar i sumę SHA-256 gotowego pliku.</li>
+            <li>Zakończ zadania i zapisz potrzebne szkice. W wersji zainstalowanej wybierz <b>Zamknij i zainstaluj</b> i wykonaj kroki instalatora. W wersji przenośnej kliknij <b>Pokaż w folderze</b>, zamknij Lunetę i rozpakuj całe archiwum ZIP w nowym folderze.</li>
+            <li>Otwórz zaktualizowaną Lunetę. Sprawdź zmiany i kliknij <b>Zaczynamy</b>. Po przywróceniu kolejki przejrzyj oczekujące zadania i wznów ją ręcznie.</li>
+          </ol>
+          <p>W katalogu danych plik <code>updates.json</code> przechowuje ustawienie automatycznego sprawdzania i numer ostatnio widzianej wersji. W folderze <code>updates</code> znajdziesz pobrane pliki aktualizacji.</p>
+          <!-- /updater -->
           <h3>Jak zmienić dostawcę?</h3>
           <p>Kliknij nazwę aktywnego dostawcy w lewym dolnym rogu albo otwórz <b>Ustawienia → Dostawcy i profile</b>. Możesz zapisać do 50 profili. Użyj <b>Dodaj profil</b>, aby uruchomić kreator, lub wybierz <b>Przełącz</b> przy zapisanej konfiguracji. Zmiana profilu jest dostępna po zakończeniu zadania.</p>
           <p><b>Edytuj</b> pozwala zmienić nazwę wyświetlaną. Przy własnym API możesz też zmienić model i klucz. Pozostaw puste pole klucza, aby zachować go dla tego samego adresu. Zmiana adresu czyści pole klucza i wymaga wpisania go ponownie. Zapis innego adresu utworzy osobny profil, zachowując dotychczasowy. <b>Zapisz i użyj</b> aktywuje edytowany profil.</p>
           <p>Jeśli zapis szkiców jest wyłączony, przed przełączeniem zachowaj potrzebną treść, wyczyść szkice i opróżnij kolejkę lub włącz ich zapis. Po powrocie do profilu sprawdź i wznów kolejkę ręcznie.</p>
           <p><b>Usuń → Usuń profil</b> usuwa wpis z listy. Przy własnym API utracisz dostęp do historii tego profilu w Lunecie. Katalog sesji pozostanie na dysku. Usunięcie odwołania do istniejącego profilu CLI pozostawia jego konfigurację i historię bez zmian. Po usunięciu ostatniego profilu zobaczysz kreator.</p>
           <h3>Gdzie są moje dane?</h3>
-          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Odinstalowanie aplikacji go zachowuje. Wcześniejsze wydania mają osobne katalogi.</p>
+          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Od wersji 2.1 jego nazwa pozostaje taka sama przy aktualizacji. Odinstalowanie aplikacji zachowuje ten folder.</p>
           <p><b>profiles.bin</b> zawiera zaszyfrowaną listę profili i wpisane ręcznie klucze. Każdy profil ma swój folder <code>profiles\&lt;UUID&gt;</code> z danymi opisanymi poniżej. Przy własnym API historia CLI jest przechowywana osobno dla każdego profilu.</p>
           <p><b>workspace.bin</b> przechowuje w postaci zaszyfrowanej w profilu Windows otwarte karty, szkice, powiązane załączniki i kolejkę. Opcja <b>Wyczyść szkice</b> usuwa szkice ze wszystkich kart i zachowuje kolejkę. Wyłączenie <b>Zapisuj szkice i kolejkę</b> po potwierdzeniu usuwa zapis z dysku. Dane robocze pozostaną w pamięci do zamknięcia aplikacji.</p>
           <p><b>luneta.json</b> zawiera jawne ustawienia, szablony, ścieżki projektów i przypięcia. Plik wyeksportowany do Markdown również jest jawny. Sprawdź jego zawartość przed udostępnieniem.</p>
@@ -262,7 +275,7 @@
         </section>
       </main>
     </div>
-    <footer><span>Luneta 2.1.0 · Universal Edition · Windows 11 x64</span><a href="#gora">Wróć na górę ↑</a></footer>
+    <footer><span>Luneta <span data-release="version"></span> · Universal Edition · Windows 11 x64</span><a href="#gora">Wróć na górę ↑</a></footer>
   </div>
 </body>
 </html>

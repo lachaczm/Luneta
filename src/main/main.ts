@@ -1,3 +1,8 @@
+import { spawn } from 'node:child_process'
+import { version } from '../shared.ts'
+import { installation, Updater } from './updates.ts'
+import { ensureIdle, prepareUpgrade } from './upgrade.ts'
+import type { UpdateAction, UpdateState } from '../updates.ts'
 import {
   app,
   nativeTheme,
@@ -7,6 +12,7 @@ import {
   BrowserWindow,
   dialog,
   clipboard,
+  shell,
   ipcMain,
   Menu,
   session,
@@ -331,10 +337,72 @@ function trusted(e: IpcMainInvokeEvent) {
     e.senderFrame.url === destination
   )
 }
+let updater: Updater
+let installing = false
+function notifyUpdate(state: UpdateState) {
+  if (!closing && win && !win.isDestroyed() && !win.webContents.isDestroyed())
+    win.webContents.send('updateState', state)
+}
+function launchInstaller(path: string) {
+  return new Promise<void>((resolve, reject) => {
+    const child = spawn(path, ['/UPDATE'], { detached: true, stdio: 'ignore' })
+    child.once('error', () =>
+      reject(Error('Nie udało się otworzyć instalatora. Sprawdź ustawienia Windows i spróbuj ponownie.')),
+    )
+    child.once('spawn', () => {
+      child.unref()
+      resolve()
+    })
+  })
+}
+async function upgrade(): Promise<UpdateState> {
+  if (
+    installation(process.execPath) !== 'installed' ||
+    !updater.state().installed ||
+    updater.state().status !== 'ready'
+  )
+    throw Error('Najpierw pobierz instalator w zainstalowanej kopii Lunety.')
+  const check = () => ensureIdle(appState, Boolean(closing || editing || pending), locked)
+  check()
+  installing = true
+  frozen = snapshot()
+  recovery.close()
+  clearTimeout(timer)
+  try {
+    await prepareUpgrade(appState, check, save, () => updater.verifiedPath(), launchInstaller)
+    const state: UpdateState = { ...updater.state(), status: 'installing' }
+    notifyUpdate(state)
+    void shutdown(true)
+    return state
+  } catch (error) {
+    installing = false
+    frozen = undefined
+    recovery = new Recovery(appState)
+    publish()
+    throw error
+  }
+}
 function handlers() {
+  ipcMain.handle('update', async (e, action: UpdateAction) => {
+    if (!trusted(e) || closing) throw Error('Okno niedostępne.')
+    if (installing) return { ...updater.state(), status: 'installing' }
+    try {
+      if (action === 'install') return await upgrade()
+      if (action === 'show') {
+        if (updater.state().installed) throw Error('Ta kopia korzysta z instalatora.')
+        const path = await updater.verifiedPath()
+        if (!closing) shell.showItemInFolder(path)
+        return updater.state()
+      }
+      return await updater.action(action)
+    } catch (error) {
+      return { ...updater.state(), error: problem(error) }
+    }
+  })
   ipcMain.handle('read', (e) => (trusted(e) ? (frozen ?? snapshot()) : null))
   ipcMain.handle('profile', async (e, request: ProfileAction) => {
-    if (!trusted(e) || closing || editing) return { error: 'Poczekaj na zakończenie operacji.' }
+    if (!trusted(e) || closing || editing || installing)
+      return { error: 'Poczekaj na zakończenie operacji.' }
     editing = manage(request)
     try {
       return await editing
@@ -370,7 +438,7 @@ function handlers() {
     if (!result.canceled && result.filePaths[0]) await appState.open(result.filePaths[0])
   })
   handle('open', (_i: number, path: string) => {
-    if (!appState.global.recent.includes(path)) throw Error('Odśwież listę projektóappState.')
+    if (!appState.global.recent.includes(path)) throw Error('Odśwież listę projektów.')
     return appState.open(path)
   })
   handle('forget', (i, path) => appState.forget(i, path))
@@ -448,7 +516,7 @@ function handlers() {
         filters: [{ name: 'Obrazy', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
       })
       if (result.canceled) return []
-      if (result.filePaths.length > 6) throw Error('Wybierz maksymalnie 6 obrazóappState.')
+      if (result.filePaths.length > 6) throw Error('Wybierz maksymalnie 6 obrazów.')
       return result.filePaths.map((path) => {
         if (statSync(path).size > maxImage) throw Error('Obraz przekracza 10 MiB.')
         return image(id, readFileSync(path), basename(path))
@@ -471,18 +539,20 @@ function handlers() {
     }
   })
 }
-async function shutdown() {
+async function shutdown(afterUpgrade = false) {
   if (closing) return
   closing = true
   win?.hide()
+  const stopped = updater?.stop()
   await editing
   recovery.close()
   try {
     await appState.close()
+    await stopped
   } finally {
     // Close the dispatch gate before any async write. Pending RPCs then settle
     // before the final snapshot, including a queued task awaiting confirmation.
-    await save().catch(() => {})
+    if (!afterUpgrade) await save().catch(() => {})
     quitting = true
     if (win && !win.isDestroyed()) win.destroy()
     app.quit()
@@ -492,6 +562,13 @@ async function main() {
   assets()
   await profiles.load()
   profiles.scan()
+  updater = new Updater({
+    root,
+    exe: process.execPath,
+    hasProfiles: profiles.state.list.length > 0,
+    notify: notifyUpdate,
+  })
+  updater.start()
   await activate()
   nativeTheme.on('updated', () => win?.setTitleBarOverlay(titlebar()))
   Menu.setApplicationMenu(null)
@@ -504,7 +581,7 @@ async function main() {
     height: Math.min(bounds.height, 908),
     minWidth: 820,
     minHeight: 520,
-    title: 'Luneta 2.1 Universal',
+    title: 'Luneta ' + version + ' Universal',
     icon: join(__dirname, 'icon.png'),
     show: false,
     backgroundColor: titlebar().color,
@@ -531,7 +608,7 @@ async function main() {
   win.on('close', (e) => {
     if (quitting) return
     e.preventDefault()
-    if (closing) return
+    if (closing || installing) return
     if (appState.running) {
       const choice = dialog.showMessageBoxSync(win!, {
         type: 'question',

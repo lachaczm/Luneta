@@ -1,3 +1,4 @@
+import { version } from '../src/shared.ts'
 // Exercise first launch and switching through the shipping UI, against loopback only.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -114,7 +115,7 @@ try {
   assert.deepEqual(blank.profiles.local, [])
   assert(!family(a.child.pid).some((p) => p.Name.toLowerCase() === 'codex.exe'))
   assert(!existsSync(file))
-  await shot('Luneta-2.1-Start')
+  await shot('Luneta-' + version + '-Start')
   await button('Profil CLI').click()
   assert(await field('Wykryty profil CLI').isDisabled())
   await button('Własne API').click()

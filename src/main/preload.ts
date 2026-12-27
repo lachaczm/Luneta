@@ -1,3 +1,4 @@
+import type { UpdateState } from '../updates.ts'
 import { contextBridge, ipcRenderer } from 'electron'
 import type { Attachment, Bridge, State, Turn } from '../shared.ts'
 type SelectedImage = Attachment | { name: string; webp: Uint8Array<ArrayBuffer> }
@@ -27,6 +28,14 @@ async function finishImage(tabId: string, item: SelectedImage): Promise<Attachme
   }
 }
 const bridge: Bridge = {
+  update: (action) => ipcRenderer.invoke('update', action),
+  onUpdate(fn) {
+    const listener = (_event: unknown, state: UpdateState) => fn(state)
+    ipcRenderer.on('updateState', listener)
+    return () => {
+      ipcRenderer.off('updateState', listener)
+    }
+  },
   profile: (action) => ipcRenderer.invoke('profile', action),
   subscribe(fn) {
     let cache = new Map<string, Turn>(),

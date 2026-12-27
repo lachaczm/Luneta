@@ -1,3 +1,5 @@
+_site/
+verify-*/
 node_modules/
 dist/
 release/

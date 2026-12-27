@@ -41,6 +41,8 @@ import { Settings } from './settings.tsx'
 import './desktop.css'
 import { ProfileSetup, providerName } from './profiles.tsx'
 import './profiles.css'
+import { UpdateBadge, UpdateNotices, Updates } from './updates.tsx'
+import './updates.css'
 
 const api = window.luneta
 const names = ['Projekty', 'Czat', 'Przebieg i zmiany']
@@ -313,7 +315,7 @@ function Workbench({ s }: { s: State }) {
   const [ignored, ignore] = useState('')
   const [library, browse] = useState(false)
   const [focused, focus] = useState(false)
-  const [settings, configure] = useState<boolean | 'profiles'>(false),
+  const [settings, configure] = useState<boolean | 'profiles' | 'updates'>(false),
     [scope, projectOnly] = useState(false),
     [force, forceInspector] = useState(false),
     [discard, closing] = useState('')
@@ -513,7 +515,8 @@ function Workbench({ s }: { s: State }) {
       <header className="titlebar">
         <div className="brand">
           <img alt="" src="./icon.png" />
-          Luneta<small>2.1</small>
+          Luneta
+          <UpdateBadge open={() => configure('updates')} />
         </div>
         <div className="title-context">
           <span title={context}>{context}</span>
@@ -601,6 +604,7 @@ function Workbench({ s }: { s: State }) {
           ))}
         </div>
       </header>
+      <UpdateNotices open={() => configure('updates')} />
       {warning && (
         <div className="banner" role="alert">
           {s.problem ? <Unplug size={17} /> : <AlertCircle size={16} />}
@@ -748,7 +752,7 @@ function Workbench({ s }: { s: State }) {
       {settings && (
         <Settings
           s={s}
-          profiles={settings === 'profiles'}
+          initial={settings}
           prefs={prefs}
           save={save}
           close={() => configure(false)}
@@ -785,7 +789,14 @@ function App() {
     return unsub
   }, [])
   if (!s) return null
-  if (s.profiles && !s.profiles.active) return <ProfileSetup s={s} profiles={s.profiles} />
-  return <Workbench key={s.profiles?.active} s={s} />
+  return (
+    <Updates>
+      {s.profiles && !s.profiles.active ? (
+        <ProfileSetup s={s} profiles={s.profiles} />
+      ) : (
+        <Workbench key={s.profiles?.active} s={s} />
+      )}
+    </Updates>
+  )
 }
 createRoot(document.getElementById('root')!).render(<App />)

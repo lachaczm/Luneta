@@ -7,7 +7,7 @@
     <meta name="color-scheme" content="dark" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <title>Luneta — polski pulpit dla Codex CLI na Windows</title>
     <meta
@@ -32,7 +32,6 @@
     <link rel="preload" href="./assets/night.webp" as="image" />
     <link rel="stylesheet" href="./style.css" />
     <script src="./site.js" defer></script>
-    <script src="./releases.js" defer></script>
   </head>
   <body id="gora">
     <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" class="symbols">
@@ -104,6 +103,7 @@
           <a href="#podglad">Podgląd</a>
           <a href="#funkcje">Funkcje</a>
           <a href="#start">Pierwsze kroki</a>
+          <a href="#zmiany">Zmiany</a>
           <a href="#faq">FAQ</a>
         </nav>
         <a class="repo button" href="https://github.com/lachaczm/Luneta"
@@ -121,13 +121,9 @@
         </button>
       </header>
       <div class="hero wrap" id="tresc">
-        <a
-          class="version"
-          data-release="notes"
-          href="https://github.com/lachaczm/Luneta/releases/tag/v2.1.0"
-        >
+        <a class="version" href="#zmiany">
           <span>v<span data-release="version">2.1.0</span></span
-          >Universal Edition<svg aria-hidden="true"><use href="#right" /></svg>
+          >Zobacz zmiany<svg aria-hidden="true"><use href="#right" /></svg>
         </a>
         <h1>
           Luneta<svg aria-hidden="true" viewBox="0 0 56 66">
@@ -360,7 +356,7 @@
               <use href="#arrow" /></svg
           ></a>
         </div>
-        <div class="packages">
+        <div class="packages" id="pobierz">
           <img src="./assets/icon.svg" width="56" height="56" alt="" />
           <h3>
             Luneta <span>v<span data-release="version">2.1.0</span></span>
@@ -390,11 +386,26 @@
             >
           </div>
           <p class="notice">
-            <span data-unsigned="2.1.0"
-              >Wydanie 2.1.0 nie ma podpisu cyfrowego. Windows może wyświetlić ostrzeżenie.</span
-            >
+            <span data-unsigned>Instalator nie ma podpisu cyfrowego. Windows może wyświetlić ostrzeżenie.</span>
             Przed uruchomieniem sprawdź sumę SHA-256 pobranego pliku.
           </p>
+        </div>
+      </section>
+      <section class="changes wrap section" id="zmiany" aria-labelledby="zmiany-tytul">
+        <div>
+          <p class="kicker">Wydania</p>
+          <h2 id="zmiany-tytul">Historia zmian</h2>
+          <a class="guide" href="https://github.com/lachaczm/Luneta/releases/latest"
+            >Najnowsze wydanie na GitHubie<svg class="small" aria-hidden="true"><use href="#external" /></svg>
+          </a>
+        </div>
+        <div class="timeline">
+          <!-- changes -->
+          <details class="release" open>
+            <summary><span><strong>v2.1.0</strong>Universal Edition<time datetime="2026-12-27">27 grudnia 2026</time></span></summary>
+            <div class="added"><h3>Nowości</h3><ul><li>Instalator dla bieżącego użytkownika Windows i wydanie Portable zawierają aplikację oraz Codex CLI.</li><li>W kreatorze skonfigurujesz własnego dostawcę, adres API i model lub wybierzesz istniejący profil CLI na komputerze.</li><li>Każdy profil ma oddzielne ustawienia, karty, szkice i kolejkę. Windows szyfruje listę profili i ręcznie wprowadzone klucze.</li></ul></div>
+          </details>
+          <!-- /changes -->
         </div>
       </section>
       <section class="faq wrap section" id="faq">
@@ -445,6 +456,15 @@
             <p>
               Instalator dodaje program i skróty na koncie Windows. Wersję ZIP uruchomisz po rozpakowaniu,
               bez instalacji. Obie wersje na tym samym koncie korzystają ze wspólnych danych aplikacji.
+            </p>
+          </details>
+          <details>
+            <summary>Jak zaktualizować Lunetę?</summary>
+            <p>
+              W <strong>Ustawieniach</strong> otwórz <strong>Aktualizacje i zmiany</strong>. Jeśli Twoja
+              wersja nie ma tej opcji, <a href="#pobierz">pobierz nowe wydanie</a>, zamknij program
+              i uruchom instalator lub rozpakuj ZIP w nowym folderze. Zachowasz profile i ustawienia na tym
+              samym koncie Windows.
             </p>
           </details>
         </div>

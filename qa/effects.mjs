@@ -19,7 +19,7 @@ import './src/ui/chat.css'
 import {Effects,previewEffect} from './src/ui/effects.tsx'
 import {Selector} from './src/ui/selector.tsx'
 import {Sky} from './src/ui/sky.tsx'
-import {defaults,emptyDraft} from './src/shared.ts'
+import {defaults,emptyDraft,version} from './src/shared.ts'
 const root=createRoot(document.getElementById('root'))
 const state={
   prefs:structuredClone(defaults),tabId:'test',active:'',turns:[],effort:'medium',approvals:[],
@@ -34,7 +34,7 @@ window.render=(data={},fx={})=>{
  flushSync(()=>root.render(<div id="app" className="dark"><main className="chat" data-effort={level}>
  <Effects s={s}/>
  <div className="chat-head">
-   <button className="project-name"><Telescope size={19}/><b>Luneta 2.1</b></button>
+   <button className="project-name"><Telescope size={19}/><b>Luneta {version}</b></button>
    <span className={'agent '+(s.active?'busy':'online')}><i/>Podgląd efektów</span>
  </div>
  <div className="chat-scroll scroll">

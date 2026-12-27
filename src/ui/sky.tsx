@@ -1,6 +1,7 @@
-import { memo } from 'react'
+import { memo, useId } from 'react'
 /** A small observatory on a ridge, drawn in layers. Uses the current theme's horizon. */
 export const Sky = memo(function Sky() {
+  const id = useId()
   const wave = (n: number) => {
     const x = Math.sin(432.83 * n + 71.19) * 13971.23
     return x - Math.floor(x)
@@ -13,7 +14,7 @@ export const Sky = memo(function Sky() {
       return (
         <use
           key={i}
-          href="#spruce"
+          href={'#' + id + '-spruce'}
           transform={'translate(' + x + ' ' + (base + Math.sin(t * 8) * 5) + ') scale(' + h + ')'}
         />
       )
@@ -21,48 +22,48 @@ export const Sky = memo(function Sky() {
   return (
     <svg viewBox="0 0 760 280" className="sky" fill="none" aria-hidden="true">
       <defs>
-        <radialGradient id="halo">
+        <radialGradient id={id + '-halo'}>
           <stop stopColor="#7274ff" stopOpacity=".46" />
           <stop offset="1" stopColor="#6664fb" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id="atmos" x1="0" x2="0.2" y1="0" y2="1">
+        <linearGradient id={id + '-atmos'} x1="0" x2="0.2" y1="0" y2="1">
           <stop stopColor="var(--zenith)" />
           <stop offset=".5" stopColor="var(--dusk)" />
           <stop offset=".84" stopColor="#f198a7" />
           <stop offset="1" stopColor="#ffd7a4" />
         </linearGradient>
-        <linearGradient id="lake" x1="0" x2="0" y1="0" y2="1">
+        <linearGradient id={id + '-lake'} x1="0" x2="0" y1="0" y2="1">
           <stop stopColor="#df9fce" />
           <stop offset=".3" stopColor="#927af1" />
           <stop offset="1" stopColor="#4746a0" />
         </linearGradient>
-        <linearGradient id="light">
+        <linearGradient id={id + '-light'}>
           <stop stopColor="#fff" stopOpacity="0" />
           <stop offset="1" stopColor="#fff" />
         </linearGradient>
-        <linearGradient id="dome">
+        <linearGradient id={id + '-dome'}>
           <stop stopColor="#f9daed" />
           <stop offset=".22" stopColor="#aea9ff" />
           <stop offset=".5" stopColor="#807bed" />
           <stop offset="1" stopColor="#312a7e" />
         </linearGradient>
-        <linearGradient id="fog">
+        <linearGradient id={id + '-fog'}>
           <stop stopColor="#ab93ed" />
           <stop offset=".53" stopColor="#f69da1" />
           <stop offset="1" stopColor="#ac79df" />
         </linearGradient>
         <path
-          id="spruce"
+          id={id + '-spruce'}
           d="M0 -47 L-6 -30 -3 -32 -11 -19 -6 -21 -16 -6 -6 -9 -18 1 -2 0 -2 6 2 6 2 0 16 1 7 -8 16 -6 6 -21 11 -19 3 -32 6 -30Z"
         />
-        <path id="star" d="M0 -7 Q.5 -.8 5 0 Q.5 .6 0 7 Q-.6 .8 -5 0 Q-.6 -.8 0 -7Z" />
-        <clipPath id="vault">
+        <path id={id + '-star'} d="M0 -7 Q.5 -.8 5 0 Q.5 .6 0 7 Q-.6 .8 -5 0 Q-.6 -.8 0 -7Z" />
+        <clipPath id={id + '-vault'}>
           <path d="M82 220Q112 181 164 160Q192 105 264 95A146 146 0 0 1 505 91Q594 111 624 163Q656 166 698 228L380 257Z" />
         </clipPath>
       </defs>
-      <ellipse cx="372" cy="147" rx="331" ry="134" fill="url(#halo)" opacity=".65" />
-      <g clipPath="url(#vault)">
-        <path fill="url(#atmos)" d="M50 0H712V260H50z" />
+      <ellipse cx="372" cy="147" rx="331" ry="134" fill={'url(#' + id + '-halo)'} opacity=".65" />
+      <g clipPath={'url(#' + id + '-vault)'}>
+        <path fill={'url(#' + id + '-atmos)'} d="M50 0H712V260H50z" />
         <circle cx="335" cy="98" r="79" fill="#d0cbff" opacity=".085" />
         <circle cx="335" cy="98" r="57" fill="#e1edff" opacity=".12" />
         <path d="M346 56A42 42 0 1 0 374 117A42 42 0 0 1 346 56" fill="#fffae7" />
@@ -84,13 +85,13 @@ export const Sky = memo(function Sky() {
           />
         ))}
         <g fill="#fff" className="sky-twinkle">
-          <use href="#star" x="400" y="61" />
-          <use href="#star" x="281" y="111" />
-          <use href="#star" x="357" y="92" />
-          <use href="#star" x="475" y="94" />
+          <use href={'#' + id + '-star'} x="400" y="61" />
+          <use href={'#' + id + '-star'} x="281" y="111" />
+          <use href={'#' + id + '-star'} x="357" y="92" />
+          <use href={'#' + id + '-star'} x="475" y="94" />
         </g>
         <path
-          fill="url(#fog)"
+          fill={'url(#' + id + '-fog)'}
           d="M75 186L205 141L252 167L297 151L322 174L356 150L377 167L392 160L454 184L575 151L656 201L120 240Z"
         />
         <path
@@ -109,7 +110,7 @@ export const Sky = memo(function Sky() {
           d="M68 168L180 158L231 182L298 190L328 201L387 197L440 183L550 185L623 164L656 191L718 232H77Z"
           fill="#383487"
         />
-        <path fill="url(#lake)" d="M182 201H555V257H182Z" />
+        <path fill={'url(#' + id + '-lake)'} d="M182 201H555V257H182Z" />
         <g stroke="#ffdcba" strokeLinecap="round" opacity=".78">
           {Array.from({ length: 12 }, (_, i) => (
             <path
@@ -122,15 +123,15 @@ export const Sky = memo(function Sky() {
       <path d="M96 165 Q274 4 619 62" className="orbit" strokeDasharray="2 7" strokeLinecap="round" />
       <path d="M80 130Q180 56 304 56M408 35Q519 11 620 77" className="orbit" opacity=".35" />
       <g fill="var(--sky)">
-        <use href="#star" x="225" y="59" />
-        <use href="#star" x="547" y="73" />
-        <use href="#star" x="632" y="120" />
-        <use href="#star" x="127" y="143" />
+        <use href={'#' + id + '-star'} x="225" y="59" />
+        <use href={'#' + id + '-star'} x="547" y="73" />
+        <use href={'#' + id + '-star'} x="632" y="120" />
+        <use href={'#' + id + '-star'} x="127" y="143" />
         <circle cx="164" cy="89" r="2.7" />
         <circle cx="586" cy="57" r="3.5" />
         <circle cx="513" cy="21" r="1.7" />
       </g>
-      <g stroke="url(#light)" strokeWidth="2" strokeLinecap="round">
+      <g stroke={'url(#' + id + '-light)'} strokeWidth="2" strokeLinecap="round">
         <path className="sky-shoot" d="M268 27L186 78" />
         <path className="sky-shoot second" d="M519 12L419 72" />
       </g>
@@ -145,7 +146,7 @@ export const Sky = memo(function Sky() {
       <g transform="translate(437 83)">
         <path d="M-25 98V79L-14 65H26V105" fill="#39358d" />
         <path d="M-30 79L-13 62H22V67H-11L-22 79Z" fill="#191b4b" />
-        <path d="M0 114V49A44 44 0 0 1 88 49V117Z" fill="url(#dome)" />
+        <path d="M0 114V49A44 44 0 0 1 88 49V117Z" fill={'url(#' + id + '-dome)'} />
         <path d="M43 5Q15 20 18 49H31Q30 19 47 5" fill="#14183f" />
         <g className="sky-lens">
           <path d="M27 37L-30 10" stroke="#1b205b" strokeWidth="14" />
@@ -176,8 +177,8 @@ export const Sky = memo(function Sky() {
       <g fill="var(--foreground)">
         {grove(73, 222, 230, 14, 0.91)}
         {grove(540, 677, 227, 11, 0.88)}
-        <use href="#spruce" transform="translate(133 228) scale(1.7)" />
-        <use href="#spruce" transform="translate(604 221) scale(1.54)" />
+        <use href={'#' + id + '-spruce'} transform="translate(133 228) scale(1.7)" />
+        <use href={'#' + id + '-spruce'} transform="translate(604 221) scale(1.54)" />
       </g>
       <path
         d="M455 181Q395 199 448 202T416 222Q402 228 421 232Q477 241 376 263H317Q465 239 397 236T434 213Q473 206 440 205T455 181Z"

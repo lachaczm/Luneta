@@ -1,7 +1,7 @@
 {
   "name": "luneta-universal",
   "productName": "Luneta",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Luneta – pulpit Codex CLI z własnymi profilami API",
   "main": "dist/main.cjs",
   "private": true,
@@ -28,7 +28,12 @@
     "test:installer": "node scripts/installer-test.mjs",
     "test:profiles": "node qa/profiles.mjs",
     "test:cli": "node qa/cli.mjs",
-    "test:gui": "node qa/regression.mjs"
+    "test:gui": "node qa/regression.mjs",
+    "test:updates": "node qa/updates.mjs",
+    "release:prepare": "node scripts/release.mjs prepare",
+    "release:check": "node scripts/release.mjs check",
+    "release:rehearse": "node scripts/rehearse.mjs",
+    "test:upgrade": "node qa/upgrade.mjs"
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",

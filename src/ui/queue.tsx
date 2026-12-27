@@ -12,6 +12,7 @@ import {
 } from 'lucide-react'
 import type { Bridge, State } from '../shared.ts'
 import { ago, nameOf } from './format.tsx'
+import { useInstallBlock } from './updates.tsx'
 import './queue.css'
 
 type Confirm = { action: 'delete' | 'retry' | 'clear'; id: string }
@@ -51,6 +52,9 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
   const [moving, drag] = useState('')
   const [over, highlight] = useState('')
   const [pending, lock] = useState(false)
+  useInstallBlock(
+    editor ? 'Zapisz lub anuluj edycję zadania w kolejce.' : pending ? 'Poczekaj na zapis kolejki.' : '',
+  )
   const [notice, announce] = useState('')
   const busy = useRef(false)
   const running = s.tabs.find((t) => t.id === s.runningTab)

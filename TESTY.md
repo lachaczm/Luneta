@@ -1,3 +1,13 @@
+# Testy bieżącej wersji Lunety
+
+Przebiegi dla poszczególnych wersji i identyfikatory sprawdzonych commitów znajdują się w [GitHub Actions](https://github.com/lachaczm/Luneta/actions/workflows/luneta.yml).
+
+Na Windows 11 x64 z Node.js 26 i Edge uruchom po kolei `npm ci` oraz `npm run release:rehearse`. Próba obejmuje testy jednostkowe, pakowanie, porównanie sum po instalacji i rozpakowaniu ZIP, testy CLI, profili i interfejsu, przejście z instalatora 2.1.0 oraz podgląd strony offline z włączonym i wyłączonym JavaScriptem. Powstają instalator, ZIP i zestaw plików do wysyłki w katalogu `release/publish`.
+
+Próba korzysta z profili testowych i lokalnych odpowiedzi API. Instalacja próbna tworzy skróty w osobnym katalogu. Test aktualizacji odtwarza pobieranie nowszej wersji na fikcyjnych danych oraz uruchamia prawdziwe instalatory w trybie izolowanym. Nie testuje zmian na pulpicie użytkownika, interakcji z filtrem SmartScreen ani płatnego API.
+
+## Archiwalny raport
+
 # Luneta 2.1.0 · Universal Edition
 
 **Raport z 27 grudnia 2026 r.** · Windows 11 x64, kompilacja 26340 · Electron 45.8.2 · Codex CLI 0.180.0 · Node.js 26.13.1

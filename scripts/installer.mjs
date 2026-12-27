@@ -1,3 +1,4 @@
+import { compareVersions } from '../src/updates.ts'
 import { execFile } from 'node:child_process'
 import {
   copyFileSync,
@@ -20,7 +21,7 @@ const { version } = JSON.parse(readFileSync('package.json', 'utf8'))
 const manifest = JSON.parse(readFileSync(join(release, 'payload.json'), 'utf8'))
 const files = await inventory(source)
 if (
-  !/^2\.1\.\d+$/.test(version) ||
+  compareVersions(version, '2.1.0') <= 0 ||
   version !== manifest.version ||
   !isDeepStrictEqual(files, manifest.files) ||
   !files['Luneta.exe'] ||
@@ -32,8 +33,8 @@ if (
   )
 }
 
-const setup = 'Luneta-2.1-Setup.exe'
-const zip = 'Luneta-2.1-Portable.zip'
+const setup = 'Luneta-' + version + '-Setup.exe'
+const zip = 'Luneta-' + version + '-Portable.zip'
 const names = Object.keys(files).sort()
 const sizeKB = names.reduce((sum, name) => sum + Math.ceil(statSync(join(source, name)).size / 1024), 0)
 const tools = resolve('..', 'build-tools')

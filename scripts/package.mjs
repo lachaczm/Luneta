@@ -1,3 +1,4 @@
+import { renderGuide } from './site.mjs'
 import { packager } from '@electron/packager'
 import { flipFuses, FuseVersion, FuseV1Options as F } from '@electron/fuses'
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync, mkdtempSync } from 'node:fs'
@@ -53,7 +54,7 @@ try {
     [F.GrantFileProtocolExtraPrivileges]: false,
   })
   copyFileSync('dist/NOTICES.txt', join(target, 'NOTICES.txt'))
-  copyFileSync('Instrukcja.html', join(target, 'Instrukcja.html'))
+  writeFileSync(join(target, 'Instrukcja.html'), renderGuide(version))
   await bundleCli(join(target, 'resources', 'cli'))
   writeFileSync(
     'release/payload.json',

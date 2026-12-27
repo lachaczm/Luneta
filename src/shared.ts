@@ -1,3 +1,5 @@
+import pkg from '../package.json' with { type: 'json' }
+import type { UpdateAction, UpdateState } from './updates.ts'
 import type { ProfileAction, ProfileResult, ProfileState } from './profiles.ts'
 import type { Agent } from './main/agents.ts'
 export type { Agent }
@@ -148,6 +150,8 @@ export type Draft = {
   attachments?: Attachment[]
 }
 export type Bridge = {
+  update: (action: UpdateAction) => Promise<UpdateState>
+  onUpdate: (fn: (state: UpdateState) => void) => () => void
   profile: (action: ProfileAction) => Promise<ProfileResult>
   read: () => Promise<State>
   subscribe: (fn: (s: State) => void) => () => void
@@ -232,4 +236,4 @@ export const defaults: Prefs = {
   },
 }
 export const emptyDraft = (): Draft => ({ text: '', model: '', effort: '' })
-export const version = '2.1.0'
+export const version = pkg.version

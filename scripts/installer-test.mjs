@@ -1,3 +1,4 @@
+import { version } from '../src/shared.ts'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import {
@@ -13,8 +14,8 @@ import {
 import { join, resolve } from 'node:path'
 import { cliHash, inventory, sha256, tar } from './runtime.mjs'
 
-const setup = resolve('release/Luneta-2.1-Setup.exe')
-const zip = resolve('release/Luneta-2.1-Portable.zip')
+const setup = resolve('release/Luneta-' + version + '-Setup.exe')
+const zip = resolve('release/Luneta-' + version + '-Portable.zip')
 const { files } = JSON.parse(readFileSync('release/payload.json', 'utf8'))
 assert.equal(files['resources\\cli\\bin\\codex.exe'], cliHash)
 const tools = resolve('..', 'build-tools')
