@@ -1,7 +1,16 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs'
+import {
+  existsSync,
+  realpathSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from 'node:fs'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { setTimeout as delay } from 'node:timers/promises'
@@ -19,7 +28,8 @@ const executable = [
       ]),
 ].find(existsSync)
 assert.ok(executable, 'Podaj pełną ścieżkę do dołączonego codex.exe jako argument.')
-const temp = mkdtempSync(join(tmpdir(), 'Luneta CLI Łódź '))
+// Hosted Windows may expose TEMP as an 8.3 alias while CLI reports the long path.
+const temp = realpathSync.native(mkdtempSync(join(tmpdir(), 'Luneta CLI Łódź ')))
 const home = join(temp, 'Profil ręczny')
 const project = join(temp, 'Projekt testowy')
 const scratch = join(temp, 'Temp')

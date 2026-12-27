@@ -25,8 +25,15 @@ try {
   assert.equal(await page.locator('.update-release').count(), history.length)
   assert.equal(await page.locator('.update-removed[open]').count(), 0)
   const toggle = page.getByRole('switch', { name: 'Sprawdzaj automatycznie' })
-  await toggle.check()
-  await toggle.uncheck()
+  for (const enabled of [true, false]) {
+    await toggle.click()
+    await page.waitForFunction(
+      async (value) => (await window.luneta.update('read')).auto === value,
+      enabled,
+    )
+    await page.locator('[role=switch]' + (enabled ? ':checked' : ':not(:checked)')).waitFor()
+    assert.equal(await toggle.isChecked(), enabled)
+  }
   assert.equal(JSON.parse(readFileSync(join(blank, 'updates.json'), 'utf8')).auto, false)
   await page.keyboard.press('Escape')
   await page.locator('.update-center').waitFor({ state: 'detached' })

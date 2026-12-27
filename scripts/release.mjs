@@ -213,10 +213,40 @@ async function download(file, max) {
   assert.equal('sha256:' + bytesHash(buffer), file.digest)
   return buffer
 }
+async function checkPublicDownload(file) {
+  const response = await fetch(file.url, {
+    headers: { Range: 'bytes=0-0', 'Accept-Encoding': 'identity' },
+    signal: AbortSignal.timeout(30000),
+  })
+  try {
+    const target = new URL(response.url)
+    assert.equal(target.protocol, 'https:')
+    assert(
+      [
+        'github.com',
+        'release-assets.githubusercontent.com',
+        'objects.githubusercontent.com',
+        'github-releases.githubusercontent.com',
+      ].includes(target.host),
+    )
+    if (response.status === 206)
+      assert.equal(response.headers.get('content-range'), 'bytes 0-0/' + file.size)
+    else {
+      assert.equal(response.status, 200)
+      assert.equal(Number(response.headers.get('content-length')), file.size)
+    }
+    console.log('Pobieranie publiczne OK', file.name)
+  } finally {
+    await response.body?.cancel()
+  }
+}
 async function liveSite(output, expected) {
   const release = api('releases/latest')
   const current = stableVersion(release)
   if (expected) assert.equal(current, version)
+  const base = 'Luneta-' + (current === '2.1.0' ? '2.1' : current) + '-'
+  for (const suffix of ['Setup.exe', 'Portable.zip'])
+    await checkPublicDownload(releaseAsset(release, current, base + suffix))
   let notes = history.filter((row) => row.version === current)
   if (current !== '2.1.0') {
     const asset = (name) => releaseAsset(release, current, name)
