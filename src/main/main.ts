@@ -331,7 +331,7 @@ function notifyUpdate(state: UpdateState) {
 }
 function launchInstaller(path: string) {
   return new Promise<void>((resolve, reject) => {
-    const child = spawn(path, ['/UPDATE', '/LANG=' + language()], { detached: true, stdio: 'ignore' })
+    const child = spawn(path, ['/S', '/UPDATE', '/OTA', '/LANG=' + language()], { detached: true, stdio: 'ignore' })
     child.once('error', () =>
       reject(Error('Nie udało się otworzyć instalatora. Sprawdź ustawienia Windows i spróbuj ponownie.')),
     )

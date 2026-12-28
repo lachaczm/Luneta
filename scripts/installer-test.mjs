@@ -1,6 +1,7 @@
 import { version } from '../src/shared.ts'
 import assert from 'node:assert/strict'
-import { spawnSync } from 'node:child_process'
+import { once } from 'node:events'
+import { spawn, spawnSync } from 'node:child_process'
 import {
   copyFileSync,
   existsSync,
@@ -27,15 +28,19 @@ const menu = join(target, 'test-menu.lnk')
 const desktop = join(target, 'test-desktop.lnk')
 const extra = join(target, 'plik-uzytkownika.txt')
 
-function run(exe, lastArgument, lang = 'pl') {
+function run(exe, lastArgument, lang = 'pl', ota = false) {
   // NSIS reads the entire remainder of the raw command line for /D= and _?=.
-  const result = spawnSync(exe, ['/S', '/ISOLATED', '/LANG=' + lang, lastArgument + target], {
-    argv0: '"' + exe + '"',
-    windowsVerbatimArguments: true,
-    windowsHide: true,
-    cwd: stage,
-    timeout: 300000,
-  })
+  const result = spawnSync(
+    exe,
+    ['/S', '/ISOLATED', ...(ota ? ['/UPDATE', '/OTA'] : []), '/LANG=' + lang, lastArgument + target],
+    {
+      argv0: '"' + exe + '"',
+      windowsVerbatimArguments: true,
+      windowsHide: true,
+      cwd: stage,
+      timeout: 300000,
+    },
+  )
   if (result.error) throw result.error
   return result.status
 }
@@ -59,6 +64,31 @@ try {
   })
   if (appTest.error) throw appTest.error
   assert.equal(appTest.status, 0, 'Test kreatora i dwóch dostawców w zainstalowanym programie')
+  const cache = join(target, '.ota', 'base.bin')
+  assert.equal(await sha256(cache), await sha256(setup))
+  // Lock a late file that is not part of the preflight. Earlier moves must roll back.
+  const holder = spawn(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      "$f=[IO.File]::Open('resources/app.asar','Open','Read','Read'); if(!$f){exit 2}; [Console]::WriteLine('ready'); [Console]::ReadLine() | Out-Null; $f.Dispose()",
+    ],
+    { cwd: target, windowsHide: true, timeout: 360000 },
+  )
+  try {
+    const [response] = await Promise.race([once(holder.stdout, 'data'), once(holder, 'exit')])
+    assert.equal(String(response).trim(), 'ready')
+    assert.equal(run(setup, '/D=', 'en', true), 2, 'A locked ASAR must abort the OTA commit')
+    for (const [name, digest] of Object.entries(files))
+      assert.equal(await sha256(join(target, name)), digest, name)
+    assert.equal(await sha256(cache), await sha256(setup))
+  } finally {
+    holder.stdin.end('stop' + String.fromCharCode(10))
+    if (holder.exitCode === null) await once(holder, 'exit')
+  }
+  console.log('PASS OTA rollback after a locked ASAR, complete payload and cache preserved')
   writeFileSync(extra, 'próba')
   writeFileSync(menu, 'inny skrót')
   writeFileSync(join(target, 'Instrukcja.html'), 'próba')

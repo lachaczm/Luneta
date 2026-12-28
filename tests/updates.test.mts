@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
+import { createHash, generateKeyPairSync, sign } from 'node:crypto'
 import {
   existsSync,
   mkdirSync,
@@ -44,12 +44,28 @@ const files = {
   'SHA256SUMS.txt': 'Fixture',
   'changelog.json': JSON.stringify([changes, ...history]),
 }
-function release() {
+const { privateKey, publicKey } = generateKeyPairSync('ed25519')
+const key = publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
+const ota = 'Luneta-' + next + '-OTA.json'
+const payload = {
+  format: 1,
+  platform: 'win32-x64',
+  version: next,
+  name: setup,
+  size: files[setup].length,
+  digest: 'sha256:' + createHash('sha256').update(files[setup]).digest('hex'),
+  blocks: [[files[setup].length, createHash('sha256').update(files[setup]).digest('base64')]],
+}
+const manifest = JSON.stringify({
+  payload,
+  signature: sign(null, Buffer.from(JSON.stringify(payload)), privateKey).toString('base64'),
+})
+function release(installed = false) {
   return {
     tag_name: 'v' + next,
     draft: false,
     prerelease: false,
-    assets: Object.entries(files).map(([name, data]) => ({
+    assets: Object.entries(installed ? { ...files, [ota]: manifest } : files).map(([name, data]) => ({
       name,
       state: 'uploaded',
       browser_download_url: prefix + name,
@@ -80,13 +96,21 @@ function fixture(t: TestContext, marker = '') {
     assert.equal(headers.has('authorization') || headers.has('cookie'), false)
     const override = responses.mock?.(url, options!)
     if (override) return override
-    if (url === api) return Response.json(release())
+    if (url === api) return Response.json(release(marker === 'installed'))
+    if (url === prefix + ota) return new Response(manifest)
     if (url.startsWith(prefix) && Object.hasOwn(files, url.slice(prefix.length)))
       return new Response(files[url.slice(prefix.length)])
     throw Error('Unexpected URL ' + url)
   }
   const open = (hasProfiles = false) => {
-    const app = new Updater({ root, exe, hasProfiles, request, notify: (s) => states.push(s) })
+    const app = new Updater({
+      root,
+      exe,
+      hasProfiles,
+      request,
+      publicKey: key,
+      notify: (s) => states.push(s),
+    })
     apps.push(app)
     return app
   }
@@ -244,7 +268,7 @@ test('installed update follows a GitHub HTTPS redirect, streams progress, verifi
   assert.equal(available.status, 'available')
   assert.equal(available.latest, next)
   assert.deepEqual(available.history, [changes, ...history])
-  assert.deepEqual(calls, [api, prefix + 'changelog.json'])
+  assert.deepEqual(calls, [api, prefix + 'changelog.json', prefix + ota])
   responses.mock = (url) => {
     if (url === prefix + setup) return Response.redirect(cdn, 302)
     if (url === cdn)
@@ -261,7 +285,7 @@ test('installed update follows a GitHub HTTPS redirect, streams progress, verifi
   assert.equal((await app.action('download')).status, 'ready')
   assert.ok(states.some((s) => s.received === available.size && s.speed! > 0))
   assert.ok(states.some((s) => s.status === 'verifying'))
-  assert.deepEqual(calls, [api, prefix + 'changelog.json', prefix + setup, cdn])
+  assert.deepEqual(calls, [api, prefix + 'changelog.json', prefix + ota, prefix + setup, cdn])
   const path = await app.verifiedPath()
   assert.equal(path, join(cache, setup))
   assert.equal(readFileSync(path, 'utf8'), files[setup])

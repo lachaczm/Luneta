@@ -1,4 +1,4 @@
-# Luneta 2.3.0
+# Luneta 2.4.0
 
 **Polski** · [English](docs/README.en.md) · [Русский](docs/README.ru.md)
 
@@ -27,5 +27,7 @@ Interfejs Codex CLI na **Windows 11 x64** po polsku, angielsku i rosyjsku. W jed
 ## Aktualizacje i dane
 
 Kliknij numer wersji w Lunecie lub otwórz **Ustawienia → Aktualizacje i zmiany**. Jeśli korzystasz z wersji 2.1.0, zakończ zadania, zamknij aplikację i zainstaluj nowe wydanie z pobranego pliku. Po aktualizacji wznów kolejkę ręcznie.
+
+Wersja 2.4.0 instaluje się z pełnego pliku EXE. Przy kolejnych aktualizacjach Luneta wykorzystuje zapisany instalator (około 360 MB na dysku) i pobiera tylko brakujące fragmenty. Jeśli to niemożliwe, możesz pobrać pełny plik. Wersja zainstalowana pobiera w tle zmiany do 20 MB. Możesz wyłączyć tę opcję. Większe aktualizacje i pełny instalator wymagają kliknięcia. Luneta sprawdza podpis mapy OTA i sumę SHA-256 gotowego pliku. **Uruchom ponownie i zaktualizuj**.
 
 Wybrany dostawca przetwarza wiadomości i załączniki oraz może naliczać opłaty. Luneta szyfruje ręcznie wpisane klucze na Twoim koncie Windows. Szyfrowanie Lunety nie obejmuje historii CLI ani plików Markdown zapisanych na dysku.

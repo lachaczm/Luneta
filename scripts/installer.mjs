@@ -46,23 +46,50 @@ try {
   copyFileSync('scripts/installer.nsi', join(stage, 'installer.nsi'))
   const install = []
   const remove = []
+  const commit = []
+  const rollback = []
   const folders = new Set()
   let last
   for (const name of names) {
     const folder = dirname(name)
     if (last !== folder) {
-      install.push('SetOutPath "$INSTDIR' + (folder === '.' ? '' : '\\' + folder) + '"')
+      install.push('SetOutPath "$Stage\\new' + (folder === '.' ? '' : '\\' + folder) + '"')
+      install.push('IfErrors staging_failed')
       last = folder
     }
     for (let dir = folder; dir !== '.'; dir = dirname(dir)) folders.add(dir)
     install.push('File "' + join(source, name).replaceAll('$', () => '$$') + '"')
+    install.push('IfErrors staging_failed')
     remove.push('Delete "$INSTDIR\\' + name + '"')
   }
+  for (const folder of [...folders, '.ota']) {
+    commit.push('CreateDirectory "$Stage\\old\\' + folder + '"', 'IfErrors staging_failed')
+    commit.push('CreateDirectory "$INSTDIR\\' + folder + '"', 'IfErrors staging_failed')
+  }
+  // Replace the executable last so it cannot reopen with a mismatched ASAR.
+  for (const name of [
+    'Luneta.exe',
+    ...names.filter((n) => n !== 'Luneta.exe'),
+    'Uninstall.exe',
+    '.ota\\base.bin',
+    '.luneta-universal',
+  ]) {
+    commit.push('!insertmacro Backup "' + name + '"')
+    rollback.unshift('!insertmacro Restore "' + name + '"')
+  }
+  for (const name of [
+    ...names.filter((n) => n !== 'Luneta.exe'),
+    'Uninstall.exe',
+    '.ota\\base.bin',
+    '.luneta-universal',
+    'Luneta.exe',
+  ])
+    commit.push('!insertmacro Promote "' + name + '"')
   const cleanup = [...folders]
     .sort()
     .reverse()
     .map((dir) => 'RMDir "$INSTDIR\\' + dir + '"')
-  for (const [file, lines] of Object.entries({ install, remove, cleanup })) {
+  for (const [file, lines] of Object.entries({ install, remove, cleanup, commit, rollback })) {
     writeFileSync(join(stage, file + '.nsh'), '\ufeff' + lines.join('\r\n') + '\r\n')
   }
   console.log('Kompiluję instalator i tworzę archiwum ZIP', version)

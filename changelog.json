@@ -1,5 +1,39 @@
 [
   {
+    "version": "2.4.0",
+    "date": "2026-12-28",
+    "name": "Aktualizacje OTA",
+    "added": [
+      "Przejście na 2.4.0 wymaga pełnego instalatora. W kolejnych wydaniach zainstalowana Luneta pobierze tylko brakujące fragmenty, gdy pozwoli na to zapisana kopia instalatora.",
+      "Małe aktualizacje do 20 MB pobiorą się w tle. Możesz wyłączyć tę opcję. Większe pobrania i pełne instalatory wymagają kliknięcia.",
+      "Centrum aktualizacji pokazuje rozmiar pobierania i oszczędność transferu. Po sprawdzeniu podpisu OTA i sumy SHA-256 wybierasz moment ponownego uruchomienia."
+    ],
+    "fixed": [],
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "OTA updates",
+        "added": [
+          "Moving to 2.4.0 requires the full installer. For future releases, installed copies of Luneta can download just the missing parts using a cached installer.",
+          "Updates up to 20 MB download in the background. You can switch this off. Larger downloads and full installers require a click.",
+          "The update center shows download size and data savings. Once Luneta verifies the OTA signature and SHA-256, you choose when to restart."
+        ],
+        "fixed": [],
+        "removed": []
+      },
+      "ru": {
+        "name": "Обновления OTA",
+        "added": [
+          "Для перехода на 2.4.0 нужен полный установщик. В следующих выпусках установленная Luneta сможет загружать только недостающие части благодаря сохранённой копии установщика.",
+          "Обновления до 20 МБ загружаются в фоне. Эту функцию можно отключить. Крупные обновления и полный установщик загружаются по нажатию.",
+          "В центре обновлений видны размер загрузки и экономия трафика. После проверки подписи OTA и SHA-256 вы сами выбираете время перезапуска."
+        ],
+        "fixed": [],
+        "removed": []
+      }
+    }
+  },
+  {
     "version": "2.3.0",
     "date": "2026-12-28",
     "name": "Trzy języki",

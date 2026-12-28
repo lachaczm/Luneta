@@ -144,9 +144,10 @@
           <p>For 2.1.0, download the new release from the <a href="https://lachaczm.github.io/Luneta/en/#pobierz">Luneta website</a>. Close the app and run the installer or unpack the ZIP into a new folder. Use the same Windows account to keep profiles and settings.</p>
           <p>Click the version number or open <b>Settings → Updates and changes</b>. Expand earlier releases or the <b>Removed</b> section for details.</p>
           <p>Luneta checks stable GitHub releases at startup and every 24 hours without sending API keys or conversations. <b>Check automatically</b> applies to all profiles. You can also <b>Check now</b>.</p>
+          <p>Version 2.4.0 requires the full EXE. For subsequent updates Luneta reuses a cached installer (about 360 MB on disk) and downloads only missing parts. If this is unavailable, you can download the full installer.</p>
           <ol>
-            <li>Click <b>Download installer</b> or <b>Download ZIP</b>. Track progress, cancel or retry a failed download. Luneta verifies the size and SHA-256 checksum.</li>
-            <li>Finish all tasks and save drafts. Use <b>Go to tab</b> for pending work. With an installed copy choose <b>Close and install</b> and follow the installer. For portable, choose <b>Show in folder</b>, close Luneta and unpack the entire ZIP into a new folder.</li>
+            <li>Installed copies download changes up to 20 MB in the background. You can disable this. Larger updates and full installers require a click. Luneta checks the OTA manifest signature and the final SHA-256 checksum.</li>
+            <li>Finish all tasks and save drafts. Use <b>Go to tab</b> for pending work. With an installed copy choose <b>Restart and update</b>. For portable, choose <b>Show in folder</b>, close Luneta and unpack the entire ZIP into a new folder.</li>
             <li>Open the updated app, review changes and click <b>Get started</b>. Check the restored queue and resume it manually.</li>
           </ol>
           <p><code>updates.json</code> stores the automatic check setting and the last version seen. The <code>updates</code> folder holds downloads.</p>

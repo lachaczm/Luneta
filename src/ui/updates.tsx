@@ -291,7 +291,8 @@ export function UpdateCenter({
       <p role="status">{tr('Ładowanie…')}</p>
     )
   const { installed, latest, status, size: total = 0, speed = 0, received = 0, checkedAt } = state
-  const busy = installing || ['checking', 'downloading', 'verifying', 'installing'].includes(status)
+  const busy =
+    installing || ['checking', 'preparing', 'downloading', 'verifying', 'installing'].includes(status)
   const ready = status === 'ready' && !installing
   const available = status === 'available' || (status === 'error' && latest && total > 0)
   const block = ready && installed ? blocked || installBlock(s) : ''
@@ -313,6 +314,7 @@ export function UpdateCenter({
   const labels = {
     idle: tr('Sprawdź dostępność nowej wersji'),
     checking: tr('Sprawdzanie wydań na GitHubie…'),
+    preparing: tr('Przygotowywanie aktualizacji OTA…'),
     current: tr('Masz aktualną wersję'),
     available: tr('Dostępna wersja') + ' ' + latest,
     downloading: tr('Pobieranie wersji') + ' ' + latest,
@@ -345,20 +347,28 @@ export function UpdateCenter({
             <b>{percent}%</b>
           </div>
         )}
+        {state.method === 'delta' && state.fullSize && (
+          <p className="update-savings">
+            OTA · {size(total)} {tr('z')} {size(state.fullSize)} · {tr('Oszczędzasz')}{' '}
+            {size(state.fullSize - total)} ({format().format((1 - total / state.fullSize) * 100)}%)
+          </p>
+        )}
         {(error || state.error) && <p role="alert">{diagnostic(error || state.error)}</p>}
-        {latest && (
+        {state.method && (
           <p className="update-signature">
             <ShieldAlert size={15} />
-            {tr(
-              'Pliki nie mają podpisu cyfrowego. Suma SHA-256 pozwala sprawdzić zgodność z wydaniem na GitHubie.',
-            )}
+            {installed
+              ? tr('Mapa OTA ma podpis cyfrowy. Instalator nie ma podpisu Authenticode.')
+              : tr(
+                  'Pliki nie mają podpisu cyfrowego. Suma SHA-256 pozwala sprawdzić zgodność z wydaniem na GitHubie.',
+                )}
           </p>
         )}
         {ready &&
           (installed ? (
             <p>
               {block ||
-                tr('Luneta zapisze pracę, zamknie się i otworzy instalator.') +
+                tr('Luneta zapisze pracę i uruchomi się ponownie po aktualizacji.') +
                   (s.queue.length ? ' ' + tr('Po aktualizacji wznów kolejkę ręcznie.') : '')}
             </p>
           ) : (
@@ -386,15 +396,17 @@ export function UpdateCenter({
           {available && (
             <button className="primary" onClick={() => run('download')}>
               <Download size={15} />
-              {status === 'error'
-                ? tr('Ponów pobieranie')
-                : installed
-                  ? tr('Pobierz instalator')
-                  : tr('Pobierz ZIP')}{' '}
+              {state.method === 'delta'
+                ? tr('Pobierz aktualizację OTA')
+                : status === 'error' && !installed
+                  ? tr('Ponów pobieranie')
+                  : installed
+                    ? tr('Pobierz instalator')
+                    : tr('Pobierz ZIP')}{' '}
               · {size(total)}
             </button>
           )}
-          {status === 'downloading' && (
+          {(status === 'downloading' || status === 'preparing') && (
             <button className="secondary" onClick={() => run('cancel')}>
               <X size={14} />
               {tr('Anuluj')}
@@ -404,7 +416,7 @@ export function UpdateCenter({
             (installed ? (
               <button className="primary" disabled={!!block} onClick={() => run('install')}>
                 <Download size={15} />
-                {tr('Zamknij i zainstaluj')}
+                {tr('Uruchom ponownie i zaktualizuj')}
               </button>
             ) : (
               <button className="primary" onClick={() => run('show')}>
@@ -431,7 +443,7 @@ export function UpdateCenter({
           {tr('Sprawdzaj automatycznie')}{' '}
           <small>
             {tr(
-              'Po uruchomieniu i co 24 godziny. Plik pobierzesz po kliknięciu. Luneta nie wysyła do GitHuba profili, kluczy ani rozmów.',
+              'Po uruchomieniu i co 24 godziny. Luneta nie wysyła do GitHuba profili, kluczy ani rozmów.',
             )}
           </small>
         </span>
@@ -444,6 +456,26 @@ export function UpdateCenter({
           onChange={(e) => run({ auto: e.target.checked })}
         />
       </label>
+      {installed && (
+        <label className="pref-row">
+          <span>
+            {tr('Pobieraj OTA w tle')}
+            <small>
+              {tr(
+                'Przy automatycznym sprawdzaniu Luneta pobierze zmiany do 20 MB. Większe aktualizacje i pełny instalator pobierzesz po kliknięciu. Ty decydujesz o restarcie.',
+              )}
+            </small>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            aria-label={tr('Pobieraj OTA w tle')}
+            checked={state.autoDownload && state.auto}
+            disabled={installing || !state.auto}
+            onChange={(e) => run({ autoDownload: e.target.checked })}
+          />
+        </label>
+      )}
       <h3>{tr('Historia zmian')}</h3>
       {state.history.map((notes, i) => (
         <Release key={notes.version} notes={localizedNotes(notes, language())} newest={i === 0} />

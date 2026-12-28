@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
+import { buildManifest, manifestBytes, manifestLimit, verifyManifest } from '../src/main/ota.ts'
+import { createHash, createPrivateKey, sign } from 'node:crypto'
 import {
   copyFileSync,
   createReadStream,
-  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -37,6 +37,7 @@ const binaries = [prefix + 'Setup.exe', prefix + 'Portable.zip']
 const guide = prefix + 'Instrukcja.html'
 const image = prefix + 'Start.png'
 const changes = prefix + 'Zmiany.md'
+const ota = prefix + 'OTA.json'
 const files = [...binaries, guide, image, changes, notesName]
 const url = (name) => 'https://github.com/' + repo + '/releases/download/' + tag + '/' + name
 const bytesHash = (data) => createHash('sha256').update(data).digest('hex')
@@ -117,11 +118,12 @@ function releaseSection(entry, lang) {
     )
   return sections.join('\n\n') + '\n'
 }
-async function checksums() {
+async function checksums(folder) {
   const lines = []
-  for (const name of files) lines.push((await hash(join(out, name))) + '  ' + name)
+  for (const name of files) lines.push((await hash(join(folder, name))) + '  ' + name)
   return lines.join('\n') + '\n'
 }
+
 async function prepare() {
   check()
   const payload = JSON.parse(readFileSync('release/payload.json', 'utf8'))
@@ -132,7 +134,7 @@ async function prepare() {
   copyFileSync(join('qa-results', image), join(out, image))
   writeFileSync(join(out, notesName), JSON.stringify(history) + '\n')
   writeFileSync(join(out, changes), releaseText(history[0]))
-  writeFileSync(join(out, sums), await checksums())
+  writeFileSync(join(out, sums), await checksums(out))
   const candidate = await inspect()
   const site = mkdtempSync(resolve('release/preview-'))
   buildSite(candidate, history, site)
@@ -140,26 +142,64 @@ async function prepare() {
   execFileSync(process.execPath, ['qa/site.mjs', site, version], { stdio: 'inherit' })
   console.log('Wydanie próbne', tag, site, '\n' + readFileSync(join(out, sums), 'utf8'))
 }
-async function inspect() {
+async function inspect(folder = out, signed = false) {
+  const names = signed ? [...files, ota] : files
   check()
-  assert.deepEqual(readdirSync(out).sort(), [...files, sums].sort())
-  for (const name of [...files, sums]) assert(lstatSync(join(out, name)).isFile())
-  const content = (name) => readFileSync(join(out, name), 'utf8')
+  assert.deepEqual(readdirSync(folder).sort(), [...names, sums].sort())
+  for (const name of [...names, sums]) assert(lstatSync(join(folder, name)).isFile())
+  const content = (name) => readFileSync(join(folder, name), 'utf8')
   assert.deepEqual(JSON.parse(content(notesName)), history)
   assert.equal(content(changes), releaseText(history[0]))
   assert.equal(content(guide).replaceAll('\r\n', '\n'), renderGuide(version).replaceAll('\r\n', '\n'))
-  const checks = await checksums()
+  const checks =
+    (await checksums(folder)) + (signed ? (await hash(join(folder, ota))) + '  ' + ota + '\n' : '')
   assert.equal(content(sums), checks)
-  const assets = [...files, sums].map((name, i) => ({
+  const assets = [...names, sums].map((name, i) => ({
     name,
     state: 'uploaded',
     browser_download_url: url(name),
-    size: lstatSync(join(out, name)).size,
+    size: lstatSync(join(folder, name)).size,
     digest: 'sha256:' + (name === sums ? bytesHash(checks) : checks.split('\n')[i].slice(0, 64)),
   }))
   const candidate = { tag_name: tag, draft: false, prerelease: false, assets }
-  for (const name of [...files, sums]) releaseAsset(candidate, version, name)
+  for (const name of [...names, sums]) releaseAsset(candidate, version, name)
+  if (signed) {
+    const asset = releaseAsset(candidate, version, ota)
+    assert(asset.size <= manifestLimit)
+    const target = verifyManifest(
+      JSON.parse(content(ota)),
+      releaseAsset(candidate, version, binaries[0]),
+      version,
+    )
+    assert.deepEqual(target, await buildManifest(join(folder, binaries[0]), version))
+  }
   return candidate
+}
+
+// Only the signing step receives the environment key. Rehearsals never need it.
+async function signOta() {
+  const env = process.env
+  assert(
+    env.GITHUB_EVENT_NAME === 'workflow_dispatch' &&
+      env.GITHUB_REPOSITORY === repo &&
+      env.GITHUB_REF === 'refs/heads/main' &&
+      env.LUNETA_MODE === 'wydanie',
+  )
+  const candidate = await inspect()
+  const payload = await buildManifest(join(out, binaries[0]), version)
+  const key = createPrivateKey({
+    key: Buffer.from(env.LUNETA_OTA_PRIVATE_KEY.trim(), 'base64'),
+    format: 'der',
+    type: 'pkcs8',
+  })
+  assert(key.asymmetricKeyType === 'ed25519')
+  const signature = sign(null, manifestBytes(payload), key).toString('base64')
+  const envelope = { payload, signature }
+  verifyManifest(envelope, releaseAsset(candidate, version, binaries[0]), version)
+  const bytes = Buffer.from(JSON.stringify(envelope) + '\n')
+  assert(bytes.length <= manifestLimit)
+  writeFileSync(join(out, ota), bytes, { flag: 'wx' })
+  writeFileSync(join(out, sums), (await checksums(out)) + bytesHash(bytes) + '  ' + ota + '\n')
 }
 
 // All writes go through one adapter. It is enabled only inside the dispatch publication job.
@@ -291,6 +331,10 @@ async function liveSite(output, expected) {
   let notes = history.filter((row) => row.version === current)
   if (current !== '2.1.0') {
     const asset = (name) => releaseAsset(release, current, name)
+    if (compareVersions(current, '2.4.0') >= 0) {
+      const signed = await download(asset(base + 'OTA.json'), manifestLimit)
+      verifyManifest(JSON.parse(signed.toString('utf8')), asset(base + 'Setup.exe'), current)
+    }
     const data = await download(asset(notesName), 1024 ** 2)
     notes = validateHistory(JSON.parse(data), current)
     const lines = (await download(asset(sums), 65536)).toString('utf8').trim().split(/\r?\n/)
@@ -343,7 +387,8 @@ if (import.meta.main) {
     buildSite(candidate, history, '_site')
     copyFileSync(join(out, image), '_site/pierwszy-start.png')
     console.log('Zweryfikowano transfer i stronę dla', tag)
-  } else if (action === 'publish') publish(await inspect())
+  } else if (action === 'sign-ota') await signOta()
+  else if (action === 'publish') publish(await inspect(out, true))
   else if (action === 'preflight') {
     check()
     validateTarget(target(), process.env.GITHUB_SHA)

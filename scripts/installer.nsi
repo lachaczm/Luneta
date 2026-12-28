@@ -100,6 +100,10 @@ LangString LunetaUninstall ${LANG_RUSSIAN} "Не удалось удалить �
   ClearErrors
 !macroend
 
+Var Stage
+Var OTA
+Var RestoreError
+Var InstalledKB
 Var Mode
 Var WaitRetries
 Var DesktopLink
@@ -177,6 +181,13 @@ Function .onInit
   ${OrIfNot} ${IsNativeAMD64}
     !insertmacro Fail "$(LunetaWindows)"
   ${EndIf}
+  StrCpy $OTA 0
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/OTA" $1
+  ${IfNot} ${Errors}
+    StrCpy $OTA 1
+  ${EndIf}
   ; The update launches while the app and CLI are still shutting down.
   ${GetParameters} $0
   ClearErrors
@@ -185,6 +196,13 @@ Function .onInit
     StrCpy $WaitRetries 80
   ${EndIf}
   !insertmacro Init
+  ${If} $OTA == 1
+    ${IfNot} ${FileExists} "$INSTDIR\Luneta.exe"
+    ${OrIfNot} ${Silent}
+    ${OrIfNot} ${FileExists} "${OWNER}"
+      !insertmacro Fail "$(LunetaMissing)"
+    ${EndIf}
+  ${EndIf}
 FunctionEnd
 
 Function un.onInit
@@ -224,21 +242,69 @@ FunctionEnd
   !endif
 !macroend
 
+!macro Backup relative
+  ${If} ${FileExists} "$INSTDIR\${relative}"
+    Rename "$INSTDIR\${relative}" "$Stage\old\${relative}"
+    IfErrors rollback
+  ${EndIf}
+!macroend
+
+!macro Promote relative
+  Rename "$Stage\new\${relative}" "$INSTDIR\${relative}"
+  IfErrors rollback
+!macroend
+
+!macro Restore relative
+  ClearErrors
+  ${IfNot} ${FileExists} "$Stage\new\${relative}"
+    Delete "$INSTDIR\${relative}"
+  ${EndIf}
+  ${If} ${FileExists} "$Stage\old\${relative}"
+    Rename "$Stage\old\${relative}" "$INSTDIR\${relative}"
+  ${EndIf}
+  ${If} ${Errors}
+    StrCpy $RestoreError 1
+  ${EndIf}
+!macroend
+
 Section "Luneta Universal"
   SetOutPath "$INSTDIR"
   ClearErrors
-  FileOpen $0 "${OWNER}" w
+  GetTempFileName $Stage "$INSTDIR"
+  IfErrors failed
+  Delete "$Stage"
+  CreateDirectory "$Stage\new\.ota"
+  IfErrors failed
+  FileOpen $0 "$Stage\new\.luneta-universal" w
   FileWrite $0 "Luneta Universal $Mode"
   FileClose $0
-  ${If} ${Errors}
-    !insertmacro Fail "$(LunetaWrite)"
-  ${EndIf}
+  IfErrors staging_failed
+  ; Extract everything on the same volume before touching the running installation.
+  SetOverwrite try
   !include install.nsh
   SetOutPath "$INSTDIR"
-  WriteUninstaller "$INSTDIR\Uninstall.exe"
-  ${If} ${Errors}
-    !insertmacro Fail "$(LunetaFailure)"
+  WriteUninstaller "$Stage\new\Uninstall.exe"
+  IfErrors staging_failed
+  System::Call 'kernel32::CopyFileW(w "$EXEPATH", w "$Stage\new\.ota\base.bin", i 1) i .r0'
+  ${If} $0 == 0
+    Goto staging_failed
   ${EndIf}
+  ; Windows reports the installed payload plus the cached installer, in KiB.
+  StrCpy $InstalledKB "${SIZE_KB}"
+  ClearErrors
+  FileOpen $0 "$Stage\new\.ota\base.bin" r
+  ${IfNot} ${Errors}
+    StrCpy $1 0
+    FileSeek $0 0 END $1
+    FileClose $0
+    ${If} $1 > 0
+      IntOp $1 $1 / 1024
+      IntOp $InstalledKB $InstalledKB + $1
+    ${EndIf}
+  ${EndIf}
+  ClearErrors
+  !include commit.nsh
+  RMDir /r "$Stage"
   ${If} $Mode == "installed"
     WriteRegStr HKCU "${ARP}" "DisplayName" "Luneta Universal"
     WriteRegStr HKCU "${ARP}" "DisplayVersion" "${VERSION}"
@@ -247,12 +313,36 @@ Section "Luneta Universal"
     WriteRegStr HKCU "${ARP}" "InstallLocation" "$INSTDIR"
     WriteRegStr HKCU "${ARP}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "${ARP}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
-    WriteRegDWORD HKCU "${ARP}" "EstimatedSize" ${SIZE_KB}
+    WriteRegDWORD HKCU "${ARP}" "EstimatedSize" $InstalledKB
     WriteRegDWORD HKCU "${ARP}" "NoModify" 1
     WriteRegDWORD HKCU "${ARP}" "NoRepair" 1
   ${EndIf}
   !insertmacro Shortcut "$DesktopLink" "install"
   !insertmacro Shortcut "$MenuLink" "install"
+  ${If} $OTA == 1
+  ${AndIf} $Mode == "installed"
+    ClearErrors
+    Exec '"$INSTDIR\Luneta.exe"'
+    IfErrors failed
+  ${EndIf}
+  Goto complete
+rollback:
+  StrCpy $RestoreError 0
+  !include rollback.nsh
+  ; Preserve any backups Windows could not move back.
+  ${If} $RestoreError == 1
+    Goto failed
+  ${EndIf}
+staging_failed:
+  SetOutPath "$INSTDIR"
+  RMDir /r "$Stage"
+failed:
+  ${If} $OTA == 1
+  ${AndIf} $Mode == "installed"
+    MessageBox MB_ICONSTOP|MB_OK "$(LunetaFailure)"
+  ${EndIf}
+  !insertmacro Fail "$(LunetaFailure)"
+complete:
 SectionEnd
 
 Section "Uninstall"
@@ -270,6 +360,8 @@ Section "Uninstall"
       DeleteRegKey HKCU "${ARP}"
     ${EndIf}
   ${EndIf}
+  Delete "$INSTDIR\.ota\base.bin"
+  RMDir "$INSTDIR\.ota"
   Delete "$INSTDIR\Uninstall.exe"
   Delete "${OWNER}"
   !include cleanup.nsh

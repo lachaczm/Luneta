@@ -390,5 +390,13 @@
   "W": [
     "In",
     "В"
+  ],
+  "Wersja 2.4.0 instaluje się z pełnego pliku EXE. Przy kolejnych aktualizacjach Luneta wykorzystuje zapisany instalator (zajmuje tyle miejsca, ile pobrany plik EXE) i pobiera tylko brakujące fragmenty. Jeśli to niemożliwe, możesz pobrać pełny plik.": [
+    "Version 2.4.0 requires the full EXE. For subsequent updates Luneta reuses a cached installer (the same size as the downloaded EXE) and downloads only missing parts. If this is unavailable, you can download the full installer.",
+    "Для перехода на 2.4.0 нужен полный EXE. При следующих обновлениях Luneta использует сохранённый установщик (размер совпадает со скачанным EXE) и загружает только недостающие части. При необходимости можно скачать полный установщик."
+  ],
+  "Wersja zainstalowana pobiera w tle zmiany do 20 MB. Możesz wyłączyć tę opcję. Większe aktualizacje i pełny instalator wymagają kliknięcia. Luneta sprawdza podpis mapy OTA i sumę SHA-256 gotowego pliku.": [
+    "Installed copies download changes up to 20 MB in the background. You can disable this. Larger updates and full installers require a click. Luneta checks the OTA manifest signature and the final SHA-256 checksum.",
+    "Установленная версия загружает изменения до 20 МБ в фоне. Эту функцию можно отключить. Для загрузки крупных обновлений и полного установщика требуется нажатие. Luneta проверяет подпись манифеста OTA и сумму SHA-256 готового файла."
   ]
 }

@@ -102,7 +102,7 @@ try {
   await page.getByRole('button', { name: /Pobierz ZIP/ }).click()
   await page.getByRole('button', { name: 'Pokaż w folderze' }).waitFor()
   assert.equal(readFileSync(join(user, 'updates', zip), 'utf8'), fixture[zip])
-  assert.equal(await page.getByRole('button', { name: 'Zamknij i zainstaluj' }).count(), 0)
+  assert.equal(await page.getByRole('button', { name: 'Uruchom ponownie i zaktualizuj' }).count(), 0)
   assert.ok((await page.evaluate(() => window.luneta.update('install'))).error)
   console.log(
     'PASS aktualizacje w kreatorze i ustawieniach, historia offline, nowe wydanie, pobieranie Portable po kliknięciu',

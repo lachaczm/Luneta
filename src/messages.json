@@ -1059,7 +1059,10 @@
     "Switch",
     "Переключить"
   ],
-  "”": ["”", "»"],
+  "”": [
+    "”",
+    "»"
+  ],
   "Usunąć profil „": [
     "Delete profile “",
     "Удалить профиль «"
@@ -3191,5 +3194,53 @@
   "ms": [
     "ms",
     "мс"
+  ],
+  "Nie można potwierdzić podpisu OTA. Aktualizacja została zablokowana.": [
+    "Unable to verify the OTA signature. Update blocked.",
+    "Не удалось проверить подпись OTA. Обновление заблокировано."
+  ],
+  "Nie udało się odtworzyć aktualizacji. Możesz pobrać pełny instalator.": [
+    "Unable to rebuild the update. You can download the full installer.",
+    "Не удалось собрать обновление. Можно скачать полный установщик."
+  ],
+  "Za mało miejsca na dysku. Zwolnij miejsce i spróbuj ponownie.": [
+    "Not enough disk space. Free up some space and try again.",
+    "Недостаточно места на диске. Освободите место и повторите попытку."
+  ],
+  "Przygotowywanie aktualizacji OTA…": [
+    "Preparing OTA update…",
+    "Подготовка обновления OTA…"
+  ],
+  "Oszczędzasz": [
+    "You save",
+    "Экономия"
+  ],
+  "Mapa OTA ma podpis cyfrowy. Instalator nie ma podpisu Authenticode.": [
+    "The OTA manifest is digitally signed. The installer has no Authenticode signature.",
+    "Манифест OTA подписан цифровой подписью. Установщик не имеет подписи Authenticode."
+  ],
+  "Luneta zapisze pracę i uruchomi się ponownie po aktualizacji.": [
+    "Luneta will save your work and restart after updating.",
+    "Luneta сохранит работу и перезапустится после обновления."
+  ],
+  "Uruchom ponownie i zaktualizuj": [
+    "Restart and update",
+    "Перезапустить и обновить"
+  ],
+  "Pobierz aktualizację OTA": [
+    "Download OTA update",
+    "Загрузить обновление OTA"
+  ],
+  "Po uruchomieniu i co 24 godziny. Luneta nie wysyła do GitHuba profili, kluczy ani rozmów.": [
+    "At startup and every 24 hours. Luneta sends no profiles, keys or conversations to GitHub.",
+    "При запуске и каждые 24 часа. Luneta не отправляет на GitHub профили, ключи и переписку."
+  ],
+  "Pobieraj OTA w tle": [
+    "Download OTA updates in the background",
+    "Загружать обновления OTA в фоне"
+  ],
+  "Przy automatycznym sprawdzaniu Luneta pobierze zmiany do 20 MB. Większe aktualizacje i pełny instalator pobierzesz po kliknięciu. Ty decydujesz o restarcie.": [
+    "Automatic checks download changes up to 20 MB. Larger updates and full installers require a click. You choose when to restart.",
+    "При автоматической проверке Luneta загрузит изменения до 20 МБ. Крупные обновления и полный установщик загружаются по нажатию. Вы сами выбираете время перезапуска."
   ]
 }

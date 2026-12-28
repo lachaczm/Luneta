@@ -17,11 +17,15 @@ export function localizedNotes(entry: ReleaseNotes, language: Language): Release
 export type UpdateState = {
   auto: boolean
   installed: boolean
+  autoDownload: boolean
+  method?: 'delta' | 'full' | 'portable'
+  fullSize?: number
   status:
     | 'idle'
     | 'checking'
     | 'current'
     | 'available'
+    | 'preparing'
     | 'downloading'
     | 'verifying'
     | 'ready'
@@ -37,7 +41,15 @@ export type UpdateState = {
   welcomeFrom?: string
 }
 export type UpdateAction =
-  'read' | 'check' | 'download' | 'cancel' | 'show' | 'install' | 'dismiss' | { auto: boolean }
+  | 'read'
+  | 'check'
+  | 'download'
+  | 'cancel'
+  | 'show'
+  | 'install'
+  | 'dismiss'
+  | { auto: boolean }
+  | { autoDownload: boolean }
 
 // Stable Windows releases use three decimal components of the PE file version.
 function parts(value: string) {

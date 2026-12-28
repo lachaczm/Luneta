@@ -6,6 +6,14 @@ Na Windows 11 x64 przygotuj Node.js 26 x64 z npm, Microsoft Edge oraz systemowe 
 
 Próba korzysta z profili testowych i lokalnych odpowiedzi API. Instalacja próbna tworzy skróty w osobnym katalogu. Test aktualizacji odtwarza pobieranie nowszej wersji na fikcyjnych danych oraz uruchamia prawdziwe instalatory w trybie izolowanym. Nie testuje zmian na pulpicie użytkownika, interakcji z filtrem SmartScreen ani płatnego API.
 
+## Aktualizacje OTA od 2.4.0
+
+Po zbudowaniu instalatora `npm.cmd run test:installer` sprawdza między innymi wycofanie podmiany przy zablokowanym pliku aplikacji. Następnie `npm.cmd run test:upgrade` sprawdza aktualizację z 2.1.0 i 2.3.0, zachowanie danych oraz utworzenie kopii instalatora do OTA.
+
+W tym samym przebiegu `qa/ota.mjs` buduje tymczasową kolejną wersję, podpisuje jej mapę jednorazowym kluczem i symuluje odpowiedzi GitHuba na żądania zakresów bajtów. Test mierzy pobrane fragmenty razem z mapą, porównuje SHA-256 odtworzonego instalatora, instaluje go w izolacji i uruchamia aplikację. Po próbie usuwa tymczasową wersję. Wynik transferu zależy od zmian w danym wydaniu.
+
+Właściwy podpis mapy OTA i jej wpis w `SHA256SUMS.txt` powstają w GitHub Actions podczas publikacji. Próba lokalna działa bez klucza wydania.
+
 ## Języki aplikacji i strony
 
 W ramach próby wydania scenariusz `qa/languages.mjs` sprawdza wybór przed konfiguracją i powitaniem, zapamiętywanie, zmianę języka bez restartu, rosyjskie skróty oraz zachowanie formularza i szkicu. Scenariusz `qa/site.mjs` otwiera trzy wersje strony w Edge z JavaScriptem i bez niego, sprawdza pobieranie, szerokości ekranu, wybór języka i nawigację w instrukcji offline.

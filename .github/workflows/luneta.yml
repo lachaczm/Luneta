@@ -90,6 +90,7 @@ jobs:
     needs: windows
     if: inputs.tryb == 'wydanie' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: luneta-ota
     timeout-minutes: 25
     permissions:
       contents: write
@@ -104,6 +105,11 @@ jobs:
         with:
           name: luneta-windows
           path: release/publish/
+      - name: Podpisz mapę aktualizacji OTA
+        env:
+          LUNETA_MODE: ${{ inputs.tryb }}
+          LUNETA_OTA_PRIVATE_KEY: ${{ secrets.LUNETA_OTA_PRIVATE_KEY }}
+        run: node scripts/release.mjs sign-ota
       - name: Sprawdź sumy, wyślij do szkicu i opublikuj po weryfikacji GitHuba
         env:
           GH_TOKEN: ${{ github.token }}

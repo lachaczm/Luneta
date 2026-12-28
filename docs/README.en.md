@@ -1,4 +1,4 @@
-# Luneta 2.3.0
+# Luneta 2.4.0
 
 [Polski](../README.md) · **English** · [Русский](README.ru.md)
 
@@ -27,5 +27,7 @@ A desktop interface for Codex CLI on **Windows 11 x64** in Polish, English and R
 ## Updates and data
 
 Click the version number or open **Settings → Updates and changes**. On 2.1.0, finish your tasks, close the app and install the downloaded release manually. After updating, resume the queue manually.
+
+Version 2.4.0 requires the full EXE. For subsequent updates Luneta reuses a cached installer (about 360 MB on disk) and downloads only missing parts. If this is unavailable, you can download the full installer. Installed copies download changes up to 20 MB in the background. You can disable this. Larger updates and full installers require a click. Luneta checks the OTA manifest signature and the final SHA-256 checksum. **Restart and update**.
 
 Your provider processes messages and attachments and may charge fees. Luneta encrypts manually entered keys under your Windows account. CLI history and exported Markdown files are outside Luneta’s encryption.

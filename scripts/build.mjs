@@ -9,7 +9,7 @@ await build({
   target: 'node22',
   format: 'cjs',
   external: ['electron'],
-  entryPoints: ['src/main/main.ts', 'src/main/preload.ts'],
+  entryPoints: ['src/main/main.ts', 'src/main/preload.ts', 'src/main/ota-worker.ts'],
   outdir: 'dist',
   outExtension: { '.js': '.cjs' },
 })

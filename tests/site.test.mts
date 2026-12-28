@@ -49,7 +49,7 @@ test('published site and offline guide reflect the same app version and history'
   assert.equal(guide, renderGuide(pkg.version))
   assert.ok(guide.includes(`<title>Luneta ${pkg.version} ·`))
   assert.ok(guide.includes('%APPDATA%\\Luneta-2.1'))
-  assert.ok(guide.includes('Zamknij i zainstaluj'))
+  assert.ok(guide.includes('Uruchom ponownie i zaktualizuj'))
   assert.doesNotMatch(guide, /<script/)
   for (const file of release.assets) assert.equal(index.split(file.browser_download_url).length - 1, 2)
   assert.equal(index.split(`data-release="version">${pkg.version}</span>`).length - 1, 2)
@@ -93,7 +93,7 @@ test('2.1.0 alone accepts historical short filenames and omits updater controls 
   const index = renderIndex(fixture('2.1.0', true), legacy)
   assert.match(index, /\/v2\.1\.0\/Luneta-2\.1-SHA256\.txt/)
   assert.match(index, /\/v2\.1\.0\/Luneta-2\.1-Portable\.zip/)
-  assert.doesNotMatch(renderGuide('2.1.0'), /Zamknij i zainstaluj/)
+  assert.doesNotMatch(renderGuide('2.1.0'), /Uruchom ponownie i zaktualizuj/)
   assert.throws(() => renderIndex(fixture(future.version, true), [future]))
 })
 
