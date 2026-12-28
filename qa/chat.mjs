@@ -18,6 +18,19 @@ const current = page.locator('.message[data-find=current]')
 const badge = page.getByRole('button', { name: 'Nowa treść. Na koniec rozmowy' })
 const scroll = page.locator('.chat-scroll')
 const distance = () => scroll.evaluate((el) => el.scrollHeight - el.scrollTop - el.clientHeight)
+// Follow mode can still scroll to the bottom during layout, before Chromium
+// delivers the scroll event. Keep scrolling up until the UI confirms we left
+// the bottom. The unread badge must then appear on its own as text arrives.
+const scrollBack = (top) =>
+  page.waitForFunction((target) => {
+    const el = document.querySelector('.chat-scroll')
+    // Fractional Windows display scaling can round a requested CSS pixel.
+    if (Math.abs(el.scrollTop - target) > 1) {
+      el.scrollTop = target
+      return false
+    }
+    return document.querySelector('.composer-wrap .down') !== null
+  }, top)
 const position = () => current.evaluate((el) => el.getBoundingClientRect().top)
 const result = async (counter, label) => {
   await page.locator('.chat-find [role=status]').filter({ hasText: counter }).waitFor()
@@ -53,7 +66,9 @@ try {
   await page.getByRole('button', { name: 'Eksportuj rozmowę do Markdown' }).click()
   const partial = page.getByRole('dialog', { name: 'Wczytano tylko część rozmowy' })
   await partial.getByRole('button', { name: 'Anuluj' }).click()
+  await partial.waitFor({ state: 'detached' })
   assert.equal((await read()).turns.length, beforeExport)
+  const initialHeight = await box.evaluate((el) => el.clientHeight)
   const initial = await page.evaluate(() => window.clockCalls)
   assert(initial >= 2)
   await box.pressSequentially('Szkic', { delay: 65 })
@@ -63,9 +78,15 @@ try {
   await reuse.click()
   assert.equal(await box.inputValue(), 'Szkic\nObserwacja 200')
   await box.fill('')
-  await page.waitForFunction(() => document.querySelector('.composer textarea')?.value === '')
-  const initialHeight = await box.evaluate((el) => el.clientHeight)
+  await page.waitForFunction((height) => {
+    const el = document.querySelector('.composer textarea')
+    return el.value === '' && el.clientHeight === height
+  }, initialHeight)
   await box.fill('Wiersz\n'.repeat(20))
+  await page.waitForFunction(
+    (height) => document.querySelector('.composer textarea').clientHeight > height,
+    initialHeight,
+  )
   const tall = await box.evaluate((el) => ({ height: el.clientHeight, content: el.scrollHeight }))
   assert(tall.height > initialHeight && tall.height <= 185 && tall.height < tall.content)
   await box.fill('')
@@ -120,10 +141,7 @@ try {
   await page.keyboard.press('Control+f')
   assert(await older.isDisabled())
   await find.press('Escape')
-  await scroll.evaluate((el) => {
-    el.scrollTop = 250
-  })
-  await page.locator('.down').waitFor()
+  await scrollBack(250)
   assert.equal(await badge.count(), 0)
   const readingAt = await scroll.evaluate((el) => el.scrollTop)
   const before = await page.evaluate(() => window.clockCalls)
@@ -137,12 +155,12 @@ try {
   assert.equal(await page.evaluate(() => window.clockCalls), before)
   await page.evaluate(() => window.restoreClock())
   await badge.click()
-  await badge.waitFor({ state: 'hidden' })
+  await page.locator('.down').waitFor({ state: 'detached' })
   assert((await distance()) < 10)
-  await scroll.evaluate((el) => {
-    el.scrollTop = 200
-  })
+  await scrollBack(200)
+  const secondReadingAt = await scroll.evaluate((el) => el.scrollTop)
   await badge.waitFor()
+  assert.equal(await scroll.evaluate((el) => el.scrollTop), secondReadingAt)
   await scroll.evaluate((el) => {
     el.scrollTop = el.scrollHeight
   })
@@ -154,6 +172,10 @@ try {
   assert.equal(await box.inputValue(), 'Wskazówka')
   assert.deepEqual(errors, [])
   console.log('PASS no rerenders of old messages, unread indicator, follow, streamed code and stop')
+} catch (error) {
+  // Preserve the original assertion even if closing the failed scenario times out.
+  console.error(error)
+  throw error
 } finally {
   await app.stop()
 }
