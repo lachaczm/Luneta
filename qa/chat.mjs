@@ -25,6 +25,7 @@ const result = async (counter, label) => {
 }
 
 try {
+  await page.setViewportSize({ width: 1360, height: 820 })
   await waitIdle(page)
   // A specific old message pair formats its clock once per render. Count only
   // these invocations, independently of date labels in the task selector.
@@ -62,12 +63,16 @@ try {
   await reuse.click()
   assert.equal(await box.inputValue(), 'Szkic\nObserwacja 200')
   await box.fill('')
+  await page.waitForFunction(() => document.querySelector('.composer textarea')?.value === '')
   const initialHeight = await box.evaluate((el) => el.clientHeight)
   await box.fill('Wiersz\n'.repeat(20))
   const tall = await box.evaluate((el) => ({ height: el.clientHeight, content: el.scrollHeight }))
   assert(tall.height > initialHeight && tall.height <= 185 && tall.height < tall.content)
   await box.fill('')
-  assert.equal(await box.evaluate((el) => el.clientHeight), initialHeight)
+  await page.waitForFunction(
+    (height) => document.querySelector('.composer textarea')?.clientHeight === height,
+    initialHeight,
+  )
   await page.keyboard.press('Control+f')
   await find.fill('POMIAR')
   await result('1 / 20', 'Pomiar 181')

@@ -40,6 +40,10 @@ Na tym samym komputerze porównaliśmy wersję 2.2.0 z 2.2.1. Tabela podaje medi
 
 Wszystkie 20 prób w każdej wersji zachowało wpisany szkic oraz pełną odpowiedź. Wynik dotyczy symulatora i tej konfiguracji sprzętowej.
 
+### Wynik 2.3.0 z 28 grudnia 2026 r.
+
+Po dodaniu PL, EN i RU powtórzono wszystkie 20 prób symulatora na tym samym komputerze. Mediana p95 oraz p95 wszystkich klawiszy wyniosły 24 ms w każdej z czterech grup, dla 100 i 200 zadań na aktywnej karcie oraz przy odpowiedzi w tle. Każda próba zachowała szkic i odpowiedź. Mediana liczby odstępów między klatkami powyżej 50 ms wyniosła zero w każdej grupie.
+
 ## Archiwalny raport
 
 # Luneta 2.1.0 · Universal Edition

@@ -166,6 +166,7 @@ await session(async ({ page, read, shot, button, box, state, mode, attach, escap
   await page.getByLabel('Treść zadania').fill(next)
   await button('Zapisz').click()
   await state((s) => s.paused && s.queue[1].draft.text === next)
+  await page.getByLabel('Treść zadania').waitFor({ state: 'hidden' })
   await button('Przesuń w górę').last().click()
   await state((s) => s.queue[0].draft.text === next)
   await button('Wznów').click()
