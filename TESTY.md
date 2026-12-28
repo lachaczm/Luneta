@@ -2,7 +2,7 @@
 
 Przebiegi dla poszczególnych wersji i identyfikatory sprawdzonych commitów znajdują się w [GitHub Actions](https://github.com/lachaczm/Luneta/actions/workflows/luneta.yml).
 
-Na Windows 11 x64 z Node.js 26 i Edge uruchom po kolei `npm ci` oraz `npm run release:rehearse`. Próba obejmuje testy jednostkowe, pakowanie, porównanie sum po instalacji i rozpakowaniu ZIP, testy CLI, profili i interfejsu, przejście z instalatora 2.1.0 oraz podgląd strony offline z włączonym i wyłączonym JavaScriptem. Powstają instalator, ZIP i zestaw plików do wysyłki w katalogu `release/publish`.
+Na Windows 11 x64 przygotuj Node.js 26 x64 z npm, Microsoft Edge oraz systemowe `curl.exe` i `tar.exe`. W katalogu z `package.json` uruchom po kolei `npm.cmd ci` i `npm.cmd run release:rehearse`. Pierwsza kompilacja wymaga połączenia z internetem, aby pobrać zależności, Codex CLI i NSIS. Próba obejmuje testy jednostkowe, pakowanie, porównanie sum po instalacji i rozpakowaniu ZIP, testy CLI, profili i interfejsu, przejście z instalatora 2.1.0 oraz podgląd strony offline z włączonym i wyłączonym JavaScriptem. Powstają instalator, ZIP i zestaw plików do wysyłki w katalogu `release/publish`.
 
 Próba korzysta z profili testowych i lokalnych odpowiedzi API. Instalacja próbna tworzy skróty w osobnym katalogu. Test aktualizacji odtwarza pobieranie nowszej wersji na fikcyjnych danych oraz uruchamia prawdziwe instalatory w trybie izolowanym. Nie testuje zmian na pulpicie użytkownika, interakcji z filtrem SmartScreen ani płatnego API.
 
@@ -66,7 +66,7 @@ W pierwszym pełnym przebiegu podczas kompresji test obsługi HTTP 503 wykonał 
 
 ## Powtórzenie testów
 
-W PowerShell przejdź do folderu `Luneta-kod`. Do zbudowania wydania potrzebne są narzędzia opisane w README. Testy komponentów używają Microsoft Edge lub kanału wskazanego przez `LUNETA_BROWSER`.
+W PowerShell przejdź do katalogu projektu z plikiem `package.json`. Testy komponentów używają Microsoft Edge lub kanału wskazanego przez `LUNETA_BROWSER`.
 
 ```powershell
 npm.cmd ci
