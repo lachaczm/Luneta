@@ -30,7 +30,8 @@ import { Recovery } from './recovery.ts'
 import { Workspace, type Saved } from './workspace.ts'
 import { maxImage } from './attachments.ts'
 import { markdown } from './markdown.ts'
-import { clean, problem } from './items.ts'
+import { problem } from './items.ts'
+import { fullView, ViewPublisher } from './view.ts'
 import type { Draft, Prefs } from '../shared.ts'
 
 app.setName('Luneta')
@@ -82,8 +83,9 @@ let appState = new Workspace(() => {}),
 let folder = '',
   pending = 0,
   editing: Promise<ProfileResult> | undefined
+const views = new ViewPublisher()
 let frozen: ReturnType<typeof snapshot> | undefined
-function snapshot() {
+function viewState() {
   const state = appState.snapshot
   // A local CLI can confirm a custom model on thread/start or resume even
   // when its static model/list omits it. Keep this choice on this thread only.
@@ -95,17 +97,12 @@ function snapshot() {
   ) {
     state.models = [{ name: state.model, default: false, images: false, efforts: [] }, ...state.models]
   }
-  return {
-    ...state,
-    profiles: profiles.state,
-    turns: state.turns.map((t) => ({
-      ...t,
-      messages: t.messages.map((m) => (m.live ? { ...m, text: clean(m.text, 500000) } : m)),
-    })),
-  }
+  state.profiles = profiles.state
+  return state
 }
-let lastTab = '',
-  lastTurns = new Map<string, string>()
+function snapshot() {
+  return fullView(viewState())
+}
 function publish() {
   if (frozen) return
   recovery.observe()
@@ -113,20 +110,7 @@ function publish() {
   queue = setTimeout(() => {
     queue = undefined
     if (frozen || !win || win.isDestroyed() || win.webContents.isDestroyed()) return
-    const s = snapshot(),
-      next = new Map<string, string>()
-    const turns = s.turns.filter((t) => {
-      const value = JSON.stringify(t)
-      next.set(t.id, value)
-      return s.tabId !== lastTab || lastTurns.get(t.id) !== value
-    })
-    lastTab = s.tabId
-    lastTurns = next
-    win.webContents.send(
-      'view',
-      { ...s, turns },
-      s.turns.map((t) => t.id),
-    )
+    win.webContents.send('view', views.packet(viewState()))
   }, 40)
 }
 const config = () => join(folder, 'luneta.json')
@@ -214,8 +198,7 @@ async function activate() {
   )
   appState = w
   recovery = new Recovery(w)
-  lastTab = ''
-  lastTurns.clear()
+  views.reset()
   locked = false
   if (profile) await restore()
   else w.global.connection = 'offline'

@@ -100,10 +100,10 @@ export function event(t: Turn, item: EventItem) {
   if (prev) Object.assign(prev, item)
   else t.events.push(item)
 }
-export function addItem(t: Turn, i: Wire, done: boolean) {
+export function addItem(t: Turn, i: Wire, done: boolean): boolean {
   const at = i.startedAtMs ?? i.completedAtMs ?? t.start
   const id = i.id
-  if (!id) return
+  if (!id) return false
   if (i.type === 'agentMessage' || i.type === 'userMessage') {
     const who = i.type === 'userMessage' ? 'user' : 'agent'
     const content: Wire[] = Array.isArray(i.content) ? i.content : []
@@ -143,7 +143,7 @@ export function addItem(t: Turn, i: Wire, done: boolean) {
     }
     if (old) Object.assign(old, msg)
     else t.messages.push(msg)
-    return
+    return true
   }
   const prev = t.events.find((e) => e.id === id)
   const base = {
@@ -212,14 +212,17 @@ export function addItem(t: Turn, i: Wire, done: boolean) {
     case 'contextCompaction':
       event(t, { ...base, kind: 'info', title: 'Skrócenie kontekstu' })
       break
+    default:
+      return false
   }
+  return true
 }
-export function updateItem(t: Turn, method: string, p: Wire) {
+export function updateItem(t: Turn, method: string, p: Wire): boolean {
   const id = p.itemId
   const at = Date.now()
   if (method === 'item/started' || method === 'item/completed') {
     const done = method === 'item/completed'
-    addItem(
+    return addItem(
       t,
       {
         ...p.item,
@@ -228,7 +231,6 @@ export function updateItem(t: Turn, method: string, p: Wire) {
       },
       done,
     )
-    return
   }
   if (method === 'item/agentMessage/delta') {
     let m = t.messages.find((m) => m.id === id)
@@ -241,27 +243,28 @@ export function updateItem(t: Turn, method: string, p: Wire) {
       // chunks, without repeatedly scanning the entire growing answer.
       const boundary = Math.max(0, m.text.length - 512)
       m.text = m.text.slice(0, boundary) + clean(m.text.slice(boundary) + p.delta, 500000 - boundary)
+      return true
     }
-    return
+    return false
   }
   if (method === 'turn/diff/updated') {
     t.diff = clean(p.diff, 900000)
-    return
+    return true
   }
   if (method === 'turn/plan/updated') {
-    if (!Array.isArray(p.plan)) return
+    if (!Array.isArray(p.plan)) return false
     t.steps = p.plan.map((row: Wire) => ({ step: clean(row.step, 3000), status: clean(row.status, 45) }))
     t.explanation = clean(p.explanation, 4500)
-    return
+    return true
   }
   if (method === 'thread/tokenUsage/updated') {
     const usage = p.tokenUsage
     const total = usage?.total?.totalTokens,
       last = usage?.last?.totalTokens
-    if (![total, last].every((n) => Number.isSafeInteger(n) && n >= 0)) return
+    if (![total, last].every((n) => Number.isSafeInteger(n) && n >= 0)) return false
     const size = usage.modelContextWindow
     t.usage = { total, last, window: Number.isSafeInteger(size) && size > 0 ? size : null }
-    return
+    return true
   }
   const item = t.events.find((e) => e.id === id)
   if (method === 'item/fileChange/patchUpdated') {
@@ -273,14 +276,20 @@ export function updateItem(t: Turn, method: string, p: Wire) {
       status: item?.status || 'inProgress',
       files: changes(p.changes),
     })
+    return true
   }
-  if (!item) return
-  if (method === 'item/plan/delta') item.detail = clean((item.detail || '') + p.delta)
+  if (!item) return false
+  if (method === 'item/plan/delta') {
+    item.detail = clean((item.detail || '') + p.delta)
+    return true
+  }
   if (
     method === 'item/commandExecution/outputDelta' ||
     method === 'item/fileChange/outputDelta' ||
     method === 'item/mcpToolCall/progress'
   ) {
     item.output = output((item.output || '') + (p.delta ?? p.message + '\n'))
+    return true
   }
+  return false
 }

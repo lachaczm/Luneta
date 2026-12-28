@@ -67,7 +67,8 @@ export class Workspace {
   }
   get snapshot(): State {
     const g = this.global,
-      c = this.current.s
+      c = this.current.s,
+      running = this.running
     return {
       ...c,
       thread: c.thread || this.selected.pending,
@@ -84,7 +85,7 @@ export class Workspace {
       action: c.action || g.action,
       queue: this.queue,
       paused: this.paused,
-      runningTab: this.running,
+      runningTab: running,
       tabs: this.pages.map(({ ctl: { s }, pending, title }) => ({
         id: s.tabId,
         project: s.project,
@@ -92,7 +93,7 @@ export class Workspace {
         title: s.sessions.find((x) => x.id === s.thread)?.name || title || 'Nowa rozmowa',
         status: s.approvals.length
           ? 'waiting'
-          : this.running === s.tabId
+          : running === s.tabId
             ? 'running'
             : s.turns.at(-1)?.status || 'idle',
         hasDraft: has(s.draft),
@@ -111,11 +112,13 @@ export class Workspace {
   private add(project: string) {
     if (this.pages.length >= 40) throw Error('Zamknij jedną z 40 otwartych kart.')
     let waiting = 0
-    const ctl = new Controller(() => {
+    const ctl = new Controller((kind) => {
       const n = ctl.s.approvals.length
       if (n > waiting) this.alert('decisions', ctl.s.tabId)
       waiting = n
-      this.changed()
+      // Background content is already in the controller. Only the selected
+      // page's transcript is visible, while tab status and alerts are global.
+      if (kind !== 'content' || this.current === ctl) this.changed()
     })
     const page: Page = { ctl, title: '', pending: '' }
     ctl.rpc = this.hub.rpc

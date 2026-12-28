@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, useLayoutEffect, Fragment, type RefObject } from 'react'
+import { memo, useCallback, useEffect, useRef, useState, useLayoutEffect, type RefObject } from 'react'
 import {
   ArrowDown,
   AtSign,
@@ -8,7 +8,6 @@ import {
   FileText,
   ImagePlus,
   ListPlus,
-  PencilLine,
   Search,
   X,
   ArrowUp,
@@ -19,23 +18,22 @@ import {
   Maximize2,
   Minimize2,
   ChevronDown,
-  CircleAlert,
   Clock3,
   FileSearch,
   FolderOpen,
+  History,
   LoaderCircle,
-  RefreshCcw,
   ScanSearch,
   Square,
   TestTubeDiagonal,
-  UserRound,
 } from 'lucide-react'
-import type { State, Msg, Draft, Attachment } from '../shared.ts'
-import { Prose, CopyButton, nameOf, time } from './format.tsx'
+import type { State, Draft, Attachment } from '../shared.ts'
+import { nameOf } from './format.tsx'
+import { Transcript, markText, useMatches, type Match } from './transcript.tsx'
 import { Sky } from './sky.tsx'
 import { useInstallBlock } from './updates.tsx'
 import { Selector } from './selector.tsx'
-import { Effects, previewEffect } from './effects.tsx'
+import { ChatSurface, previewEffect } from './effects.tsx'
 import './chat.css'
 
 const suggestions = [
@@ -113,84 +111,18 @@ function Welcome({
     </div>
   )
 }
-function Message({
-  msg,
-  assistant,
-  reuse,
-  hit,
-}: {
-  msg: Msg
-  assistant: string
-  reuse: (text: string) => void
-  hit?: 'current' | 'match'
-}) {
-  const user = msg.who === 'user'
+const Elapsed = memo(function Elapsed({ start }: { start: number }) {
+  const [now, tick] = useState(Date.now)
+  useEffect(() => {
+    const timer = setInterval(() => tick(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
   return (
-    <article
-      data-find={hit}
-      className={'message ' + (user ? 'mine' : 'theirs') + (msg.steer ? ' guidance' : '')}
-    >
-      <header>
-        {user ? (
-          <span className="avatar">
-            <UserRound size={14} />
-          </span>
-        ) : (
-          <img src="./icon.png" alt="" />
-        )}
-        <b>{user ? 'Ty' : assistant}</b>
-        {msg.steer && (
-          <span className="sent-note" title="CLI przyjął dodatkową informację w tym zadaniu">
-            <MessageSquarePlus size={13} /> Wskazówka
-          </span>
-        )}
-        {!user && msg.phase && (
-          <span className={'phase ' + msg.phase}>
-            {msg.phase === 'commentary'
-              ? 'Postęp'
-              : msg.phase === 'partial_answer'
-                ? 'Częściowa odpowiedź'
-                : msg.phase === 'final_answer'
-                  ? 'Odpowiedź'
-                  : ''}
-          </span>
-        )}
-        <time>{time(msg.at)}</time>
-        {user && !!msg.text.trim() && (
-          <button
-            className="icon"
-            title="Użyj ponownie jako szkicu"
-            aria-label="Użyj ponownie jako szkicu"
-            onClick={() => reuse(msg.text)}
-          >
-            <PencilLine size={14} />
-          </button>
-        )}
-        {!msg.live && <CopyButton text={msg.text} label="Kopiuj wiadomość" />}
-      </header>
-      {user ? (
-        <>
-          {!!msg.text.trim() && <div className="user-text">{msg.text}</div>}
-          {!!msg.attachments?.length && (
-            <div className="message-files">
-              {msg.attachments.map((file, i) => (
-                <span title={file.name} key={i}>
-                  {file.kind === 'image' ? <ImagePlus size={13} /> : <FileText size={13} />}
-                  <span>{file.name}</span>
-                </span>
-              ))}
-            </div>
-          )}
-        </>
-      ) : (
-        <>
-          <Prose text={msg.text} />
-          {msg.live && <span className="caret" />}
-        </>
-      )}
-    </article>
+    <span className="elapsed">
+      <Clock3 size={13} /> {Math.max(0, Math.floor((now - start) / 1000))} s
+    </span>
   )
-}
+})
 const effortLabel: Record<string, string> = {
   none: 'Brak',
   minimal: 'Minimalne',
@@ -206,33 +138,7 @@ type Menu = { kind: 'file' | 'template'; query: string; start?: number; end?: nu
 const maxFiles = 6
 const maxText = 100000
 const api = window.luneta
-// Highlight rendered text without rewriting Markdown or syntax spans.
-function markText(root: HTMLElement, query: string) {
-  if (!query || !CSS.highlights) return
-  const ranges = new Highlight()
-  for (const body of root.querySelectorAll('[data-find] :is(.user-text,.prose,.message-files)')) {
-    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node && ranges.size < 1000; node = walker.nextNode()) {
-      const source = node.textContent || ''
-      const lowered = source.toLocaleLowerCase('pl')
-      if (source.length !== lowered.length) continue
-      for (
-        let at = lowered.indexOf(query);
-        at >= 0 && ranges.size < 1000;
-        at = lowered.indexOf(query, at + query.length)
-      ) {
-        const range = new Range()
-        range.setStart(node, at)
-        range.setEnd(node, at + query.length)
-        ranges.add(range)
-      }
-    }
-  }
-  CSS.highlights.set('chat-search', ranges)
-  return () => {
-    CSS.highlights.delete('chat-search')
-  }
-}
+
 export function Chat({
   s,
   sidebar,
@@ -278,7 +184,7 @@ export function Chat({
   const adding = useRef(false)
   const [find, setFind] = useState(false)
   const [query, setQuery] = useState('')
-  const [position, seek] = useState(0)
+  const [position, seek] = useState<Match>()
   const searchBox = useRef<HTMLInputElement>(null)
   const [menu, showMenu] = useState<Menu | null>(null)
   const menuPanel = useRef<HTMLDivElement>(null)
@@ -286,11 +192,13 @@ export function Chat({
   const [files, setFiles] = useState<Attachment[] | null>(null)
   const [lookupError, setLookupError] = useState('')
   const [pinned, pin] = useState(true)
-  const [now, tick] = useState(Date.now())
+  const [unread, setUnread] = useState(false)
+  const previousLast = useRef(s.turns.at(-1))
   const ref = useRef<HTMLDivElement>(null)
   const posting = useRef(false)
   const [receipt, acknowledge] = useState('')
-  const loadingPrevious = useRef(0)
+  const loadingPrevious = useRef<{ height: number; first: string } | null>(null)
+  const [fetching, setFetching] = useState(false)
   const busy = !!(s.active || s.action || submitting)
   const blocked = submitting || importing || !!s.action || s.connection !== 'online'
   const other = !!s.runningTab && s.runningTab !== tabId
@@ -397,7 +305,14 @@ export function Chat({
           report('Nie udało się zapisać szkicu. Skopiuj tekst przed zamknięciem karty.')
       })
   }
+  // Keep the transcript independent of edits while always inserting into the latest draft.
+  const insert = useRef(template)
+  useLayoutEffect(() => {
+    insert.current = template
+  })
+  const reuse = useCallback((value: string) => insert.current(value), [])
   function template(value: string) {
+    const { text } = latest.current
     const merged = text.trim() ? text + '\n' + value : value
     if (merged.length > maxText) return report('Treść przekracza limit 100 000 znaków.')
     update({ text: merged })
@@ -526,25 +441,35 @@ export function Chat({
       document.removeEventListener('focusin', outside, true)
     }
   }, [menu])
-  const matches = useMemo(() => {
-    const term = query.trim().toLocaleLowerCase('pl')
-    if (!find || !term) return []
-    return s.turns.flatMap((t) =>
-      t.messages.filter(
-        (m) =>
-          m.text.toLocaleLowerCase('pl').includes(term) ||
-          m.attachments?.some((a) => a.name.toLocaleLowerCase('pl').includes(term)),
-      ),
-    )
-  }, [find, query, s.turns])
-  const index = Math.min(position, Math.max(matches.length - 1, 0))
+  const { matches, hits } = useMatches(s.turns, find ? query : '')
+  const index = position
+    ? Math.max(
+        0,
+        matches.findIndex((m) => m.turn === position.turn && m.message === position.message),
+      )
+    : 0
   const match = matches[index]
-  const hits = new Set(matches)
   useEffect(() => {
     if (ref.current && matches.length) return markText(ref.current, query.trim().toLocaleLowerCase('pl'))
   }, [matches, query])
   function nextMatch(delta: number) {
-    if (matches.length) seek((index + delta + matches.length) % matches.length)
+    if (matches.length) seek(matches[(index + delta + matches.length) % matches.length])
+  }
+  async function loadOlder() {
+    if (!ref.current || busy || fetching || !s.older || !s.turns.length) return
+    if (find) {
+      seek(match)
+      searchBox.current?.focus({ preventScroll: true })
+    }
+    loadingPrevious.current = { height: ref.current.scrollHeight, first: s.turns[0].id }
+    setFetching(true)
+    const err = await api.older().catch(() => 'Nie udało się wczytać starszych wiadomości.')
+    if (!mounted.current) return
+    setFetching(false)
+    if (err) {
+      loadingPrevious.current = null
+      report(err)
+    }
   }
   function openFind() {
     showMenu(null)
@@ -554,7 +479,7 @@ export function Chat({
   function closeFind() {
     setFind(false)
     setQuery('')
-    seek(0)
+    seek(undefined)
     box.current?.focus()
   }
   useEffect(() => {
@@ -581,31 +506,12 @@ export function Chat({
     const timer = setTimeout(() => acknowledge(''), 3500)
     return () => clearTimeout(timer)
   }, [receipt])
-  useEffect(() => {
-    if (!s.active) return
-    tick(Date.now())
-    const timer = setInterval(() => tick(Date.now()), 1000)
-    return () => clearInterval(timer)
-  }, [s.active])
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!el) return
-    const fit = () => {
-      if (!el.clientWidth) return
-      el.style.height = 'auto'
-      el.style.height = Math.min(el.scrollHeight, Math.min(window.innerHeight * 0.23, 185)) + 'px'
-    }
-    fit()
-    // Measure again on pane and window resize, without observing the textarea's own height.
-    const observer = new ResizeObserver(fit)
-    if (ref.current?.parentElement) observer.observe(ref.current.parentElement)
-    return () => observer.disconnect()
-  }, [text])
+
   useLayoutEffect(() => {
     const el = ref.current
     if (!el || !pinned || find || !s.prefs.follow) return
     const observer = new ResizeObserver(() => {
-      if (!loadingPrevious.current && el.clientHeight) el.scrollTop = el.scrollHeight
+      if (el.clientHeight) el.scrollTop = el.scrollHeight
     })
     observer.observe(el)
     return () => observer.disconnect()
@@ -613,20 +519,36 @@ export function Chat({
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
-    if (loadingPrevious.current) {
-      if (s.action) return
-      el.scrollTop += el.scrollHeight - loadingPrevious.current
-      loadingPrevious.current = 0
-    } else if (pinned && s.prefs.follow && !find) el.scrollTop = el.scrollHeight
-    else if (!s.prefs.follow && el.scrollHeight - el.scrollTop - el.clientHeight > 60) pin(false)
-  }, [s.turns, s.action, pinned, find, s.prefs.follow])
+    const last = s.turns.at(-1)
+    const before = previousLast.current
+    previousLast.current = last
+    const older = loadingPrevious.current
+    if (older && (!s.older || older.first !== s.turns[0]?.id)) {
+      loadingPrevious.current = null
+      el.scrollTop += el.scrollHeight - older.height
+      return
+    }
+    if (pinned && s.prefs.follow && !find) {
+      el.scrollTop = el.scrollHeight
+      return
+    }
+    if (el.scrollHeight - el.scrollTop - el.clientHeight < 60) return
+    if (pinned) pin(false)
+    if (last && before && last !== before) {
+      const next = last.messages.findLast((m) => m.who === 'agent' && m.text)
+      const previous = before.messages.findLast((m) => m.who === 'agent' && m.text)
+      if (next && (last.id !== before.id || next.id !== previous?.id || next.text !== previous.text))
+        setUnread(true)
+    }
+  }, [s.turns, s.older, pinned, find, s.prefs.follow])
   const bottom = () => {
     pin(true)
+    setUnread(false)
     if (ref.current) ref.current.scrollTop = ref.current.scrollHeight
   }
   useLayoutEffect(() => {
     if (match) ref.current?.querySelector('[data-find="current"]')?.scrollIntoView({ block: 'center' })
-  }, [query, match?.id, index])
+  }, [query, match?.turn, match?.message])
   const send = async (explicit = false, queue = queueOnly) => {
     if (posting.current || adding.current || blocked || !text.trim() || incompatible || invalidChoice)
       return
@@ -687,8 +609,8 @@ export function Chat({
     }
   }
   return (
-    <main
-      className="chat"
+    <ChatSurface
+      s={s}
       data-effort={effectiveEffort}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes('Files')) {
@@ -708,7 +630,6 @@ export function Chat({
         }
       }}
     >
-      <Effects s={s} />
       {dragging && (
         <div className="chat-drop">
           <ImagePlus size={32} /> Upuść obrazy, aby dodać je do szkicu
@@ -788,9 +709,21 @@ export function Chat({
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
-              seek(0)
+              seek(undefined)
             }}
           />
+          {s.older && (
+            <button
+              className="find-older"
+              title="Wczytaj starsze wiadomości"
+              aria-label="Wczytaj starsze wiadomości"
+              disabled={busy || fetching}
+              onClick={loadOlder}
+            >
+              {fetching ? <LoaderCircle className="spin" size={15} /> : <History size={15} />}
+              <span>Wczytaj starsze</span>
+            </button>
+          )}
           <span role="status">
             {matches.length ? index + 1 + ' / ' + matches.length : query.trim() ? 'Brak wyników' : ''}
           </span>
@@ -820,7 +753,9 @@ export function Chat({
         ref={ref}
         onScroll={(e) => {
           const el = e.currentTarget
-          pin(el.scrollHeight - el.scrollTop - el.clientHeight < 60)
+          const atEnd = el.scrollHeight - el.scrollTop - el.clientHeight < 60
+          pin(atEnd)
+          if (atEnd) setUnread(false)
         }}
       >
         {s.turns.length === 0 ? (
@@ -835,65 +770,18 @@ export function Chat({
         ) : (
           <div className="transcript">
             {s.older && (
-              <button
-                className="secondary older"
-                disabled={busy}
-                onClick={async () => {
-                  loadingPrevious.current = ref.current?.scrollHeight || 0
-                  const err = await api.older().catch(() => 'Nie udało się wczytać starszych wiadomości.')
-                  if (!mounted.current) return
-                  if (err) {
-                    loadingPrevious.current = 0
-                    report(err)
-                  }
-                }}
-              >
+              <button className="secondary older" disabled={busy || fetching} onClick={loadOlder}>
                 Wczytaj starsze wiadomości
               </button>
             )}
-            {s.turns.map((t, index) => (
-              <Fragment key={t.id}>
-                {index > 0 && <div className="turn-sep" />}
-                {t.messages
-                  .filter((m) => m.text.trim() || m.attachments?.length)
-                  .map((m) => (
-                    <Message
-                      key={m.id}
-                      msg={m}
-                      assistant={assistant}
-                      reuse={template}
-                      hit={m === match ? 'current' : hits.has(m) ? 'match' : undefined}
-                    />
-                  ))}
-
-                {t.status === 'interrupted' && (
-                  <div className="working">
-                    <Square size={12} />
-                    Zadanie zatrzymane
-                  </div>
-                )}
-                {t.status === 'disconnected' && (
-                  <div className="working">
-                    <CircleAlert size={14} />
-                    Utracono połączenie w trakcie zadania
-                  </div>
-                )}
-                {t.error && (
-                  <div className="turn-error">
-                    <CircleAlert size={16} />
-                    <span>{t.error}</span>
-                  </div>
-                )}
-                {['failed', 'disconnected'].includes(t.status) &&
-                  index === s.turns.length - 1 &&
-                  s.retryText && (
-                    <button className="secondary retry" onClick={() => template(s.retryText)}>
-                      <RefreshCcw size={14} />
-                      Przywróć treść do ponowienia
-                    </button>
-                  )}
-              </Fragment>
-            ))}
+            <Transcript
+              turns={s.turns}
+              assistant={assistant}
+              reuse={reuse}
+              retryText={s.retryText}
+              hits={hits}
+              match={match}
+            />
           </div>
         )}
       </div>
@@ -915,8 +803,14 @@ export function Chat({
         }}
       >
         {!pinned && s.turns.length > 0 && (
-          <button className="down icon" title="Na koniec rozmowy" onClick={bottom}>
+          <button
+            className={unread ? 'down unread' : 'down icon'}
+            title="Na koniec rozmowy"
+            aria-label={unread ? 'Nowa treść. Na koniec rozmowy' : 'Na koniec rozmowy'}
+            onClick={bottom}
+          >
             <ArrowDown size={18} />
+            {unread && 'Nowa treść'}
           </button>
         )}
         {stale && (
@@ -1009,9 +903,7 @@ export function Chat({
               <span role="status">
                 {receipt || (s.approvals.length ? 'Czeka na decyzję' : assistant + ' pracuje')}
               </span>
-              <span className="elapsed">
-                <Clock3 size={13} /> {Math.max(0, Math.floor((now - active.start) / 1000))} s
-              </span>
+              <Elapsed key={active.id} start={active.start} />
               <button
                 className="stop"
                 aria-label="Zatrzymaj"
@@ -1206,6 +1098,6 @@ export function Chat({
           </span>
         </div>
       </div>
-    </main>
+    </ChatSurface>
   )
 }

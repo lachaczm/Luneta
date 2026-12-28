@@ -8,6 +8,7 @@ for (const name of process.argv.length > 2
       'outage',
       'menus',
       'steer',
+      'chat',
       'recovery',
       'layout',
       'studio',

@@ -49,7 +49,8 @@ Przełączaj profile między zadaniami. Przy wyłączonym zapisie szkiców zacho
 - Każdy profil ma własny folder `%APPDATA%\Luneta-2.1\profiles\<UUID>`. Plik `luneta.json` zawiera jawne ustawienia, szablony, ścieżki projektów i przypięcia. Plik `workspace.bin` przechowuje zaszyfrowane karty, szkice, załączniki i kolejkę. Wyłączenie zapisu po potwierdzeniu usuwa ten plik. Przy błędzie odczytu Luneta chroni poprzedni zapis przed nadpisaniem.
 - Historią rozmów zarządza CLI. Własne API używa oddzielnego katalogu CLI. Przy wybraniu istniejącego profilu jego historia jest wspólna z innymi klientami. Zmiana nazwy i archiwizacja wątku dotyczą również tych klientów. Wiadomości i załączniki przetwarza skonfigurowany dostawca. Historia CLI i eksporty Markdown pozostają poza szyfrowaniem Lunety. Nie umieszczaj sekretów w poleceniach, szablonach ani załącznikach.
 - Jednocześnie może trwać jedno główne zadanie oraz praca jego agentów. Dostępne poziomy rozumowania, obrazy i delegowanie zależą od profilu, CLI i modelu. Panel **Agenci** pokazuje zdarzenia z CLI. **Ustawienia → Animacje** umożliwiają lokalny podgląd efektów Ultra i Persistent.
-- `Ctrl + K` otwiera historię, `Ctrl + Q` kolejkę, a `Ctrl + F` wyszukuje we wczytanych wiadomościach. Przed eksportem długiej rozmowy wczytaj potrzebne starsze wiadomości. Plik Markdown zawiera nazwy załączników.
+- `Ctrl + K` otwiera historię, `Ctrl + Q` kolejkę, a `Ctrl + F` wyszukuje tekst i nazwy załączników w rozmowie. Przycisk **Wczytaj starsze** poszerza wyszukiwanie bez utraty zaznaczonego wyniku. Eksport Markdown obejmuje wczytaną część rozmowy i nazwy załączników.
+- Gdy czytasz wcześniejsze wiadomości, przycisk **Nowa treść** pozwala wrócić na koniec napływającej odpowiedzi. Kod pojawia się od razu, a kolorowanie składni po domknięciu bloku lub zakończeniu odpowiedzi.
 
 ## Budowanie w Windows 11 x64
 

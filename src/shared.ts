@@ -149,12 +149,15 @@ export type Draft = {
   target?: string
   attachments?: Attachment[]
 }
+// The packet's state contains just the changed turns, in display order.
+// ids describes the entire selection, including unchanged turns.
+export type ViewPacket = { state: State; ids: string[]; full: boolean; sequence: number }
 export type Bridge = {
   update: (action: UpdateAction) => Promise<UpdateState>
   onUpdate: (fn: (state: UpdateState) => void) => () => void
   profile: (action: ProfileAction) => Promise<ProfileResult>
   read: () => Promise<State>
-  subscribe: (fn: (s: State) => void) => () => void
+  subscribe: (fn: (packet: ViewPacket) => void) => () => void
   pick: () => Promise<string>
   open: (index: number, expected: string) => Promise<string>
   forget: (index: number, expected: string) => Promise<string>

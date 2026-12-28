@@ -3,8 +3,10 @@ import assert from 'node:assert/strict'
 import { setImmediate as flush } from 'node:timers/promises'
 import { join } from 'node:path'
 import { Workspace, type Saved } from '../src/main/workspace.ts'
+import { fullView, ViewPublisher } from '../src/main/view.ts'
+import { mergeView } from '../src/ui/view.ts'
 import { Rpc, type Wire } from '../src/main/rpc.ts'
-import { defaults, type Draft } from '../src/shared.ts'
+import { defaults, type Draft, type State } from '../src/shared.ts'
 
 const project = process.cwd()
 const draft = (text: string): Draft => ({ text, model: 'Astra', effort: 'ultra' })
@@ -163,6 +165,8 @@ test('background tab receives only its agent activity, messages, approvals and c
   const second = w.snapshot.tabId
   assert.equal(w.snapshot.runningTab, first)
   assert.equal(w.snapshot.active, '')
+  let publishes = 0
+  w.changed = () => publishes++
   rpc.notice('item/completed', {
     threadId,
     turnId,
@@ -184,7 +188,9 @@ test('background tab receives only its agent activity, messages, approvals and c
     ['pierwsza', 'wynik'],
   )
   assert.deepEqual(w.snapshot.turns, [])
+  assert.equal(publishes, 0, 'background content should not publish the selected tab')
   rpc.request(1, threadId, turnId)
+  assert.equal(publishes, 1, 'the approval badge must update in the background')
   rpc.request(2, threadId, 'obsolete')
   rpc.request(3, 'unrelated', turnId)
   assert.equal(w.snapshot.approvals.length, 0)
@@ -198,6 +204,7 @@ test('background tab receives only its agent activity, messages, approvals and c
   await w.stop(second)
   assert.equal(rpc.args('turn/interrupt').length, 0)
   await w.select(first)
+  assert.equal(w.snapshot.turns[0].messages.at(-1)?.text, 'wynik')
   w.current.decide(key, true)
   assert.throws(() => w.current.decide(key, true))
   assert.deepEqual(rpc.replies.at(-1), { id: 1, result: { decision: 'accept' } })
@@ -208,6 +215,63 @@ test('background tab receives only its agent activity, messages, approvals and c
     ['decisions', first],
     ['done', first],
   ])
+})
+
+test('view revisions include RPC races, instructions, decisions and late changes to old turns', async (t) => {
+  const { w, rpc, first } = await setup(t)
+  const publisher = new ViewPublisher()
+  let view: State | undefined
+  function check(...changed: string[]) {
+    const packet = structuredClone(publisher.packet(w.snapshot))
+    assert.deepEqual(
+      packet.state.turns.map((turn) => turn.id),
+      changed,
+    )
+    view = mergeView(view, packet)
+    assert.deepEqual(view, fullView(w.snapshot))
+  }
+  rpc.onStart = async ({ threadId }) => {
+    rpc.notice('turn/started', { threadId, turn: { id: 'turn-1', status: 'inProgress' } })
+    check('turn-1')
+  }
+  await w.send(first, draft('send'))
+  rpc.onStart = undefined
+  const { thread: threadId, active: turnId } = w.snapshot
+  check(turnId) // fallback user message inserted after the turn/started notice
+  w.setDraft(first, draft('draft'))
+  check()
+  await w.steer(turnId, 'instruction', first)
+  check(turnId)
+  rpc.request(1, threadId, turnId)
+  check()
+  w.current.decide(w.snapshot.approvals[0].key, false)
+  check(turnId)
+  const scope = { threadId, turnId, itemId: 'answer' }
+  rpc.notice('item/agentMessage/delta', { ...scope, delta: 'part' })
+  rpc.notice('item/agentMessage/delta', { ...scope, delta: 'ial' })
+  check(turnId)
+  rpc.notice('turn/plan/updated', { ...scope, plan: [{ step: 'check', status: 'pending' }] })
+  check(turnId)
+  rpc.notice('turn/diff/updated', { ...scope, diff: 'new diff' })
+  check(turnId)
+  rpc.notice('thread/tokenUsage/updated', {
+    ...scope,
+    tokenUsage: { total: { totalTokens: 50 }, last: { totalTokens: 10 } },
+  })
+  check(turnId)
+  rpc.complete(threadId, turnId)
+  check(turnId)
+  await w.send(first, draft('next'))
+  const next = w.snapshot.active
+  check(next)
+  rpc.notice('item/completed', { ...scope, item: { type: 'agentMessage', id: 'answer', text: 'final' } })
+  check(turnId)
+  rpc.notice('item/agentMessage/delta', { ...scope, delta: 'ignored' })
+  check()
+  rpc.notice('error', { ...scope, error: { message: 'late error' } })
+  check(turnId)
+  rpc.emit('offline', 'offline')
+  check(next)
 })
 
 test('queue stays serial across tabs, handles edits and gives steering a separate path', async (t) => {

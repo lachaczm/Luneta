@@ -267,7 +267,7 @@
   background: color-mix(in srgb, var(--signal), transparent 91%);
   color: var(--signal);
 }
-.chat:has(.welcome) {
+.chat[data-welcome='true'] {
   background:
     radial-gradient(
       ellipse 75% 52% at 50% 34%,

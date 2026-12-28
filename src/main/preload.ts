@@ -1,6 +1,6 @@
 import type { UpdateState } from '../updates.ts'
 import { contextBridge, ipcRenderer } from 'electron'
-import type { Attachment, Bridge, State, Turn } from '../shared.ts'
+import type { Attachment, Bridge, ViewPacket } from '../shared.ts'
 type SelectedImage = Attachment | { name: string; webp: Uint8Array<ArrayBuffer> }
 async function finishImage(tabId: string, item: SelectedImage): Promise<Attachment> {
   if (!('webp' in item)) return item
@@ -38,27 +38,9 @@ const bridge: Bridge = {
   },
   profile: (action) => ipcRenderer.invoke('profile', action),
   subscribe(fn) {
-    let cache = new Map<string, Turn>(),
-      seq = 0
-    const listener = (_: unknown, s: State, ids: string[]) => {
-      const n = ++seq
-      for (const turn of s.turns) cache.set(turn.id, turn)
-      if (ids.some((id) => !cache.has(id))) {
-        void ipcRenderer.invoke('read').then((state: State) => {
-          if (n === seq) {
-            cache = new Map(state.turns.map((t) => [t.id, t]))
-            fn(state)
-          }
-        })
-        return
-      }
-      s.turns = ids.map((id) => cache.get(id)!)
-      cache = new Map(s.turns.map((t) => [t.id, t]))
-      fn(s)
-    }
+    const listener = (_event: unknown, packet: ViewPacket) => fn(packet)
     ipcRenderer.on('view', listener)
     return () => {
-      seq++
       ipcRenderer.off('view', listener)
     }
   },

@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, memo, type ReactNode } from 'react'
-import Markdown from 'react-markdown'
+import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import gfm from 'remark-gfm'
 import { Check, Copy, X, FileCode2, Maximize2, ChevronDown, ChevronRight, WrapText } from 'lucide-react'
 import hljs from 'highlight.js/lib/core'
@@ -27,17 +27,18 @@ for (const [name, lang] of Object.entries({
   hljs.registerLanguage(name, lang)
 hljs.registerAliases('luau', { languageName: 'lua' })
 export const nameOf = (x: string) => x.split(/[/\\]/).filter(Boolean).at(-1) || x
-export const time = (ts: number) =>
-  new Date(ts).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+const clock = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' })
+const day = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' })
+const fullDay = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' })
+function formatDate(date: Date, formatter: Intl.DateTimeFormat) {
+  return Number.isNaN(date.getTime()) ? date.toString() : formatter.format(date)
+}
+export const time = (ts: number) => formatDate(new Date(ts), clock)
 export const ago = (ts: number) => {
   const now = new Date(),
     date = new Date(ts)
-  if (now.toDateString() === date.toDateString()) return time(ts)
-  return date.toLocaleDateString('pl-PL', {
-    day: 'numeric',
-    month: 'short',
-    ...(date.getFullYear() !== now.getFullYear() ? { year: 'numeric' } : {}),
-  })
+  if (now.toDateString() === date.toDateString()) return formatDate(date, clock)
+  return formatDate(date, date.getFullYear() === now.getFullYear() ? day : fullDay)
 }
 export function CopyButton({ text, label = 'Kopiuj' }: { text: string; label?: string }) {
   const [ok, set] = useState(false)
@@ -60,22 +61,35 @@ export function CopyButton({ text, label = 'Kopiuj' }: { text: string; label?: s
     </button>
   )
 }
-function CodeBlock({ children }: { children?: ReactNode }) {
+const LiveSource = React.createContext('')
+function closedFence(source: string, node: ExtraProps['node'], lines: number) {
+  // Markdown excludes the closing fence from the code. A trailing newline or stripped
+  // indentation can also give an open block an extra source line, so check its last marker.
+  const position = node?.position
+  if (!position || position.end.line - position.start.line <= lines) return false
+  let end = position.end.offset
+  if (end === undefined || position.start.offset === undefined) return false
+  while (source[end - 1] === ' ' || source[end - 1] === '\t') end--
+  return source[end - 1] === source[position.start.offset]
+}
+function CodeBlock({ children, node }: ExtraProps & { children?: ReactNode }) {
   const child = React.Children.toArray(children)[0] as React.ReactElement<{
     children: ReactNode
     className?: string
   }>
-  const value = String(child?.props?.children ?? children ?? '').replace(/\n$/, '')
+  const value = String(child?.props?.children ?? '').replace(/\n$/, '')
   const lang = child?.props?.className?.match(/language-([\w+#.-]+)/)?.[1]?.toLowerCase() || 'tekst'
+  const source = React.useContext(LiveSource)
+  const lines = React.useMemo(() => value.split(/\r\n?|\n/).length, [value])
+  const ready = !source || closedFence(source, node, lines)
   const [wrap, setWrap] = useState(false)
   const [expanded, enlarge] = useState(false)
   const code = React.useMemo(() => {
-    if (value.length > 40000 || !hljs.getLanguage(lang)) return value
+    if (!ready || !value || value.length > 40000 || !hljs.getLanguage(lang)) return value
     // highlight.js escapes all text before adding its own span elements.
     const escaped = hljs.highlight(value, { language: lang, ignoreIllegals: true }).value
     return <span dangerouslySetInnerHTML={{ __html: escaped }} />
-  }, [lang, value])
-  const lines = value.split('\n').length
+  }, [lang, value, ready])
   const controls = (
     <>
       <span className="code-caption">
@@ -126,30 +140,29 @@ function CodeBlock({ children }: { children?: ReactNode }) {
     </div>
   )
 }
-export const Prose = memo(function Prose({ text }: { text: string }) {
+const components: Components = {
+  pre: CodeBlock,
+  a: ({ children, href }) => (
+    <span className="link" title={href}>
+      {children}
+      {href && <CopyButton text={href} label="Kopiuj link" />}
+    </span>
+  ),
+  img: ({ alt }) => <span>[Obraz{alt ? ' · ' + alt : ''}]</span>,
+  table: ({ children }) => (
+    <div className="table-scroll">
+      <table>{children}</table>
+    </div>
+  ),
+}
+export const Prose = memo(function Prose({ text, live = false }: { text: string; live?: boolean }) {
   return (
     <div className="prose">
-      <Markdown
-        remarkPlugins={[gfm]}
-        skipHtml
-        components={{
-          pre: CodeBlock,
-          a: ({ children, href }) => (
-            <span className="link" title={href}>
-              {children}
-              {href && <CopyButton text={href} label="Kopiuj link" />}
-            </span>
-          ),
-          img: ({ alt }) => <span>[Obraz{alt ? ' · ' + alt : ''}]</span>,
-          table: ({ children }) => (
-            <div className="table-scroll">
-              <table>{children}</table>
-            </div>
-          ),
-        }}
-      >
-        {text}
-      </Markdown>
+      <LiveSource.Provider value={live ? text : ''}>
+        <Markdown remarkPlugins={[gfm]} skipHtml components={components}>
+          {text}
+        </Markdown>
+      </LiveSource.Provider>
     </div>
   )
 })
@@ -197,31 +210,45 @@ export function Modal({
     </dialog>
   )
 }
-function makeLines(file: Change) {
-  const raw = file.diff.replace(/\r\n/g, '\n').split('\n')
+function makeLines(diff: string, change: string, visible: boolean) {
+  const raw = diff.split(/\r?\n/)
   if (!raw.at(-1)) raw.pop()
   let a = 1,
-    b = 1
-  const plain = ['add', 'delete'].includes(file.kind) && !raw.some((line) => line.startsWith('@@'))
-  return raw.map((line, i) => {
-    const l = plain ? (file.kind === 'add' ? '+' : '-') + line : line
+    b = 1,
+    plus = 0,
+    minus = 0
+  const rows: React.ReactElement[] = []
+  const plain = ['add', 'delete'].includes(change) && !raw.some((line) => line.startsWith('@@'))
+  for (const line of raw) {
+    const l = plain ? (change === 'add' ? '+' : '-') + line : line
+    const added = l.startsWith('+') && !l.startsWith('+++ ')
+    const removed = l.startsWith('-') && !l.startsWith('--- ')
+    if (added) plus++
+    if (removed) minus++
+    if (!visible) continue
     const h = l.match(/^@@ -(\d+)(?:,\d+)? \+(\d+)/)
     if (h) {
       a = Number(h[1])
       b = Number(h[2])
     }
-    const kind =
-      h || /^(diff --git |index |--- |\+\+\+ |new file |deleted file |\\ No newline)/.test(l)
-        ? 'meta'
-        : l.startsWith('+')
-          ? 'plus'
-          : l.startsWith('-')
-            ? 'minus'
-            : 'same'
+    const kind = added
+      ? 'plus'
+      : removed
+        ? 'minus'
+        : h || /^(diff --git |index |--- |\+\+\+ |new file |deleted file |\\ No newline)/.test(l)
+          ? 'meta'
+          : 'same'
     const from = kind === 'same' || kind === 'minus' ? a++ : ''
     const to = kind === 'same' || kind === 'plus' ? b++ : ''
-    return { l, kind, from, to, i }
-  })
+    rows.push(
+      <div key={rows.length} className={kind}>
+        <small>{from}</small>
+        <small>{to}</small>
+        <code>{l || ' '}</code>
+      </div>,
+    )
+  }
+  return { rows, plus, minus }
 }
 export function Patch({ file, expanded = true }: { file: Change; expanded?: boolean }) {
   const [wrap, wrapLines] = useState(true)
@@ -238,28 +265,19 @@ export function Patch({ file, expanded = true }: { file: Change; expanded?: bool
   )
   const [show, set] = useState(expanded),
     [modal, enlarge] = useState(false)
-  const lines = React.useMemo(() => makeLines(file), [file.diff, file.kind])
+  const visible = show || modal
+  const { rows, plus, minus } = React.useMemo(
+    () => makeLines(file.diff, file.kind, visible),
+    [file.diff, file.kind, visible],
+  )
   const counts = (
     <span className="counts">
-      <span>+{lines.filter((x) => x.kind === 'plus').length}</span>{' '}
-      <span>−{lines.filter((x) => x.kind === 'minus').length}</span>
+      <span>+{plus}</span> <span>−{minus}</span>
     </span>
   )
-  const table = (
+  const table = visible && (
     <div className={'diff' + (wrap ? ' wrap-lines' : '')} tabIndex={0}>
-      {lines.length ? (
-        <div>
-          {lines.map(({ l, kind, from, to, i }) => (
-            <div key={i} className={kind}>
-              <small>{from}</small>
-              <small>{to}</small>
-              <code>{l || ' '}</code>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <p>Brak tekstowej różnicy.</p>
-      )}
+      {rows.length ? <div>{rows}</div> : <p>Brak tekstowej różnicy.</p>}
     </div>
   )
   const label: Record<string, string> = { add: 'Nowy plik', delete: 'Usunięcie', update: 'Edycja' }

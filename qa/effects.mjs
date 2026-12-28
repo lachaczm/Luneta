@@ -16,7 +16,7 @@ import './src/ui/inspect.css'
 import './src/ui/workspace.css'
 import './src/ui/selector.css'
 import './src/ui/chat.css'
-import {Effects,previewEffect} from './src/ui/effects.tsx'
+import {ChatSurface,previewEffect} from './src/ui/effects.tsx'
 import {Selector} from './src/ui/selector.tsx'
 import {Sky} from './src/ui/sky.tsx'
 import {defaults,emptyDraft,version} from './src/shared.ts'
@@ -31,8 +31,7 @@ window.render=(data={},fx={})=>{
  Object.assign(state.prefs.fx,fx)
  const level=s.effort
  const label=level.slice(0,1).toUpperCase()+level.slice(1)
- flushSync(()=>root.render(<div id="app" className="dark"><main className="chat" data-effort={level}>
- <Effects s={s}/>
+ flushSync(()=>root.render(<div id="app" className="dark"><ChatSurface s={s} data-effort={level}>
  <div className="chat-head">
    <button className="project-name"><Telescope size={19}/><b>Luneta {version}</b></button>
    <span className={'agent '+(s.active?'busy':'online')}><i/>Podgląd efektów</span>
@@ -47,7 +46,7 @@ window.render=(data={},fx={})=>{
      <button className="send" disabled><ArrowUp size={15}/></button>
    </div>
  </div></div>
- </main><dialog>Ustawienia efektów</dialog></div>))
+ </ChatSurface><dialog>Ustawienia efektów</dialog></div>))
 }
 window.run=([effort,id,age=0,fx={}])=>window.render({effort,active:id,fxStart:{id,effort,at:Date.now()-age,model:'Astra'},turns:[{id,status:'inProgress',agents:[]}]},fx)
 window.preview=([effort,full=false])=>{

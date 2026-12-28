@@ -1,4 +1,4 @@
-.chat ::highlight(chat-search) {
+#app::highlight(chat-search) {
   color: var(--fg);
   background-color: color-mix(in srgb, var(--warn) 40%, var(--bg));
 }
@@ -9,6 +9,10 @@
 .chat .user-text,
 .chat .composer textarea {
   font-size: var(--chat-size, 15px);
+}
+.chat .composer textarea {
+  field-sizing: content;
+  max-height: min(23vh, 185px);
 }
 .chat .phase {
   color: var(--muted);
@@ -67,6 +71,33 @@
 .chat .chat-find > span {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+.chat .find-older {
+  flex: none;
+  gap: 5px;
+  padding: 6px 8px;
+  color: var(--accent);
+  font-weight: 550;
+}
+.chat .find-older:hover:enabled {
+  background: var(--tint);
+}
+.chat .down.unread {
+  left: 50%;
+  transform: translateX(-50%);
+  width: auto;
+  padding: 0 13px 0 10px;
+  gap: 5px;
+  white-space: nowrap;
+  border-radius: 20px;
+  border-color: var(--accent);
+  background: var(--card);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chat .down.unread:hover {
+  background: color-mix(in srgb, var(--accent) 12%, var(--card));
 }
 .chat .composer-menu {
   position: absolute;
@@ -301,6 +332,14 @@
   }
   .chat .chat-find > svg {
     display: none;
+  }
+  .chat .find-older span {
+    display: none;
+  }
+  .chat .chat-find button {
+    width: 25px;
+    padding-inline: 0;
+    flex-shrink: 0;
   }
 }
 @container (max-width:390px) {

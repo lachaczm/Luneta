@@ -115,6 +115,10 @@ export function testEnvironment(
 }
 export async function launch(user, options = {}) {
   const env = testEnvironment(user, options)
+  if (options.studio && options.performance) {
+    env.LUNETA_QA_STREAM_MS = String(options.streamMs ?? 5000)
+    if (options.holdStream) env.LUNETA_QA_GATE = join(user, 'start-stream')
+  }
   if (options.localTestKey) env.TEST_LOCAL_CLI_KEY = options.localTestKey
   const activePort = join(user, 'DevToolsActivePort')
   const previousPort = existsSync(activePort) ? readFileSync(activePort, 'utf8') : ''

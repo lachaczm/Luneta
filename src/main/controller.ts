@@ -15,6 +15,7 @@ import {
 import { Rpc, type Wire } from './rpc.ts'
 import { clean, makeTurn, problem, event, updateItem } from './items.ts'
 import { completeFiles, prompt, response } from './approval.ts'
+import { touchTurn } from './view.ts'
 
 const keyPath = (s: string) =>
   normalize(s.replace(/^\\\\\?\\/, ''))
@@ -113,7 +114,7 @@ export function validatePrefs(p: Prefs): Prefs {
 export class Controller {
   s = initial()
   rpc?: Rpc
-  changed: () => void
+  changed: (kind?: 'content') => void
   create: () => Rpc
   route?: (msg: Wire) => Controller | undefined
   onFinish?: (turn: Turn) => void
@@ -128,7 +129,7 @@ export class Controller {
   private stopped = false
   private steering = false
   private stopTimer?: ReturnType<typeof setTimeout>
-  constructor(changed: () => void, factory = () => new Rpc()) {
+  constructor(changed: (kind?: 'content') => void, factory = () => new Rpc()) {
     this.changed = changed
     this.create = factory
   }
@@ -642,7 +643,7 @@ export class Controller {
       if (model) this.s.model = model
     }
     this.s.fxStart = { id: t.id, effort: this.s.effort, model: this.s.model, at: Date.now() }
-    if (!t.messages.some((m) => m.who === 'user'))
+    if (!t.messages.some((m) => m.who === 'user')) {
       t.messages.unshift({
         id: 'local',
         who: 'user',
@@ -651,6 +652,8 @@ export class Controller {
         at: Date.now(),
         live: false,
       })
+      touchTurn(t)
+    }
     const sessions = this.s.sessions
     this.s.sessions = [
       {
@@ -719,6 +722,7 @@ export class Controller {
           at: Date.now(),
           live: false,
         })
+      touchTurn(t)
       this.changed()
     } catch (e) {
       if (t.messages.some((m) => m.clientId === clientUserMessageId)) return
@@ -755,6 +759,7 @@ export class Controller {
     t.end = Date.now()
     for (const m of t.messages) m.live = false
     for (const e of t.events) if (e.status === 'inProgress') e.status = status
+    touchTurn(t)
   }
   private notice({ method, params: p }: Wire) {
     if (!p || !this.s.thread || p.threadId !== this.s.thread) return
@@ -803,12 +808,13 @@ export class Controller {
       }
       this.onFinish?.(t)
       void this.list()
-    } else if (method === 'thread/tokenUsage/updated' && p.tokenUsage) {
-      updateItem(t, method, p)
     } else if (method === 'error') {
       const msg = problem(p.error)
       if (p.willRetry) s.warning = 'CLI ponawia próbę. ' + msg
-      else t.error = msg
+      else {
+        t.error = msg
+        touchTurn(t)
+      }
     } else if (method === 'model/rerouted') {
       this.settingsVersion++
       s.model = clean(p.toModel, 200)
@@ -816,10 +822,12 @@ export class Controller {
     } else if (method === 'warning') s.warning = clean(p.message, 300)
     else if (
       method.startsWith('item/') ||
+      (method === 'thread/tokenUsage/updated' && p.tokenUsage) ||
       method === 'turn/plan/updated' ||
       method === 'turn/diff/updated'
     ) {
-      updateItem(t, method, p)
+      if (!updateItem(t, method, p)) return
+      touchTurn(t)
       if (method === 'item/fileChange/patchUpdated' || p.item?.type === 'fileChange') {
         for (const a of s.approvals)
           if (a.type === 'file' && a.itemId === (p.itemId || p.item?.id)) {
@@ -827,6 +835,8 @@ export class Controller {
             a.canAllow = completeFiles(a.files) && !a.detail.includes('[ukryto]')
           }
       }
+      this.changed('content')
+      return
     } else return
     this.changed()
   }
@@ -864,7 +874,7 @@ export class Controller {
     this.client.write({ id: msg.id, result: response(msg, allow, answers) })
     this.removeRequest(key)
     const t = this.s.turns.find((x) => x.id === this.s.active)
-    if (t)
+    if (t) {
       event(t, {
         id: key,
         at: Date.now(),
@@ -874,6 +884,8 @@ export class Controller {
           (allow ? (a.type === 'question' ? 'Odpowiedziano' : 'Zezwolono') : 'Odrzucono') + ' · ' + a.title,
         detail: a.detail,
       })
+      touchTurn(t)
+    }
     this.changed()
   }
   async interrupt() {

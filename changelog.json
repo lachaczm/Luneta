@@ -1,5 +1,19 @@
 [
   {
+    "version": "2.2.1",
+    "date": "2026-12-28",
+    "name": "Płynniejsze długie rozmowy",
+    "added": [
+      "W wyszukiwarce rozmowy (Ctrl + F) możesz wczytać starsze wiadomości bez utraty wpisanej frazy i wybranego wyniku.",
+      "Gdy czytasz wcześniejsze wiadomości, przycisk „Nowa treść” informuje o dalszej części odpowiedzi. Kliknij go, aby wrócić na koniec rozmowy."
+    ],
+    "fixed": [
+      "W długich rozmowach można płynniej pisać i przewijać historię, także gdy odpowiedź powstaje na innej karcie.",
+      "Luneta koloruje składnię po zamknięciu bloku kodu lub zakończeniu odpowiedzi. Rozwinięcie podglądu zmian uruchamia formatowanie różnic."
+    ],
+    "removed": []
+  },
+  {
     "version": "2.2.0",
     "date": "2026-12-27",
     "name": "Centrum aktualizacji",

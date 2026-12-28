@@ -21,7 +21,7 @@
 }
 .choice-row[data-level='ultra'],
 .chat[data-effort='ultra'],
-.chat:has(.fx-state[data-live='ultra']),
+.chat[data-effort][data-live='ultra'],
 .fx-cinema[data-mode='ultra'],
 .fx-signal[data-mode='ultra'] {
   --fx-tone: #4ddffc;
@@ -30,7 +30,7 @@
 }
 .choice-row[data-level='persistent'],
 .chat[data-effort='persistent'],
-.chat:has(.fx-state[data-live='persistent']),
+.chat[data-effort][data-live='persistent'],
 .fx-cinema[data-mode='persistent'],
 .fx-signal[data-mode='persistent'] {
   --fx-tone: #ffd177;
@@ -62,10 +62,10 @@
   background-clip: text;
   font-weight: 620;
 }
-.chat:has(.fx-state[data-play='select']) .selector.effort {
+.chat[data-play='select'] .selector.effort {
   animation: fx-spark 0.5s ease-out both;
 }
-.chat:has(.fx-state[data-play='select'][data-particles='true']) .selector.effort::before {
+.chat[data-play='select'][data-particles='true'] .selector.effort::before {
   content: '';
   position: absolute;
   border-radius: 100%;
@@ -84,12 +84,12 @@
   pointer-events: none;
   animation: fx-spray 0.5s ease-out both;
 }
-.chat[data-effort='persistent']:has(.fx-state[data-play='select']) .selector.effort > svg:first-child path {
+.chat[data-effort='persistent'][data-play='select'] .selector.effort > svg:first-child path {
   stroke-dasharray: 72;
   animation: fx-draw 0.49s ease-out;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .chat:has(.fx-state[data-still='false'][data-low='false']):is(
+  .chat[data-still='false'][data-low='false']:is(
       [data-effort='medium'],
       [data-effort='high'],
       [data-effort='xhigh'],
@@ -115,10 +115,10 @@
   .chat[data-effort='high'] .selector.effort:hover {
     background-position: 75% center;
   }
-  .chat:has(.fx-state[data-still='false'][data-low='false'])[data-effort='xhigh'] .selector.effort {
+  .chat[data-still='false'][data-low='false'][data-effort='xhigh'] .selector.effort {
     animation: fx-flow 5s linear infinite;
   }
-  .chat:has(.fx-state[data-still='false'][data-low='false'])[data-effort='max'] .selector.effort {
+  .chat[data-still='false'][data-low='false'][data-effort='max'] .selector.effort {
     animation: fx-glow 3.4s ease-in-out infinite alternate;
   }
 }
@@ -164,11 +164,11 @@
   inherits: false;
   initial-value: 0deg;
 }
-.chat:has(.fx-state[data-border='true']:is([data-live], [data-play='select'])) .composer {
+.chat[data-border='true']:is([data-live], [data-play='select']) .composer {
   position: relative;
   border-color: color-mix(in srgb, var(--fx-tone) 35%, var(--strong));
 }
-.chat:has(.fx-state[data-border='true']:is([data-live], [data-play='select'])) .composer::after {
+.chat[data-border='true']:is([data-live], [data-play='select']) .composer::after {
   content: '';
   position: absolute;
   inset: -1px;
@@ -190,7 +190,7 @@
   animation: fx-sweep 12s linear infinite;
   opacity: 0.72;
 }
-.chat:has(.fx-state[data-play='select']) .composer::after {
+.chat[data-play='select'] .composer::after {
   animation: fx-sweep 0.5s ease-out both;
   opacity: 1;
 }
@@ -663,9 +663,9 @@
     rotate: 5deg;
   }
 }
-.chat:has(.fx-state[data-still='true'])
+.chat[data-still='true']
   :is(.sky-twinkle, .sky-shoot, .sky-lens, .selector.effort, .selector.effort > svg path, .fx-signal *),
-.chat:has(.fx-state[data-low='true']) .composer::after {
+.chat[data-low='true'] .composer::after {
   animation: none !important;
 }
 .fx-cinema[data-low='true'] * {

@@ -81,7 +81,7 @@ async function session(run) {
     }
     const animation = async (mode) => {
       await page
-        .locator('.fx-state[data-play=start][data-live=' + mode + ']')
+        .locator('.chat[data-play=start][data-live=' + mode + ']')
         .waitFor({ state: 'attached', timeout: 4500 })
       await page.locator('.fx-cinema[data-mode=' + mode + ']').waitFor()
       assert(await button('Zatrzymaj').isVisible())

@@ -1,7 +1,7 @@
 {
   "name": "luneta-universal",
   "productName": "Luneta",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Luneta – pulpit Codex CLI z własnymi profilami API",
   "main": "dist/main.cjs",
   "private": true,

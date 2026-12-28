@@ -6,6 +6,34 @@ Na Windows 11 x64 z Node.js 26 i Edge uruchom po kolei `npm ci` oraz `npm run re
 
 Próba korzysta z profili testowych i lokalnych odpowiedzi API. Instalacja próbna tworzy skróty w osobnym katalogu. Test aktualizacji odtwarza pobieranie nowszej wersji na fikcyjnych danych oraz uruchamia prawdziwe instalatory w trybie izolowanym. Nie testuje zmian na pulpicie użytkownika, interakcji z filtrem SmartScreen ani płatnego API.
 
+## Płynność długich rozmów
+
+Po `npm.cmd run package` wykonaj poniższe próby na tym samym komputerze. Na czas pomiarów pozostaw okno widoczne i nie uruchamiaj równolegle innych testów interfejsu.
+
+```powershell
+node qa/chat.mjs
+node qa/view-performance.mjs
+node qa/performance.mjs
+```
+
+- `chat` jest także częścią `test:gui`. Sprawdza ponowne użycie szkicu, przewijanie, doładowanie wyników Ctrl + F, aktualizacje starszych wiadomości i kolorowanie kodu po przerwaniu.
+- `view-performance` porównuje przygotowanie pakietu widoku z algorytmem 2.2.0 przed przesłaniem do okna. Dla każdego fragmentu weryfikuje zgodność danych. Pokazuje medianę z pięciu prób po pominięciu dziesięciu pierwszych aktualizacji każdej próby.
+- `performance` mierzy okno aplikacji w izolowanym profilu z symulatorem CLI. Opcjonalny pierwszy argument to ścieżka do porównywanego pliku Luneta.exe. Każdy wariant ze 100 i 200 zadaniami jest powtarzany pięć razy. Symulator wysyła 125 fragmentów kodu przez 5 s, a test wprowadza 25 znaków co 140 ms na karcie z odpowiedzią i na drugiej karcie.
+- Raport `qa-results/performance-*.json` zawiera m.in. medianę p95 opóźnienia klawiszy oraz p95 ze wszystkich prób, odstępy między klatkami powyżej 50 ms, sumę czasu CPU procesów Lunety i ich pamięć prywatną na końcu pomiaru. Chromium zaokrągla czasy zdarzeń do 8 ms. Dla próbek poniżej progu raportowania przyjmujemy 16 ms. Porównuj również czas całej próby i najdłuższy odstęp między klatkami, bo długi przestój zmniejsza liczbę klatek.
+
+### Wynik lokalny z 28 grudnia 2026 r.
+
+Na tym samym komputerze porównaliśmy wersję 2.2.0 z 2.2.1. Tabela podaje medianę p95 opóźnienia klawiszy z pięciu prób każdego wariantu. Odpowiedź w tle oznacza pisanie w długiej rozmowie, gdy odpowiedź napływa w innej karcie.
+
+| Liczba zadań | Karta z odpowiedzią | 2.2.0 | 2.2.1 |
+| --- | --- | ---: | ---: |
+| 100 | aktywna | 1120 ms | 32 ms |
+| 100 | w tle | 328 ms | 24 ms |
+| 200 | aktywna | 5280 ms | 32 ms |
+| 200 | w tle | 5104 ms | 24 ms |
+
+Wszystkie 20 prób w każdej wersji zachowało wpisany szkic oraz pełną odpowiedź. Wynik dotyczy symulatora i tej konfiguracji sprzętowej.
+
 ## Archiwalny raport
 
 # Luneta 2.1.0 · Universal Edition

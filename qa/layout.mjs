@@ -38,7 +38,7 @@ try {
   assert.equal(await page.evaluate(() => typeof window.require), 'undefined')
   assert.equal((await read()).turns.length, 0)
   await page.locator('.welcome .start').waitFor()
-  await page.locator('.chat .fx-state').waitFor({ state: 'attached' })
+  await page.locator('.chat[data-still]').waitFor({ state: 'attached' })
   await shot('welcome')
   await page.getByRole('button', { name: 'Wznów z CLI' }).click()
   await page.getByRole('dialog', { name: 'Rozmowy z CLI' }).waitFor()

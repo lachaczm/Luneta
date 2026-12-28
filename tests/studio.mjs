@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import { createInterface } from 'node:readline'
 import { readFileSync, appendFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
+import { historyPage, streamCode } from './performance-data.mjs'
+const streamMs = Number(process.env.LUNETA_QA_STREAM_MS)
 const cwd = process.env.LUNETA_QA_FOLDER
 const log = process.env.LUNETA_QA_LOG
 assert(cwd && log && existsSync(cwd))
@@ -156,7 +158,7 @@ for await (const line of createInterface({ input: process.stdin })) {
       break
     case 'thread/turns/list':
       assert(row)
-      reply({ data: [] })
+      reply(streamMs && row === rows[0] ? historyPage(p) : { data: [] })
       break
     case 'thread/unsubscribe':
       reply()
@@ -193,6 +195,17 @@ for await (const line of createInterface({ input: process.stdin })) {
       reply({ turn })
       note('turn/started', { threadId: row.id, turn })
       emitItem({ type: 'userMessage', id: 'request', content: p.input })
+      if (streamMs) {
+        const job = active
+        streamCode(
+          job,
+          streamMs,
+          note,
+          () => active === job,
+          () => finish('completed'),
+        )
+        break
+      }
       emitItem({
         type: 'agentMessage',
         id: 'answer',

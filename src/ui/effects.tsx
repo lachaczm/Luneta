@@ -1,4 +1,12 @@
-import { memo, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import {
+  type ComponentPropsWithoutRef,
+  memo,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react'
 import { createPortal } from 'react-dom'
 import type { State } from '../shared.ts'
 import './effects.css'
@@ -392,8 +400,10 @@ type Effect = {
   dialog: Element | null
 }
 const seen = new Set<string>()
-export function Effects({ s }: { s: State }) {
-  const marker = useRef<HTMLSpanElement>(null)
+// Keep effect state on the panel so edits in the composer don't invalidate
+// selectors on the entire conversation while Chromium checks ancestors.
+export function ChatSurface({ s, children, ...props }: ComponentPropsWithoutRef<'main'> & { s: State }) {
+  const panel = useRef<HTMLElement>(null)
   const [effect, show] = useState<Effect | null>(null)
   const [host, setHost] = useState<Element | null>(null)
   const { fx } = s.prefs
@@ -445,7 +455,7 @@ export function Effects({ s }: { s: State }) {
     }
   }, [mode, start?.id, start?.at, s.tabId, s.active, completed, pending, fx.cinematic, fx.border])
   useLayoutEffect(() => {
-    const chat = marker.current?.closest('.chat')
+    const chat = panel.current
     setHost(
       chat?.querySelector(effect?.kind === 'done' ? '.chat-head .agent' : '.runline .running') ?? null,
     )
@@ -486,19 +496,19 @@ export function Effects({ s }: { s: State }) {
     active?.agents?.filter((a) => a.status === 'running' || a.status === 'pendingInit').map((a) => a.id) ??
     []
   return (
-    <>
-      <span
-        hidden
-        aria-hidden="true"
-        ref={marker}
-        className="fx-state"
-        data-play={effect?.kind}
-        data-live={pending ? undefined : (mode ?? undefined)}
-        data-border={fx.border}
-        data-still={reduced || hidden}
-        data-low={!high}
-        data-particles={high && fx.particles}
-      />
+    <main
+      {...props}
+      ref={panel}
+      className="chat"
+      data-welcome={!s.turns.length}
+      data-play={effect?.kind}
+      data-live={pending ? undefined : (mode ?? undefined)}
+      data-border={fx.border}
+      data-still={reduced || hidden}
+      data-low={!high}
+      data-particles={high && fx.particles}
+    >
+      {children}
       {cinema && (
         <Cinema
           key={effect.key}
@@ -526,6 +536,6 @@ export function Effects({ s }: { s: State }) {
           />,
           host,
         )}
-    </>
+    </main>
   )
 }

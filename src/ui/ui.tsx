@@ -29,6 +29,7 @@ import {
   ChevronUp,
 } from 'lucide-react'
 import type { State, Prefs } from '../shared.ts'
+import { observeView } from './view.ts'
 import { nameOf, ago, CopyButton, Modal } from './format.tsx'
 import { HistoryDialog } from './history.tsx'
 import { Chat } from './chat.tsx'
@@ -777,17 +778,7 @@ function Workbench({ s }: { s: State }) {
 }
 function App() {
   const [s, set] = useState<State>()
-  useEffect(() => {
-    let got = false
-    const unsub = api.subscribe((next) => {
-      got = true
-      set(next)
-    })
-    api.read().then((next) => {
-      if (!got) set(next)
-    })
-    return unsub
-  }, [])
+  useEffect(() => observeView(api, set), [])
   if (!s) return null
   return (
     <Updates>
