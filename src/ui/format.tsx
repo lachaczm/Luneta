@@ -1,3 +1,5 @@
+import { useLocale } from './locale.ts'
+import { tr, locale, lineUnit } from '../i18n.ts'
 import React, { useState, useEffect, useRef, memo, type ReactNode } from 'react'
 import Markdown, { type Components, type ExtraProps } from 'react-markdown'
 import gfm from 'remark-gfm'
@@ -27,20 +29,32 @@ for (const [name, lang] of Object.entries({
   hljs.registerLanguage(name, lang)
 hljs.registerAliases('luau', { languageName: 'lua' })
 export const nameOf = (x: string) => x.split(/[/\\]/).filter(Boolean).at(-1) || x
-const clock = new Intl.DateTimeFormat('pl-PL', { hour: '2-digit', minute: '2-digit' })
-const day = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short' })
-const fullDay = new Intl.DateTimeFormat('pl-PL', { day: 'numeric', month: 'short', year: 'numeric' })
+const dates = new Map<string, Intl.DateTimeFormat>()
+function dateFormat(kind: 'clock' | 'day' | 'year') {
+  const key = locale() + kind
+  if (!dates.has(key))
+    dates.set(
+      key,
+      new Intl.DateTimeFormat(
+        locale(),
+        kind === 'clock'
+          ? { hour: '2-digit', minute: '2-digit' }
+          : { day: 'numeric', month: 'short', year: kind === 'year' ? 'numeric' : undefined },
+      ),
+    )
+  return dates.get(key)!
+}
 function formatDate(date: Date, formatter: Intl.DateTimeFormat) {
   return Number.isNaN(date.getTime()) ? date.toString() : formatter.format(date)
 }
-export const time = (ts: number) => formatDate(new Date(ts), clock)
+export const time = (ts: number) => formatDate(new Date(ts), dateFormat('clock'))
 export const ago = (ts: number) => {
   const now = new Date(),
     date = new Date(ts)
-  if (now.toDateString() === date.toDateString()) return formatDate(date, clock)
-  return formatDate(date, date.getFullYear() === now.getFullYear() ? day : fullDay)
+  if (now.toDateString() === date.toDateString()) return formatDate(date, dateFormat('clock'))
+  return formatDate(date, date.getFullYear() === now.getFullYear() ? dateFormat('day') : dateFormat('year'))
 }
-export function CopyButton({ text, label = 'Kopiuj' }: { text: string; label?: string }) {
+export function CopyButton({ text, label = tr('Kopiuj') }: { text: string; label?: string }) {
   const [ok, set] = useState(false)
   useEffect(() => {
     if (ok) {
@@ -51,7 +65,7 @@ export function CopyButton({ text, label = 'Kopiuj' }: { text: string; label?: s
   return (
     <button
       className="copy icon"
-      title={ok ? 'Skopiowano' : label}
+      title={ok ? tr('Skopiowano') : label}
       aria-label={label}
       onClick={async () => {
         if (!(await window.luneta.copy(text))) set(true)
@@ -78,7 +92,7 @@ function CodeBlock({ children, node }: ExtraProps & { children?: ReactNode }) {
     className?: string
   }>
   const value = String(child?.props?.children ?? '').replace(/\n$/, '')
-  const lang = child?.props?.className?.match(/language-([\w+#.-]+)/)?.[1]?.toLowerCase() || 'tekst'
+  const lang = child?.props?.className?.match(/language-([\w+#.-]+)/)?.[1]?.toLowerCase() || tr('tekst')
   const source = React.useContext(LiveSource)
   const lines = React.useMemo(() => value.split(/\r\n?|\n/).length, [value])
   const ready = !source || closedFence(source, node, lines)
@@ -93,23 +107,18 @@ function CodeBlock({ children, node }: ExtraProps & { children?: ReactNode }) {
   const controls = (
     <>
       <span className="code-caption">
-        {lang} · {lines}{' '}
-        {lines === 1
-          ? 'wiersz'
-          : lines % 10 >= 2 && lines % 10 <= 4 && (lines % 100 < 12 || lines % 100 > 14)
-            ? 'wiersze'
-            : 'wierszy'}
+        {lang} · {lines.toLocaleString(locale())} {lineUnit(lines)}
       </span>
       <button
         className="icon wrap"
-        title="Zawijaj wiersze kodu"
-        aria-label="Zawijaj wiersze kodu"
+        title={tr('Zawijaj wiersze kodu')}
+        aria-label={tr('Zawijaj wiersze kodu')}
         aria-pressed={wrap}
         onClick={() => setWrap(!wrap)}
       >
         <WrapText size={14} />
       </button>
-      <CopyButton text={value} label="Kopiuj kod" />
+      <CopyButton text={value} label={tr('Kopiuj kod')} />
     </>
   )
   const body = (
@@ -123,8 +132,8 @@ function CodeBlock({ children, node }: ExtraProps & { children?: ReactNode }) {
         {controls}
         <button
           className="icon"
-          title="Powiększ kod"
-          aria-label="Powiększ kod"
+          title={tr('Powiększ kod')}
+          aria-label={tr('Powiększ kod')}
           onClick={() => enlarge(true)}
         >
           <Maximize2 size={14} />
@@ -132,7 +141,7 @@ function CodeBlock({ children, node }: ExtraProps & { children?: ReactNode }) {
       </div>
       {body}
       {expanded && (
-        <Modal title="Podgląd kodu" onClose={() => enlarge(false)} large>
+        <Modal title={tr('Podgląd kodu')} onClose={() => enlarge(false)} large>
           <div className="modal-path">{controls}</div>
           {body}
         </Modal>
@@ -145,10 +154,15 @@ const components: Components = {
   a: ({ children, href }) => (
     <span className="link" title={href}>
       {children}
-      {href && <CopyButton text={href} label="Kopiuj link" />}
+      {href && <CopyButton text={href} label={tr('Kopiuj link')} />}
     </span>
   ),
-  img: ({ alt }) => <span>[Obraz{alt ? ' · ' + alt : ''}]</span>,
+  img: ({ alt }) => (
+    <span>
+      {tr('[Obraz')}
+      {alt ? ' · ' + alt : ''}]
+    </span>
+  ),
   table: ({ children }) => (
     <div className="table-scroll">
       <table>{children}</table>
@@ -156,6 +170,7 @@ const components: Components = {
   ),
 }
 export const Prose = memo(function Prose({ text, live = false }: { text: string; live?: boolean }) {
+  useLocale()
   return (
     <div className="prose">
       <LiveSource.Provider value={live ? text : ''}>
@@ -201,7 +216,13 @@ export function Modal({
       <section>
         <header>
           <b>{title}</b>
-          <button title="Zamknij" aria-label="Zamknij" disabled={locked} className="icon" onClick={onClose}>
+          <button
+            title={tr('Zamknij')}
+            aria-label={tr('Zamknij')}
+            disabled={locked}
+            className="icon"
+            onClick={onClose}
+          >
             <X size={18} />
           </button>
         </header>
@@ -255,8 +276,8 @@ export function Patch({ file, expanded = true }: { file: Change; expanded?: bool
   const wrapControl = (
     <button
       className="icon wrap"
-      title={wrap ? 'Wyłącz zawijanie wierszy' : 'Zawijaj długie wiersze'}
-      aria-label="Zawijaj wiersze"
+      title={wrap ? tr('Wyłącz zawijanie wierszy') : tr('Zawijaj długie wiersze')}
+      aria-label={tr('Zawijaj wiersze')}
       aria-pressed={wrap}
       onClick={() => wrapLines(!wrap)}
     >
@@ -277,10 +298,14 @@ export function Patch({ file, expanded = true }: { file: Change; expanded?: bool
   )
   const table = visible && (
     <div className={'diff' + (wrap ? ' wrap-lines' : '')} tabIndex={0}>
-      {rows.length ? <div>{rows}</div> : <p>Brak tekstowej różnicy.</p>}
+      {rows.length ? <div>{rows}</div> : <p>{tr('Brak tekstowej różnicy.')}</p>}
     </div>
   )
-  const label: Record<string, string> = { add: 'Nowy plik', delete: 'Usunięcie', update: 'Edycja' }
+  const label: Record<string, string> = {
+    add: tr('Nowy plik'),
+    delete: tr('Usunięcie'),
+    update: tr('Edycja'),
+  }
   return (
     <div className="patch">
       <header>
@@ -293,8 +318,8 @@ export function Patch({ file, expanded = true }: { file: Change; expanded?: bool
         {show && wrapControl}
         <button
           className="icon"
-          title="Powiększ różnicę"
-          aria-label="Powiększ różnicę"
+          title={tr('Powiększ różnicę')}
+          aria-label={tr('Powiększ różnicę')}
           onClick={() => enlarge(true)}
         >
           <Maximize2 size={14} />
@@ -303,7 +328,7 @@ export function Patch({ file, expanded = true }: { file: Change; expanded?: bool
       {show && (
         <>
           <div className="filepath">
-            {label[file.kind] || 'Różnica'} · {file.path}
+            {label[file.kind] || tr('Różnica')} · {file.path}
             {file.move ? ' → ' + file.move : ''}
           </div>
           {table}
@@ -318,7 +343,7 @@ export function Patch({ file, expanded = true }: { file: Change; expanded?: bool
             </span>
             {counts}
             {wrapControl}
-            <CopyButton text={file.diff} label="Kopiuj różnicę" />
+            <CopyButton text={file.diff} label={tr('Kopiuj różnicę')} />
           </div>
           {table}
         </Modal>

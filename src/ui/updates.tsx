@@ -1,3 +1,5 @@
+import { localizedNotes } from '../updates.ts'
+import { tr, diagnostic, locale, language } from '../i18n.ts'
 import {
   createContext,
   useContext,
@@ -67,7 +69,7 @@ export function Updates({ children }: { children: ReactNode }) {
       if (action === 'install' && next.status !== 'installing') lock(false)
     } catch {
       if (action === 'install') lock(false)
-      warn('Nie udało się połączyć z modułem aktualizacji. Spróbuj ponownie.')
+      warn(tr('Nie udało się połączyć z modułem aktualizacji. Spróbuj ponownie.'))
     }
   }
   useEffect(() => {
@@ -94,9 +96,10 @@ export function useInstalling() {
 export function UpdateBadge({ open }: { open: () => void }) {
   const { state } = useContext(UpdateContext)!
   const title =
-    'Aktualizacje i zmiany · Luneta ' +
+    tr('Aktualizacje i zmiany · Luneta') +
+    ' ' +
     version +
-    (state?.latest ? ' · Dostępna wersja ' + state.latest : '')
+    (state?.latest ? ' ' + tr('· Dostępna wersja') + ' ' + state.latest : '')
   return (
     <button className="update-badge" aria-label={title} title={title} onClick={open}>
       <small>
@@ -119,13 +122,14 @@ export function UpdateNotices({ open, wizard }: { open: () => void; wizard?: boo
     return () => clearTimeout(timeout)
   }, [key, seen])
   if (state?.welcomeFrom && !wizard && !welcomed) {
-    const notes = state.history.find((item) => item.version === version)
+    const current = state.history.find((item) => item.version === version)
+    const notes = current && localizedNotes(current, language())
     const close = () => {
       welcome(true)
       run('dismiss')
     }
     return (
-      <Modal title="Luneta została zaktualizowana" onClose={close}>
+      <Modal title={tr('Luneta została zaktualizowana')} onClose={close}>
         <div className="update-welcome scroll">
           <div className="update-sky">
             <Sky />
@@ -135,7 +139,7 @@ export function UpdateNotices({ open, wizard }: { open: () => void; wizard?: boo
             <ArrowRight size={15} />
             <strong>Luneta {version}</strong>
           </div>
-          <h2>{notes?.name || 'Poznaj nową wersję'}</h2>
+          <h2>{notes?.name || tr('Poznaj nową wersję')}</h2>
           {notes && (
             <ul>
               {[...notes.added, ...notes.fixed].slice(0, 3).map((text, i) => {
@@ -157,10 +161,10 @@ export function UpdateNotices({ open, wizard }: { open: () => void; wizard?: boo
                 open()
               }}
             >
-              Wszystkie zmiany
+              {tr('Wszystkie zmiany')}
             </button>
             <button className="primary" onClick={close}>
-              Zaczynamy <ArrowRight size={16} />
+              {tr('Zaczynamy')} <ArrowRight size={16} />
             </button>
           </div>
         </div>
@@ -179,24 +183,29 @@ export function UpdateNotices({ open, wizard }: { open: () => void; wizard?: boo
         <CloudDownload size={18} />
         <span>
           <b>Luneta {state?.latest}</b>
-          {ready ? 'Pobieranie zakończone' : 'Dostępna aktualizacja'}
+          {ready ? tr('Pobieranie zakończone') : tr('Dostępna aktualizacja')}
         </span>
         <ArrowRight size={15} />
       </button>
-      <button className="icon" aria-label="Ukryj powiadomienie o aktualizacji" onClick={() => dismiss(key)}>
+      <button
+        className="icon"
+        aria-label={tr('Ukryj powiadomienie o aktualizacji')}
+        onClick={() => dismiss(key)}
+      >
         <X size={14} />
       </button>
     </div>
   )
 }
 
-const categories = [
-  ['added', 'Nowości', Sparkles],
-  ['fixed', 'Poprawki', Wrench],
-  ['removed', 'Usunięto', Minus],
-] as const
+const categories = () =>
+  [
+    ['added', tr('Nowości'), Sparkles],
+    ['fixed', tr('Poprawki'), Wrench],
+    ['removed', tr('Usunięto'), Minus],
+  ] as const
 function Release({ notes, newest }: { notes: ReleaseNotes; newest: boolean }) {
-  const date = new Date(notes.date).toLocaleDateString('pl-PL', {
+  const date = new Date(notes.date).toLocaleDateString(locale(), {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
@@ -212,7 +221,7 @@ function Release({ notes, newest }: { notes: ReleaseNotes; newest: boolean }) {
         </span>
         <ChevronDown size={16} />
       </summary>
-      {categories.map(([key, name, Icon]) => {
+      {categories().map(([key, name, Icon]) => {
         if (!notes[key].length) return null
         const title = (
           <>
@@ -245,37 +254,52 @@ function Release({ notes, newest }: { notes: ReleaseNotes; newest: boolean }) {
     </details>
   )
 }
-const format = new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 })
+const format = () => new Intl.NumberFormat(locale(), { maximumFractionDigits: 1 })
 const size = (bytes: number) =>
-  bytes && bytes < 1e6 ? format.format(bytes / 1e3) + ' KB' : format.format(bytes / 1e6) + ' MB'
+  bytes && bytes < 1e6 ? format().format(bytes / 1e3) + ' KB' : format().format(bytes / 1e6) + ' MB'
 function installBlock(s: State) {
   if (s.approvals.length || s.tabs.some((tab) => tab.waiting))
-    return 'Przed instalacją odpowiedz na oczekujące prośby.'
+    return tr('Przed instalacją odpowiedz na oczekujące prośby.')
   if (s.runningTab || s.active || s.action || s.draftPending || s.connection === 'connecting')
-    return 'Instalacja będzie możliwa po zakończeniu bieżącej operacji.'
+    return tr('Instalacja będzie możliwa po zakończeniu bieżącej operacji.')
   if (!s.prefs.storeDrafts && (s.queue.length || s.tabs.some((tab) => tab.hasDraft)))
-    return 'Włącz zapis szkiców i kolejki w ustawieniach prywatności lub opróżnij kolejkę i zabezpiecz szkice.'
+    return tr(
+      'Włącz zapis szkiców i kolejki w ustawieniach prywatności lub opróżnij kolejkę i zabezpiecz szkice.',
+    )
   return ''
 }
 
-export function UpdateCenter({ s }: { s: State }) {
+export function UpdateCenter({
+  s,
+  close,
+  report,
+}: {
+  s: State
+  close?: () => void
+  report?: (s: string) => void
+}) {
   const { state, run, installing, blocked, error } = useContext(UpdateContext)!
   if (!state)
     return error ? (
       <div role="alert">
         {error}{' '}
         <button className="secondary" onClick={() => run('read')}>
-          Spróbuj ponownie
+          {tr('Spróbuj ponownie')}
         </button>
       </div>
     ) : (
-      <p role="status">Ładowanie…</p>
+      <p role="status">{tr('Ładowanie…')}</p>
     )
   const { installed, latest, status, size: total = 0, speed = 0, received = 0, checkedAt } = state
   const busy = installing || ['checking', 'downloading', 'verifying', 'installing'].includes(status)
   const ready = status === 'ready' && !installing
   const available = status === 'available' || (status === 'error' && latest && total > 0)
   const block = ready && installed ? blocked || installBlock(s) : ''
+  const target =
+    block &&
+    !blocked &&
+    close &&
+    (s.tabs.find((tab) => tab.waiting) || s.tabs.find((tab) => tab.id === s.runningTab))
   const percent = total ? Math.floor((received * 100) / total) : 0
   const Icon = busy
     ? LoaderCircle
@@ -287,15 +311,17 @@ export function UpdateCenter({ s }: { s: State }) {
           ? Check
           : CloudDownload
   const labels = {
-    idle: 'Sprawdź dostępność nowej wersji',
-    checking: 'Sprawdzanie wydań na GitHubie…',
-    current: 'Masz aktualną wersję',
-    available: 'Dostępna wersja ' + latest,
-    downloading: 'Pobieranie wersji ' + latest,
-    verifying: 'Sprawdzanie sumy SHA-256…',
-    ready: 'Wersja ' + latest + ' gotowa · SHA-256 zgodna',
-    installing: 'Przygotowywanie instalacji…',
-    error: latest ? 'Nie udało się pobrać wersji ' + latest : 'Nie udało się sprawdzić aktualizacji',
+    idle: tr('Sprawdź dostępność nowej wersji'),
+    checking: tr('Sprawdzanie wydań na GitHubie…'),
+    current: tr('Masz aktualną wersję'),
+    available: tr('Dostępna wersja') + ' ' + latest,
+    downloading: tr('Pobieranie wersji') + ' ' + latest,
+    verifying: tr('Sprawdzanie sumy SHA-256…'),
+    ready: tr('Wersja') + ' ' + latest + ' ' + tr('gotowa · SHA-256 zgodna'),
+    installing: tr('Przygotowywanie instalacji…'),
+    error: latest
+      ? tr('Nie udało się pobrać wersji') + ' ' + latest
+      : tr('Nie udało się sprawdzić aktualizacji'),
   }
   return (
     <div className="update-center">
@@ -304,91 +330,113 @@ export function UpdateCenter({ s }: { s: State }) {
           <Icon className={busy ? 'spin' : ''} size={22} />
           <div>
             <span>
-              Luneta {version} · {installed ? 'Wersja zainstalowana' : 'Wersja przenośna'}
+              Luneta {version} · {installed ? tr('Wersja zainstalowana') : tr('Wersja przenośna')}
             </span>
             <strong role="status">{installing ? labels.installing : labels[status]}</strong>
           </div>
         </div>
         {status === 'downloading' && (
           <div className="update-progress">
-            <progress aria-label="Postęp pobierania" max={total || 1} value={received} />
+            <progress aria-label={tr('Postęp pobierania')} max={total || 1} value={received} />
             <small>
-              {size(received)} z {size(total)} · {size(speed)}/s
+              {size(received)} {tr('z')} {size(total)} · {size(speed)}
+              {tr('/s')}
             </small>
             <b>{percent}%</b>
           </div>
         )}
-        {(error || state.error) && <p role="alert">{error || state.error}</p>}
+        {(error || state.error) && <p role="alert">{diagnostic(error || state.error)}</p>}
         {latest && (
           <p className="update-signature">
             <ShieldAlert size={15} />
-            Pliki nie mają podpisu cyfrowego. Suma SHA-256 pozwala sprawdzić zgodność z wydaniem na
-            GitHubie.
+            {tr(
+              'Pliki nie mają podpisu cyfrowego. Suma SHA-256 pozwala sprawdzić zgodność z wydaniem na GitHubie.',
+            )}
           </p>
         )}
         {ready &&
           (installed ? (
             <p>
               {block ||
-                'Luneta zapisze pracę, zamknie się i otworzy instalator.' +
-                  (s.queue.length ? ' Po aktualizacji wznów kolejkę ręcznie.' : '')}
+                tr('Luneta zapisze pracę, zamknie się i otworzy instalator.') +
+                  (s.queue.length ? ' ' + tr('Po aktualizacji wznów kolejkę ręcznie.') : '')}
             </p>
           ) : (
-            <p>Rozpakuj ZIP w nowym folderze. Zamknij tę kopię Lunety przed uruchomieniem nowej wersji.</p>
+            <p>
+              {tr(
+                'Rozpakuj ZIP w nowym folderze. Zamknij tę kopię Lunety przed uruchomieniem nowej wersji.',
+              )}
+            </p>
           ))}
+        {target && (
+          <button
+            className="secondary"
+            onClick={async () => {
+              const error = await window.luneta
+                .selectTab(target.id)
+                .catch(() => tr('Nie udało się przejść do karty zadania.'))
+              close?.()
+              if (error) report?.(error)
+            }}
+          >
+            {tr('Przejdź do karty')} · {target.title || tr('Nowa rozmowa')} <ArrowRight size={15} />
+          </button>
+        )}
         <div className="update-actions">
           {available && (
             <button className="primary" onClick={() => run('download')}>
               <Download size={15} />
               {status === 'error'
-                ? 'Ponów pobieranie'
+                ? tr('Ponów pobieranie')
                 : installed
-                  ? 'Pobierz instalator'
-                  : 'Pobierz ZIP'} · {size(total)}
+                  ? tr('Pobierz instalator')
+                  : tr('Pobierz ZIP')}{' '}
+              · {size(total)}
             </button>
           )}
           {status === 'downloading' && (
             <button className="secondary" onClick={() => run('cancel')}>
               <X size={14} />
-              Anuluj
+              {tr('Anuluj')}
             </button>
           )}
           {ready &&
             (installed ? (
               <button className="primary" disabled={!!block} onClick={() => run('install')}>
                 <Download size={15} />
-                Zamknij i zainstaluj
+                {tr('Zamknij i zainstaluj')}
               </button>
             ) : (
               <button className="primary" onClick={() => run('show')}>
                 <FolderOpen size={15} />
-                Pokaż w folderze
+                {tr('Pokaż w folderze')}
               </button>
             ))}
           {!busy && (
             <button className="secondary" onClick={() => run('check')}>
               <RefreshCcw size={14} />
-              Sprawdź teraz
+              {tr('Sprawdź teraz')}
             </button>
           )}
         </div>
         {checkedAt && (
           <small>
-            Ostatnio sprawdzono{' '}
-            {new Date(checkedAt).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })}
+            {tr('Ostatnio sprawdzono')}{' '}
+            {new Date(checkedAt).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })}
           </small>
         )}
       </div>
       <label className="pref-row">
         <span>
-          Sprawdzaj automatycznie
+          {tr('Sprawdzaj automatycznie')}{' '}
           <small>
-            Po uruchomieniu i co 24 godziny. Plik pobierzesz po kliknięciu. Luneta nie wysyła do GitHuba
-            profili, kluczy ani rozmów.
+            {tr(
+              'Po uruchomieniu i co 24 godziny. Plik pobierzesz po kliknięciu. Luneta nie wysyła do GitHuba profili, kluczy ani rozmów.',
+            )}
           </small>
         </span>
         <input
-          aria-label="Sprawdzaj automatycznie"
+          aria-label={tr('Sprawdzaj automatycznie')}
           type="checkbox"
           role="switch"
           disabled={installing}
@@ -396,9 +444,9 @@ export function UpdateCenter({ s }: { s: State }) {
           onChange={(e) => run({ auto: e.target.checked })}
         />
       </label>
-      <h3>Historia zmian</h3>
+      <h3>{tr('Historia zmian')}</h3>
       {state.history.map((notes, i) => (
-        <Release key={notes.version} notes={notes} newest={i === 0} />
+        <Release key={notes.version} notes={localizedNotes(notes, language())} newest={i === 0} />
       ))}
     </div>
   )

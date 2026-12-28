@@ -115,7 +115,7 @@ try {
   assert.deepEqual(blank.profiles.local, [])
   assert(!family(a.child.pid).some((p) => p.Name.toLowerCase() === 'codex.exe'))
   assert(!existsSync(file))
-  await shot('Luneta-' + version + '-Start')
+  await shot('Luneta-' + version + '-Profiles')
   await button('Profil CLI').click()
   assert(await field('Wykryty profil CLI').isDisabled())
   await button('Własne API').click()

@@ -1,3 +1,5 @@
+import { LanguageButton } from './language.tsx'
+import { tr, diagnostic, label } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import {
   AlertCircle,
@@ -37,10 +39,11 @@ export function ProfileSetup({ s, profiles }: { s: State; profiles: ProfileState
           Luneta
           <UpdateBadge open={() => showUpdates(true)} />
         </div>
+        <LanguageButton disabled={installing} />
       </header>
       <UpdateNotices open={() => showUpdates(true)} wizard />
       {updates && (
-        <Modal title="Aktualizacje i zmiany" locked={installing} onClose={() => showUpdates(false)}>
+        <Modal title={tr('Aktualizacje i zmiany')} locked={installing} onClose={() => showUpdates(false)}>
           <div className="pref-page scroll setup-updates">
             <UpdateCenter s={s} />
           </div>
@@ -50,11 +53,13 @@ export function ProfileSetup({ s, profiles }: { s: State; profiles: ProfileState
         <div className="setup-layout">
           <div className="setup-intro">
             <Sky />
-            <h1>Witaj w Lunecie</h1>
-            <p>Połącz się ze swoim dostawcą AI. Kolejne profile dodasz w ustawieniach.</p>
+            <h1>{tr('Witaj w Lunecie')}</h1>
+            <p>{tr('Połącz się ze swoim dostawcą AI. Kolejne profile dodasz w ustawieniach.')}</p>
           </div>
           <section className="setup-card" aria-labelledby="setup-title">
-            <h2 id="setup-title">{profiles.list.length ? 'Wybierz profil' : 'Skonfiguruj połączenie'}</h2>
+            <h2 id="setup-title">
+              {profiles.list.length ? tr('Wybierz profil') : tr('Skonfiguruj połączenie')}
+            </h2>
             <Profiles profiles={profiles} running={false} />
           </section>
         </div>
@@ -81,9 +86,9 @@ export function Profiles({ profiles, running }: Props) {
     draft && (draft.id || draft.name || draft.key || draft.model || draft.baseUrl || draft.localId)
   useInstallBlock(
     pending
-      ? 'Poczekaj na zakończenie operacji na profilu.'
+      ? tr('Poczekaj na zakończenie operacji na profilu.')
       : editing
-        ? 'Dokończ konfigurację profilu lub anuluj zmiany.'
+        ? tr('Dokończ konfigurację profilu lub anuluj zmiany.')
         : '',
   )
   useEffect(() => {
@@ -111,14 +116,14 @@ export function Profiles({ profiles, running }: Props) {
       }
       show(response)
     } catch {
-      show({ error: 'Nie udało się wykonać operacji. Spróbuj ponownie.' })
+      show({ error: tr('Nie udało się wykonać operacji. Spróbuj ponownie.') })
     } finally {
       wait(undefined)
     }
   }
   return (
     <div className="profiles" aria-busy={!!pending}>
-      {running && <p className="profile-notice">Profile można zmieniać po zakończeniu zadania.</p>}
+      {running && <p className="profile-notice">{tr('Profile można zmieniać po zakończeniu zadania.')}</p>}
       {draft ? (
         <ProfileEditor
           draft={draft}
@@ -142,31 +147,39 @@ export function Profiles({ profiles, running }: Props) {
                   {current && (
                     <span>
                       <Check size={13} />
-                      Aktywny
+                      {tr('Aktywny')}
                     </span>
                   )}
                 </div>
-                <p>{local ? 'Profil CLI · ' + (source?.name || 'niedostępny') : p.model}</p>
-                <p className="profile-address">{local ? source?.detail : p.baseUrl}</p>
+                <p>
+                  {local
+                    ? tr('Profil CLI ·') + ' ' + (label(source?.name || '') || tr('niedostępny'))
+                    : p.model}
+                </p>
+                <p className="profile-address">{local ? label(source?.detail || '') : p.baseUrl}</p>
                 {confirmDelete === p.id ? (
                   <div className="profile-confirm">
-                    <strong>Usunąć profil „{p.name}”?</strong>
+                    <strong>
+                      {tr('Usunąć profil „')}
+                      {p.name}
+                      {tr('”')}?
+                    </strong>
                     <p>
                       {local
-                        ? 'Ustawienia i historia w CLI pozostaną bez zmian.'
-                        : 'Stracisz dostęp do tego profilu i jego historii w Lunecie.'}{' '}
-                      Dane sesji pozostaną na dysku.
+                        ? tr('Ustawienia i historia w CLI pozostaną bez zmian.')
+                        : tr('Stracisz dostęp do tego profilu i jego historii w Lunecie.')}{' '}
+                      {tr('Dane sesji pozostaną na dysku.')}
                     </p>
                     <div className="profile-actions">
                       <button className="secondary" disabled={!!pending} onClick={() => ask('')}>
-                        Anuluj
+                        {tr('Anuluj')}
                       </button>
                       <button
                         className="secondary profile-danger"
                         disabled={busy}
                         onClick={() => request({ action: 'delete', id: p.id })}
                       >
-                        Usuń profil
+                        {tr('Usuń profil')}
                       </button>
                     </div>
                   </div>
@@ -174,7 +187,7 @@ export function Profiles({ profiles, running }: Props) {
                   <div className="profile-actions">
                     <button className="secondary" disabled={busy} onClick={() => change({ ...p })}>
                       <Pencil size={14} />
-                      Edytuj
+                      {tr('Edytuj')}
                     </button>
                     <button
                       className="secondary profile-danger"
@@ -185,7 +198,7 @@ export function Profiles({ profiles, running }: Props) {
                       }}
                     >
                       <Trash2 size={14} />
-                      Usuń
+                      {tr('Usuń')}
                     </button>
                     {!current && (
                       <button
@@ -193,8 +206,7 @@ export function Profiles({ profiles, running }: Props) {
                         disabled={busy}
                         onClick={() => request({ action: 'switch', id: p.id })}
                       >
-                        Przełącz
-                        <ArrowRight size={14} />
+                        {tr('Przełącz')} <ArrowRight size={14} />
                       </button>
                     )}
                   </div>
@@ -204,14 +216,14 @@ export function Profiles({ profiles, running }: Props) {
           })}
           <button className="secondary" disabled={busy} onClick={() => change(fresh())}>
             <Plus size={15} />
-            Dodaj profil
+            {tr('Dodaj profil')}
           </button>
         </>
       )}
       {message && (
         <div className="profile-notice" ref={notice} role={error ? 'alert' : 'status'}>
           {error ? <AlertCircle size={16} /> : <Check size={16} />}
-          {message}
+          {diagnostic(message)}
         </div>
       )}
     </div>
@@ -257,10 +269,10 @@ function ProfileEditor({
   }
   const provider = (
     <label className="profile-field">
-      Nazwa dostawcy
+      {tr('Nazwa dostawcy')}{' '}
       <input
-        aria-label="Nazwa dostawcy"
-        placeholder="Np. Moje AI"
+        aria-label={tr('Nazwa dostawcy')}
+        placeholder={tr('Np. Moje AI')}
         maxLength={64}
         value={draft.name}
         required
@@ -278,7 +290,7 @@ function ProfileEditor({
     >
       <fieldset disabled={busy}>
         {!original ? (
-          <div className="profile-modes" role="group" aria-label="Źródło połączenia">
+          <div className="profile-modes" role="group" aria-label={tr('Źródło połączenia')}>
             {(['manual', 'local'] as const).map((kind) => (
               <button
                 type="button"
@@ -294,50 +306,56 @@ function ProfileEditor({
                 {kind === 'manual' ? (
                   <>
                     <KeyRound size={16} />
-                    Własne API
+                    {tr('Własne API')}
                   </>
                 ) : (
                   <>
                     <SquareTerminal size={16} />
-                    Profil CLI
+                    {tr('Profil CLI')}
                   </>
                 )}
               </button>
             ))}
           </div>
         ) : (
-          <b>Edytuj profil „{original.name}”</b>
+          <b>
+            {tr('Edytuj profil „')}
+            {original.name}
+            {tr('”')}
+          </b>
         )}
         {local ? (
           <>
-            <p>Wybierz konfigurację CLI na tym komputerze. Logowanie i klucze pozostają w CLI.</p>
+            <p>{tr('Wybierz konfigurację CLI na tym komputerze. Logowanie i klucze pozostają w CLI.')}</p>
             <label className="profile-field">
-              Wykryty profil CLI
+              {tr('Wykryty profil CLI')}{' '}
               <select
-                aria-label="Wykryty profil CLI"
+                aria-label={tr('Wykryty profil CLI')}
                 required
                 value={source?.id || ''}
                 disabled={!profiles.local.length}
                 onChange={(e) => {
                   const cli = profiles.local.find((p) => p.id === e.target.value)
-                  update({ localId: cli?.id, name: cli?.name.slice(0, 64) || '' })
+                  update({ localId: cli?.id, name: label(cli?.name || '').slice(0, 64) })
                 }}
               >
                 <option value="">
-                  {profiles.local.length && !original ? 'Wybierz profil…' : 'Nie znaleziono profilu'}
+                  {profiles.local.length && !original
+                    ? tr('Wybierz profil…')
+                    : tr('Nie znaleziono profilu')}
                 </option>
                 {profiles.local.map((cli) => (
                   <option key={cli.id} value={cli.id}>
-                    {cli.name}
+                    {label(cli.name)}
                   </option>
                 ))}
               </select>
             </label>
             {source ? (
-              <p className="profile-address">{source.detail}</p>
+              <p className="profile-address">{label(source.detail)}</p>
             ) : (
               (!profiles.local.length || original) && (
-                <p>Sprawdź konfigurację CLI i odśwież listę. Możesz też dodać własne API.</p>
+                <p>{tr('Sprawdź konfigurację CLI i odśwież listę. Możesz też dodać własne API.')}</p>
               )
             )}
             <button
@@ -346,20 +364,20 @@ function ProfileEditor({
               onClick={() => request({ action: 'scan' })}
             >
               <RefreshCcw size={14} className={pending === 'scan' ? 'spin' : ''} />
-              Odśwież listę
+              {tr('Odśwież listę')}
             </button>
             {source && provider}
             {original && source && original.localId !== source.id && (
-              <p className="profile-warning">Zmiana konfiguracji CLI utworzy osobny profil.</p>
+              <p className="profile-warning">{tr('Zmiana konfiguracji CLI utworzy osobny profil.')}</p>
             )}
           </>
         ) : (
           <>
             {provider}
             <label className="profile-field">
-              Adres bazowy API
+              {tr('Adres bazowy API')}{' '}
               <input
-                aria-label="Adres bazowy API"
+                aria-label={tr('Adres bazowy API')}
                 type="url"
                 spellCheck={false}
                 required
@@ -371,19 +389,19 @@ function ProfileEditor({
                   update({ baseUrl: e.target.value, key: '', models: [] })
                 }}
               />
-              <small>Wymagane Responses API i HTTPS. Lokalnie możesz użyć HTTP.</small>
+              <small>{tr('Wymagane Responses API i HTTPS. Lokalnie możesz użyć HTTP.')}</small>
             </label>
             {moved && (
               <p className="profile-warning">
-                Zmiana adresu utworzy osobny profil. Wpisz klucz dla nowego adresu.
+                {tr('Zmiana adresu utworzy osobny profil. Wpisz klucz dla nowego adresu.')}
               </p>
             )}
             <div className="profile-field">
-              <label htmlFor="provider-key">Klucz API</label>
+              <label htmlFor="provider-key">{tr('Klucz API')}</label>
               <div className="profile-control">
                 <input
                   id="provider-key"
-                  aria-label="Klucz API"
+                  aria-label={tr('Klucz API')}
                   type={visible ? 'text' : 'password'}
                   autoComplete="new-password"
                   spellCheck={false}
@@ -391,7 +409,7 @@ function ProfileEditor({
                   required={!hasKey}
                   value={draft.key || ''}
                   placeholder={
-                    hasKey ? 'Zostaw puste, aby zachować zapisany klucz' : 'Wklej swój klucz API'
+                    hasKey ? tr('Zostaw puste, aby zachować zapisany klucz') : tr('Wklej swój klucz API')
                   }
                   onChange={(e) => {
                     if (!e.target.value) reveal(false)
@@ -403,37 +421,37 @@ function ProfileEditor({
                   type="button"
                   disabled={!draft.key}
                   onClick={() => reveal(!visible)}
-                  aria-label={visible ? 'Ukryj klucz' : 'Pokaż klucz'}
+                  aria-label={visible ? tr('Ukryj klucz') : tr('Pokaż klucz')}
                 >
                   {visible ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
             <div className="profile-field">
-              <label htmlFor="provider-model">Model</label>
+              <label htmlFor="provider-model">{tr('Model')}</label>
               <div className="profile-model">
                 <div className="profile-control">
                   <input
                     id="provider-model"
-                    aria-label="Model"
+                    aria-label={tr('Model')}
                     spellCheck={false}
                     required
                     maxLength={200}
                     value={draft.model}
-                    placeholder="Wpisz identyfikator"
+                    placeholder={tr('Wpisz identyfikator')}
                     onChange={(e) => update({ model: e.target.value })}
                   />
                   {!!draft.models.length && (
                     <div className="profile-picker">
                       <ChevronDown size={16} />
                       <select
-                        aria-label="Dostępne modele"
-                        title="Wybierz model z listy"
+                        aria-label={tr('Dostępne modele')}
+                        title={tr('Wybierz model z listy')}
                         value={draft.models.includes(draft.model) ? draft.model : ''}
                         onChange={(e) => update({ model: e.target.value })}
                       >
                         <option value="" disabled>
-                          Wybierz model…
+                          {tr('Wybierz model…')}
                         </option>
                         {draft.models.map((name) => (
                           <option key={name} value={name}>
@@ -451,26 +469,28 @@ function ProfileEditor({
                   onClick={() => submit('models')}
                 >
                   <RefreshCcw size={14} className={pending === 'models' ? 'spin' : ''} />
-                  Pobierz modele
+                  {tr('Pobierz modele')}
                 </button>
               </div>
             </div>
             <p className="profile-security">
               <LockKeyhole size={14} />
-              Klucz zostanie zaszyfrowany na Twoim koncie Windows.
+              {tr('Klucz zostanie zaszyfrowany na Twoim koncie Windows.')}
             </p>
             {testing && (
               <div className="profile-confirm" ref={confirmBox}>
-                <strong>Dostawca może naliczyć opłatę.</strong>
+                <strong>{tr('Dostawca może naliczyć opłatę.')}</strong>
                 <p>
-                  Wysłać krótką wiadomość testową do modelu „{draft.model}” pod adresem {draft.baseUrl}?
+                  {tr('Wysłać krótką wiadomość testową do modelu „')}
+                  {draft.model}
+                  {tr('” pod adresem')} {draft.baseUrl}?
                 </p>
                 <div className="profile-actions">
                   <button type="button" className="secondary" onClick={() => confirm(false)}>
-                    Anuluj test
+                    {tr('Anuluj test')}
                   </button>
                   <button type="button" className="primary" onClick={() => submit('test')}>
-                    Wyślij test
+                    {tr('Wyślij test')}
                   </button>
                 </div>
               </div>
@@ -480,7 +500,7 @@ function ProfileEditor({
         <div className="profile-actions">
           {!!profiles.list.length && (
             <button type="button" className="secondary" onClick={() => change(null)}>
-              Anuluj
+              {tr('Anuluj')}
             </button>
           )}
           {!local && (
@@ -493,11 +513,12 @@ function ProfileEditor({
                 confirm(true)
               }}
             >
-              {pending === 'test' && <LoaderCircle className="spin" size={14} />}Testuj połączenie
+              {pending === 'test' && <LoaderCircle className="spin" size={14} />}
+              {tr('Testuj połączenie')}
             </button>
           )}
           <button type="submit" className="primary" disabled={!ready || testing}>
-            Zapisz i użyj
+            {tr('Zapisz i użyj')}{' '}
             {pending === 'save' ? <LoaderCircle size={15} className="spin" /> : <ArrowRight size={15} />}
           </button>
         </div>

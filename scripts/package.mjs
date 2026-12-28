@@ -15,9 +15,9 @@ try {
   mkdirSync(join(dir, 'dist'), { recursive: true })
   const css = readFileSync('dist/ui.css', 'utf8')
   const fonts = new Set(
-    css.match(/(?:inter|jetbrains-mono)-latin(?:-ext)?-(?:wght|400)-normal-[A-Z0-9]+\.woff2/g),
+    css.match(/(?:inter|jetbrains-mono)-(?:latin(?:-ext)?|cyrillic)-(?:wght|400)-normal-[A-Z0-9]+\.woff2/g),
   )
-  if (fonts.size !== 4) throw new Error('Sprawdź listę fontów w dist/ui.css.')
+  if (fonts.size !== 6) throw new Error('Sprawdź listę fontów w dist/ui.css.')
   for (const f of ['main.cjs', 'preload.cjs', 'ui.js', 'ui.css', 'index.html', 'icon.png', ...fonts]) {
     copyFileSync(join('dist', f), join(dir, 'dist', f))
   }

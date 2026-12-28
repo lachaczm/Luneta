@@ -47,6 +47,12 @@ try {
   await page.getByTitle('Kalibracja teleskopu', { exact: true }).click()
   await page.getByText('Obserwacja 181', { exact: true }).waitFor()
   await waitIdle(page)
+  const beforeExport = (await read()).turns.length
+  assert((await read()).older)
+  await page.getByRole('button', { name: 'Eksportuj rozmowę do Markdown' }).click()
+  const partial = page.getByRole('dialog', { name: 'Wczytano tylko część rozmowy' })
+  await partial.getByRole('button', { name: 'Anuluj' }).click()
+  assert.equal((await read()).turns.length, beforeExport)
   const initial = await page.evaluate(() => window.clockCalls)
   assert(initial >= 2)
   await box.pressSequentially('Szkic', { delay: 65 })

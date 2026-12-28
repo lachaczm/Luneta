@@ -28,6 +28,7 @@ async function finishImage(tabId: string, item: SelectedImage): Promise<Attachme
   }
 }
 const bridge: Bridge = {
+  language: (choice) => ipcRenderer.invoke('language', choice),
   update: (action) => ipcRenderer.invoke('update', action),
   onUpdate(fn) {
     const listener = (_event: unknown, state: UpdateState) => fn(state)

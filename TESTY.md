@@ -6,6 +6,12 @@ Na Windows 11 x64 przygotuj Node.js 26 x64 z npm, Microsoft Edge oraz systemowe 
 
 Próba korzysta z profili testowych i lokalnych odpowiedzi API. Instalacja próbna tworzy skróty w osobnym katalogu. Test aktualizacji odtwarza pobieranie nowszej wersji na fikcyjnych danych oraz uruchamia prawdziwe instalatory w trybie izolowanym. Nie testuje zmian na pulpicie użytkownika, interakcji z filtrem SmartScreen ani płatnego API.
 
+## Języki aplikacji i strony
+
+W ramach próby wydania scenariusz `qa/languages.mjs` sprawdza wybór przed konfiguracją i powitaniem, zapamiętywanie, zmianę języka bez restartu, rosyjskie skróty oraz zachowanie formularza i szkicu. Scenariusz `qa/site.mjs` otwiera trzy wersje strony w Edge z JavaScriptem i bez niego, sprawdza pobieranie, szerokości ekranu, wybór języka i nawigację w instrukcji offline.
+
+Po zbudowaniu interfejsu polecenie `node qa/gallery.mjs docs/assets` odświeża galerię i zrzuty do README na przykładowych danych w każdym języku.
+
 ## Płynność długich rozmów
 
 Po `npm.cmd run package` wykonaj poniższe próby na tym samym komputerze. Na czas pomiarów pozostaw okno widoczne i nie uruchamiaj równolegle innych testów interfejsu.

@@ -137,6 +137,7 @@
             </article>
           </div>
           <div class="note"><strong>Instalator nie ma podpisu cyfrowego.</strong> Windows może wyświetlić ostrzeżenie. Przy pobieraniu przez przeglądarkę porównaj SHA-256 pliku z sumą w tym samym wydaniu na GitHubie. Suma kontrolna pomaga wykryć uszkodzony plik. Do potwierdzenia tożsamości wydawcy potrzebny jest podpis cyfrowy.</div>
+          <p>Po uruchomieniu wybierz <b>Polski</b>, <b>English</b> lub <b>Русский</b>. Odznacz <b>Zapamiętaj mój wybór</b>, aby wybrać ponownie przy następnym starcie. Język zmienisz też w kreatorze lub przez <b>Ustawienia → Wygląd</b>. Treść rozmów i instrukcje dla modelu pozostaną bez zmian.</p>
           <h3>Masz klucz od dostawcy?</h3>
           <ol>
             <li>Na ekranie powitalnym wybierz <b>Własne API</b>. W polu <b>Nazwa dostawcy</b> wpisz dowolną nazwę, po której rozpoznasz profil.</li>
@@ -203,7 +204,7 @@
           <p><b>Porządkowanie.</b> Gwiazdka przy folderze dodaje projekt do ulubionych. W historii po lewej wybierz wielokropek przy rozmowie, by zmienić nazwę, przypiąć ją lub przenieść do archiwum. W oknie <kbd>Ctrl + K</kbd> wybierz <b>Archiwum</b> i kliknij wątek, aby przywrócić go do historii.</p>
           <p><b>Czytanie odpowiedzi.</b> Jeśli przewiniesz rozmowę w górę, przycisk <b>Nowa treść</b> pokaże, że niżej pojawiła się dalsza część odpowiedzi. Kliknij go, aby przejść na koniec. Tekst kodu jest widoczny od razu. Luneta koloruje składnię obsługiwanych języków po domknięciu bloku lub zakończeniu odpowiedzi.</p>
           <p><b>Wyszukiwanie i zapis.</b> Użyj <kbd>Ctrl + F</kbd>, aby wyszukać tekst lub nazwę załącznika. Klawisz <kbd>Enter</kbd> przechodzi do kolejnego wyniku, <kbd>Shift + Enter</kbd> do poprzedniego. Po zakończeniu zadania przycisk <b>Wczytaj starsze</b> na pasku wyszukiwania pozwala poszerzyć zakres o kolejną część rozmowy. Luneta zachowa zapytanie i wybrany wynik. W wąskim oknie szukaj ikony zegara ze strzałką.</p>
-          <p>Kliknij <b>Eksportuj rozmowę do Markdown</b> obok lupy i zapisz plik z rozszerzeniem <code>.md</code>. Eksport obejmuje wczytaną część rozmowy, nazwy załączników oraz dostępne plany i zbiorcze różnice. Same obrazy pozostają poza plikiem.</p>
+          <p>Kliknij <b>Eksportuj rozmowę do Markdown</b> obok lupy i zapisz plik z rozszerzeniem <code>.md</code>. Jeśli są starsze wiadomości, możesz je doładować lub potwierdzić eksport częściowy. Eksport obejmuje wczytaną część rozmowy, nazwy załączników oraz dostępne plany i zbiorcze różnice. Same obrazy pozostają poza plikiem.</p>
         </section>
         <section id="ustawienia">
           <div class="eyebrow">06 · Ustawienia i dane</div>
@@ -219,7 +220,7 @@
           <p>Luneta sprawdza stabilne wydania na GitHubie po uruchomieniu i co 24 godziny. Do sprawdzania nie używa klucza API ani treści rozmów. Przełącznik <b>Sprawdzaj automatycznie</b> działa dla wszystkich profili. W każdej chwili możesz wybrać <b>Sprawdź teraz</b>.</p>
           <ol>
             <li>Kliknij <b>Pobierz instalator</b> lub <b>Pobierz ZIP</b>. Możesz śledzić postęp, anulować pobieranie lub ponowić próbę po błędzie. Luneta sprawdzi rozmiar i sumę SHA-256 gotowego pliku.</li>
-            <li>Zakończ zadania i zapisz potrzebne szkice. W wersji zainstalowanej wybierz <b>Zamknij i zainstaluj</b> i wykonaj kroki instalatora. W wersji przenośnej kliknij <b>Pokaż w folderze</b>, zamknij Lunetę i rozpakuj całe archiwum ZIP w nowym folderze.</li>
+            <li>Zakończ zadania i zapisz potrzebne szkice. Przycisk <b>Przejdź do karty</b> prowadzi do oczekującej decyzji lub zadania blokującego instalację. W wersji zainstalowanej wybierz <b>Zamknij i zainstaluj</b> i wykonaj kroki instalatora. W wersji przenośnej kliknij <b>Pokaż w folderze</b>, zamknij Lunetę i rozpakuj całe archiwum ZIP w nowym folderze.</li>
             <li>Otwórz zaktualizowaną Lunetę. Sprawdź zmiany i kliknij <b>Zaczynamy</b>. Po przywróceniu kolejki przejrzyj oczekujące zadania i wznów ją ręcznie.</li>
           </ol>
           <p>W katalogu danych plik <code>updates.json</code> przechowuje ustawienie automatycznego sprawdzania i numer ostatnio widzianej wersji. W folderze <code>updates</code> znajdziesz pobrane pliki aktualizacji.</p>
@@ -230,7 +231,7 @@
           <p>Jeśli zapis szkiców jest wyłączony, przed przełączeniem zachowaj potrzebną treść, wyczyść szkice i opróżnij kolejkę lub włącz ich zapis. Po powrocie do profilu sprawdź i wznów kolejkę ręcznie.</p>
           <p><b>Usuń → Usuń profil</b> usuwa wpis z listy. Przy własnym API utracisz dostęp do historii tego profilu w Lunecie. Katalog sesji pozostanie na dysku. Usunięcie odwołania do istniejącego profilu CLI pozostawia jego konfigurację i historię bez zmian. Po usunięciu ostatniego profilu zobaczysz kreator.</p>
           <h3>Gdzie są moje dane?</h3>
-          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Od wersji 2.1 jego nazwa pozostaje taka sama przy aktualizacji. Odinstalowanie aplikacji zachowuje ten folder.</p>
+          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Od wersji 2.1 jego nazwa pozostaje taka sama przy aktualizacji. Odinstalowanie aplikacji zachowuje ten folder. Zapamiętany język zapisuje się w <code>language.json</code>.</p>
           <p><b>profiles.bin</b> zawiera zaszyfrowaną listę profili i wpisane ręcznie klucze. Każdy profil ma swój folder <code>profiles\&lt;UUID&gt;</code> z danymi opisanymi poniżej. Przy własnym API historia CLI jest przechowywana osobno dla każdego profilu.</p>
           <p><b>workspace.bin</b> przechowuje w postaci zaszyfrowanej w profilu Windows otwarte karty, szkice, powiązane załączniki i kolejkę. Opcja <b>Wyczyść szkice</b> usuwa szkice ze wszystkich kart i zachowuje kolejkę. Wyłączenie <b>Zapisuj szkice i kolejkę</b> po potwierdzeniu usuwa zapis z dysku. Dane robocze pozostaną w pamięci do zamknięcia aplikacji.</p>
           <p><b>luneta.json</b> zawiera jawne ustawienia, szablony, ścieżki projektów i przypięcia. Plik wyeksportowany do Markdown również jest jawny. Sprawdź jego zawartość przed udostępnieniem.</p>

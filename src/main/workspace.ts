@@ -90,7 +90,7 @@ export class Workspace {
         id: s.tabId,
         project: s.project,
         thread: s.thread || pending,
-        title: s.sessions.find((x) => x.id === s.thread)?.name || title || 'Nowa rozmowa',
+        title: s.sessions.find((x) => x.id === s.thread)?.name || title || '',
         status: s.approvals.length
           ? 'waiting'
           : running === s.tabId
@@ -172,7 +172,7 @@ export class Workspace {
     if (this.quitting) return
     if (this.running || this.global.action || this.navigating)
       throw Error('Poczekaj na zakończenie zadania.')
-    this.global.action = 'Łączenie'
+    this.global.action = 'connect'
     try {
       for (const p of this.pages) {
         p.pending = p.ctl.s.thread || p.pending
@@ -202,13 +202,13 @@ export class Workspace {
     }
     const id = p.pending
     p.loading = ctl
-      .run('Wznawianie rozmowy', async () => {
+      .run('resume', async () => {
         try {
           await ctl.hydrate(id, ctl.s.project, true)
           p.pending = ''
           await ctl.list()
         } catch (e) {
-          ctl.s.warning = 'Nie udało się przywrócić karty. ' + problem(e)
+          ctl.setWarning('Nie udało się przywrócić karty. ' + problem(e))
           throw e
         }
       })
@@ -257,7 +257,7 @@ export class Workspace {
     p.ctl.s.draftPending = true
     this.navigating = true
     try {
-      await p.ctl.run('Wznawianie rozmowy', async () => {
+      await p.ctl.run('resume', async () => {
         if (external) await p.ctl.continueChat(id)
         else {
           await p.ctl.hydrate(id, p.ctl.s.project, true)
@@ -430,7 +430,7 @@ export class Workspace {
         await this.checkpoint()
         checkDispatch()
       }
-      await ctl.run('Wysyłanie', () =>
+      await ctl.run('send', () =>
         ctl.send(d, extra, () => {
           // Opening a new thread can take time. Recheck after thread/start.
           checkDispatch()

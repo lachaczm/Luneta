@@ -1,3 +1,5 @@
+import { useLocale } from './locale.ts'
+import { tr, locale, shortcut as shortcutKey, diagnostic } from '../i18n.ts'
 import { memo, useCallback, useEffect, useRef, useState, useLayoutEffect, type RefObject } from 'react'
 import {
   ArrowDown,
@@ -28,7 +30,7 @@ import {
   TestTubeDiagonal,
 } from 'lucide-react'
 import type { State, Draft, Attachment } from '../shared.ts'
-import { nameOf } from './format.tsx'
+import { Modal, nameOf } from './format.tsx'
 import { Transcript, markText, useMatches, type Match } from './transcript.tsx'
 import { Sky } from './sky.tsx'
 import { useInstallBlock } from './updates.tsx'
@@ -36,24 +38,30 @@ import { Selector } from './selector.tsx'
 import { ChatSurface, previewEffect } from './effects.tsx'
 import './chat.css'
 
-const suggestions = [
+const suggestions = () => [
   {
     icon: FileSearch,
-    label: 'Poznaj projekt',
-    hint: 'Struktura i uruchomienie',
-    text: 'Przejrzyj strukturę projektu i krótko wyjaśnij, jak działa. Wskaż główne pliki i sposób uruchomienia. Na razie niczego nie zmieniaj.',
+    label: tr('Poznaj projekt'),
+    hint: tr('Struktura i uruchomienie'),
+    text: tr(
+      'Przejrzyj strukturę projektu i krótko wyjaśnij, jak działa. Wskaż główne pliki i sposób uruchomienia. Na razie niczego nie zmieniaj.',
+    ),
   },
   {
     icon: ScanSearch,
-    label: 'Znajdź błędy',
-    hint: 'Przegląd kodu',
-    text: 'Przejrzyj ten projekt pod kątem błędów. Wskaż konkretne pliki, przykłady i propozycje poprawek. Zacznij od najważniejszych problemów.',
+    label: tr('Znajdź błędy'),
+    hint: tr('Przegląd kodu'),
+    text: tr(
+      'Przejrzyj ten projekt pod kątem błędów. Wskaż konkretne pliki, przykłady i propozycje poprawek. Zacznij od najważniejszych problemów.',
+    ),
   },
   {
     icon: TestTubeDiagonal,
-    label: 'Dodaj testy',
-    hint: 'Brakujące przypadki',
-    text: 'Sprawdź, jak w tym projekcie działają testy. Zaproponuj brakujący przypadek, dodaj dla niego test i uruchom odpowiedni zestaw.',
+    label: tr('Dodaj testy'),
+    hint: tr('Brakujące przypadki'),
+    text: tr(
+      'Sprawdź, jak w tym projekcie działają testy. Zaproponuj brakujący przypadek, dodaj dla niego test i uruchom odpowiedni zestaw.',
+    ),
   },
 ]
 function Welcome({
@@ -74,29 +82,29 @@ function Welcome({
   return (
     <div className="welcome">
       <Sky />
-      <h1>{project ? 'Nad czym dziś pracujemy?' : 'Otwórz projekt w Lunecie'}</h1>
+      <h1>{project ? tr('Nad czym dziś pracujemy?') : tr('Otwórz projekt w Lunecie')}</h1>
       <p>
         {project
-          ? 'Wpisz zadanie poniżej lub zacznij od jednej z propozycji.'
-          : 'Wybierz folder lub wróć do rozmowy zapisanej w CLI.'}
+          ? tr('Wpisz zadanie poniżej lub zacznij od jednej z propozycji.')
+          : tr('Wybierz folder lub wróć do rozmowy zapisanej w CLI.')}
       </p>
       {!project ? (
         <div className="start-actions">
           <button className="primary start" onClick={pick} disabled={disabled}>
-            <FolderOpen size={17} /> Wybierz folder
+            <FolderOpen size={17} /> {tr('Wybierz folder')}
           </button>
           <button
             className="secondary jump"
-            title="Rozmowy z CLI (Ctrl+K)"
+            title={tr('Rozmowy z CLI (Ctrl+K)')}
             onClick={browse}
             disabled={!canBrowse || disabled}
           >
-            <MessagesSquare size={17} /> Wznów z CLI
+            <MessagesSquare size={17} /> {tr('Wznów z CLI')}
           </button>
         </div>
       ) : (
         <div className="suggestions">
-          {suggestions.map(({ label, hint, icon: Icon, text }) => (
+          {suggestions().map(({ label, hint, icon: Icon, text }) => (
             <button key={label} aria-label={label} onClick={() => template(text)} title={text}>
               <i>
                 <Icon size={18} />
@@ -112,6 +120,7 @@ function Welcome({
   )
 }
 const Elapsed = memo(function Elapsed({ start }: { start: number }) {
+  useLocale()
   const [now, tick] = useState(Date.now)
   useEffect(() => {
     const timer = setInterval(() => tick(Date.now()), 1000)
@@ -119,21 +128,21 @@ const Elapsed = memo(function Elapsed({ start }: { start: number }) {
   }, [])
   return (
     <span className="elapsed">
-      <Clock3 size={13} /> {Math.max(0, Math.floor((now - start) / 1000))} s
+      <Clock3 size={13} /> {Math.max(0, Math.floor((now - start) / 1000))} {tr('s')}
     </span>
   )
 })
-const effortLabel: Record<string, string> = {
-  none: 'Brak',
-  minimal: 'Minimalne',
-  low: 'Niskie',
-  medium: 'Średnie',
-  high: 'Wysokie',
-  xhigh: 'Bardzo wysokie',
-  max: 'Maksymalne',
+const effortLabel = (): Record<string, string> => ({
+  none: tr('Brak'),
+  minimal: tr('Minimalne'),
+  low: tr('Niskie'),
+  medium: tr('Średnie'),
+  high: tr('Wysokie'),
+  xhigh: tr('Bardzo wysokie'),
+  max: tr('Maksymalne'),
   ultra: 'Ultra',
   persistent: 'Persistent',
-}
+})
 type Menu = { kind: 'file' | 'template'; query: string; start?: number; end?: number }
 const maxFiles = 6
 const maxText = 100000
@@ -174,9 +183,9 @@ export function Chat({
     attachments.some((item, i) => item.id !== s.draft.attachments?.[i].id)
   useInstallBlock(
     importing || submitting
-      ? 'Poczekaj na zakończenie operacji w czacie.'
+      ? tr('Poczekaj na zakończenie operacji w czacie.')
       : unsaved
-        ? 'Szkic nie został jeszcze zapisany. Sprawdź pole wiadomości.'
+        ? tr('Szkic nie został jeszcze zapisany. Sprawdź pole wiadomości.')
         : '',
   )
   const [dragging, setDragging] = useState(false)
@@ -208,13 +217,27 @@ export function Chat({
   const failed = s.turns.at(-1)?.status === 'failed' && !busy
   const status =
     s.connection === 'offline'
-      ? 'Rozłączono'
+      ? tr('Rozłączono')
       : s.connection === 'connecting'
-        ? 'Łączenie…'
+        ? tr('Łączenie…')
         : s.approvals.length
-          ? 'Czeka na Ciebie'
-          : s.action ||
-            (active ? 'Pracuje' : failed ? 'Błąd zadania' : other ? 'Inna karta pracuje' : 'Gotowy')
+          ? tr('Czeka na Ciebie')
+          : (
+              {
+                resume: tr('Wznawianie rozmowy'),
+                stop: tr('Zatrzymywanie'),
+                send: tr('Wysyłanie'),
+                connect: tr('Łączenie'),
+                older: tr('Pobieranie historii'),
+              } as Record<string, string>
+            )[s.action] ||
+            (active
+              ? tr('Pracuje')
+              : failed
+                ? tr('Błąd zadania')
+                : other
+                  ? tr('Inna karta pracuje')
+                  : tr('Gotowy'))
   const mode =
     s.connection !== 'online'
       ? s.connection
@@ -225,7 +248,7 @@ export function Chat({
           : 'online'
   const selected =
     s.models.find((x) => x.name === (model || s.model)) || s.models.find((x) => x.default) || s.models[0]
-  const defaultModel = s.model || s.models.find((x) => x.default)?.name || 'Model z profilu'
+  const defaultModel = s.model || s.models.find((x) => x.default)?.name || tr('Model z profilu')
   const available = (name: string) => s.models.some((m) => m.name === name)
   const unknownModel = !!(model || s.model) && !available(model || s.model)
   const missingEffort = !!effort && !selected?.efforts.includes(effort)
@@ -233,16 +256,20 @@ export function Chat({
   const assistant = /astra/i.test(s.model || selected?.name || '') ? 'Astra' : 'Codex'
   const descriptions: Record<string, string> = /astra/i.test(selected?.name || '')
     ? {
-        ultra:
+        ultra: tr(
           'Astra może automatycznie podzielić zadanie między agentów. Ich pracę zobaczysz w panelu Agenci.',
-        persistent: 'Astra kontynuuje pracę nad długimi zadaniami.',
+        ),
+        persistent: tr('Astra kontynuuje pracę nad długimi zadaniami.'),
       }
     : {}
   const modelChoices = [
-    { key: '', label: s.model && !available(s.model) ? defaultModel + ' · niedostępny' : defaultModel },
+    {
+      key: '',
+      label: s.model && !available(s.model) ? defaultModel + ' ' + tr('· niedostępny') : defaultModel,
+    },
     ...s.models.filter((x) => x.name !== defaultModel).map((x) => ({ key: x.name, label: x.name })),
     ...(model && model !== defaultModel && !available(model)
-      ? [{ key: model, label: model + ' · niedostępny' }]
+      ? [{ key: model, label: model + ' ' + tr('· niedostępny') }]
       : []),
   ]
   const inherited =
@@ -251,26 +278,26 @@ export function Chat({
   const effortChoices = (selected?.efforts || []).map((level) => ({
     key: level === inherited ? '' : level,
     level,
-    label: effortLabel[level] || level,
+    label: effortLabel()[level] || level,
     description: descriptions[level] || selected?.descriptions?.[level],
   }))
   if (!effortChoices.some((x) => x.key === ''))
     effortChoices.unshift({
       key: '',
       level: inherited,
-      label: inherited ? effortLabel[inherited] || inherited : 'Z profilu',
+      label: inherited ? effortLabel()[inherited] || inherited : tr('Z profilu'),
       description: descriptions[inherited] || selected?.descriptions?.[inherited],
     })
   if (missingEffort)
     effortChoices.push({
       key: effort,
       level: effort,
-      label: (effortLabel[effort] || effort) + ' · niedostępny',
-      description: 'Wybierz inny poziom rozumowania.',
+      label: (effortLabel()[effort] || effort) + ' ' + tr('· niedostępny'),
+      description: tr('Wybierz inny poziom rozumowania.'),
     })
   const cannotImage = selected?.images === false
   const incompatible = cannotImage && attachments.some((a) => a.kind === 'image')
-  const sendLabel = queueOnly ? 'Dodaj do kolejki' : s.active ? 'Dodaj wskazówkę' : 'Wyślij'
+  const sendLabel = queueOnly ? tr('Dodaj do kolejki') : s.active ? tr('Dodaj wskazówkę') : tr('Wyślij')
   const shortcut = s.prefs.enter === 'ctrl' ? 'Ctrl + Enter' : 'Enter'
   useLayoutEffect(() => {
     mounted.current = true
@@ -302,7 +329,7 @@ export function Chat({
       })
       .catch(() => {
         if (mounted.current && latest.current === next)
-          report('Nie udało się zapisać szkicu. Skopiuj tekst przed zamknięciem karty.')
+          report(tr('Nie udało się zapisać szkicu. Skopiuj tekst przed zamknięciem karty.'))
       })
   }
   // Keep the transcript independent of edits while always inserting into the latest draft.
@@ -314,7 +341,7 @@ export function Chat({
   function template(value: string) {
     const { text } = latest.current
     const merged = text.trim() ? text + '\n' + value : value
-    if (merged.length > maxText) return report('Treść przekracza limit 100 000 znaków.')
+    if (merged.length > maxText) return report(tr('Treść przekracza limit 100 000 znaków.'))
     update({ text: merged })
     showMenu(null)
     box.current?.focus()
@@ -333,7 +360,7 @@ export function Chat({
       )
         continue
       if (next.length >= maxFiles) {
-        report('Maksymalnie 6 załączników w jednej wiadomości.')
+        report(tr('Maksymalnie 6 załączników w jednej wiadomości.'))
         break
       }
       next.push(item)
@@ -352,15 +379,15 @@ export function Chat({
   }
   async function importImages(images?: File[]) {
     if (submitting || posting.current || adding.current) return
-    if (!s.project) return report('Najpierw otwórz projekt, aby dodać obraz.')
-    if (cannotImage) return report('Wybrany model nie obsługuje obrazów.')
+    if (!s.project) return report(tr('Najpierw otwórz projekt, aby dodać obraz.'))
+    if (cannotImage) return report(tr('Wybrany model nie obsługuje obrazów.'))
     const slots = maxFiles - attachments.length
     if (slots <= 0 || (images && images.length > slots))
-      return report('Maksymalnie 6 załączników w jednej wiadomości.')
+      return report(tr('Maksymalnie 6 załączników w jednej wiadomości.'))
     if (images?.some((file) => !file.type.startsWith('image/')))
-      return report('Przeciągnij obraz lub wybierz plik z projektu za pomocą @.')
+      return report(tr('Przeciągnij obraz lub wybierz plik z projektu za pomocą @.'))
     if (images?.some((file) => file.size > 10 * 1024 * 1024))
-      return report('Każdy obraz może mieć do 10 MiB.')
+      return report(tr('Każdy obraz może mieć do 10 MiB.'))
     const token = revision.current
     adding.current = true
     setImporting(true)
@@ -379,7 +406,12 @@ export function Chat({
         if (revision.current === token) addAttachments(items)
       }
     } catch (e) {
-      if (mounted.current) report(e instanceof Error ? e.message : 'Nie udało się dodać obrazu.')
+      if (mounted.current)
+        report(
+          e instanceof Error
+            ? diagnostic(e.message.replace(/^Error invoking remote method '[^']+': (?:Error: )?/, ''))
+            : tr('Nie udało się dodać obrazu.'),
+        )
     } finally {
       adding.current = false
       if (mounted.current) setImporting(false)
@@ -401,7 +433,7 @@ export function Chat({
           if (alive) setFiles(items)
         })
         .catch(() => {
-          if (alive) setLookupError('Nie udało się odczytać plików projektu.')
+          if (alive) setLookupError(tr('Nie udało się odczytać plików projektu.'))
         })
     }, 130)
     return () => {
@@ -411,8 +443,10 @@ export function Chat({
   }, [menu, tabId])
   const templates = [
     ...s.prefs.templates,
-    ...suggestions.map(({ label, text }) => ({ name: label, text })),
-  ].filter((t) => t.name.toLocaleLowerCase('pl').includes(menu?.query.toLocaleLowerCase('pl') || ''))
+    ...suggestions().map(({ label, text }) => ({ name: label, text })),
+  ].filter((t) =>
+    t.name.toLocaleLowerCase(locale()).includes(menu?.query.toLocaleLowerCase(locale()) || ''),
+  )
   const menuItems = menu?.kind === 'template' ? templates : files || []
   const choose = (index: number) => {
     const item = menuItems[index]
@@ -450,7 +484,8 @@ export function Chat({
     : 0
   const match = matches[index]
   useEffect(() => {
-    if (ref.current && matches.length) return markText(ref.current, query.trim().toLocaleLowerCase('pl'))
+    if (ref.current && matches.length)
+      return markText(ref.current, query.trim().toLocaleLowerCase(locale()))
   }, [matches, query])
   function nextMatch(delta: number) {
     if (matches.length) seek(matches[(index + delta + matches.length) % matches.length])
@@ -463,7 +498,7 @@ export function Chat({
     }
     loadingPrevious.current = { height: ref.current.scrollHeight, first: s.turns[0].id }
     setFetching(true)
-    const err = await api.older().catch(() => 'Nie udało się wczytać starszych wiadomości.')
+    const err = await api.older().catch(() => tr('Nie udało się wczytać starszych wiadomości.'))
     if (!mounted.current) return
     setFetching(false)
     if (err) {
@@ -485,7 +520,7 @@ export function Chat({
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (document.querySelector('dialog[open]') || !ref.current?.clientWidth) return
-      if (e.ctrlKey && e.key.toLowerCase() === 'f') {
+      if (e.ctrlKey && !e.altKey && shortcutKey(e) === 'f') {
         e.preventDefault()
         e.stopPropagation()
         openFind()
@@ -555,10 +590,10 @@ export function Chat({
     if (stale && !explicit) {
       report(
         s.active
-          ? 'Zadanie uległo zmianie. Wybierz wskazówkę lub dodaj wiadomość do kolejki.'
-          : 'Poprzednie zadanie już się zakończyło. Użyj przycisku „' +
+          ? tr('Zadanie uległo zmianie. Wybierz wskazówkę lub dodaj wiadomość do kolejki.')
+          : tr('Poprzednie zadanie już się zakończyło. Użyj przycisku „') +
               sendLabel +
-              '”, aby rozpocząć nowe zadanie.',
+              tr('”, aby rozpocząć nowe zadanie.'),
       )
       return
     }
@@ -588,11 +623,12 @@ export function Chat({
       } else {
         // The main process clears the confirmed draft and advances its revision.
         // This also updates a composer remounted while the RPC was in flight.
-        if (queue || s.active) acknowledge(queue ? 'Dodano do kolejki' : 'CLI przyjął wskazówkę')
+        if (queue || s.active) acknowledge(queue ? tr('Dodano do kolejki') : tr('CLI przyjął wskazówkę'))
       }
     } catch {
       if (mounted.current) submit(null)
-      if (mounted.current) report('Nie udało się potwierdzić wysyłki. Sprawdź rozmowę przed ponowieniem.')
+      if (mounted.current)
+        report(tr('Nie udało się potwierdzić wysyłki. Sprawdź rozmowę przed ponowieniem.'))
     } finally {
       posting.current = false
       if (mounted.current) {
@@ -600,12 +636,14 @@ export function Chat({
       }
     }
   }
+  const [partial, confirmExport] = useState(false)
   async function exportChat() {
+    confirmExport(false)
     try {
       const err = await api.exportChat(tabId)
       if (mounted.current && err) report(err)
     } catch {
-      if (mounted.current) report('Nie udało się zapisać rozmowy.')
+      if (mounted.current) report(tr('Nie udało się zapisać rozmowy.'))
     }
   }
   return (
@@ -632,8 +670,33 @@ export function Chat({
     >
       {dragging && (
         <div className="chat-drop">
-          <ImagePlus size={32} /> Upuść obrazy, aby dodać je do szkicu
+          <ImagePlus size={32} /> {tr('Upuść obrazy, aby dodać je do szkicu')}
         </div>
+      )}
+      {partial && (
+        <Modal title={tr('Wczytano tylko część rozmowy')} onClose={() => confirmExport(false)}>
+          <div className="manage">
+            <p>
+              {tr('Starsze wiadomości nie trafią do pliku. Możesz wczytać kolejną część przed eksportem.')}
+            </p>
+            <button
+              className="primary"
+              disabled={busy || fetching}
+              onClick={() => {
+                confirmExport(false)
+                void loadOlder()
+              }}
+            >
+              {tr('Wczytaj starsze')}
+            </button>
+            <button className="secondary" onClick={exportChat}>
+              {tr('Eksportuj wczytane')}
+            </button>
+            <button className="secondary" onClick={() => confirmExport(false)}>
+              {tr('Anuluj')}
+            </button>
+          </div>
+        </Modal>
       )}
       <div className="chat-head">
         {s.project &&
@@ -645,12 +708,12 @@ export function Chat({
           ) : (
             <button
               className="project-name"
-              title={s.project || 'Wybierz folder'}
+              title={s.project || tr('Wybierz folder')}
               disabled={s.connection === 'connecting'}
               onClick={pick}
             >
               <FolderOpen size={17} />
-              <b>{nameOf(s.project) || 'Wybierz folder'}</b>
+              <b>{nameOf(s.project) || tr('Wybierz folder')}</b>
               <ChevronDown size={14} />
             </button>
           ))}
@@ -662,8 +725,8 @@ export function Chat({
           <>
             <button
               className="icon"
-              aria-label="Szukaj w rozmowie"
-              title="Szukaj w rozmowie (Ctrl + F)"
+              aria-label={tr('Szukaj w rozmowie')}
+              title={tr('Szukaj w rozmowie (Ctrl + F)')}
               aria-pressed={find}
               onClick={find ? closeFind : openFind}
             >
@@ -671,9 +734,9 @@ export function Chat({
             </button>
             <button
               className="icon"
-              aria-label="Eksportuj rozmowę do Markdown"
-              title="Eksportuj wczytaną część rozmowy do Markdown"
-              onClick={exportChat}
+              aria-label={tr('Eksportuj rozmowę do Markdown')}
+              title={tr('Eksportuj wczytaną część rozmowy do Markdown')}
+              onClick={() => (s.older ? confirmExport(true) : void exportChat())}
             >
               <Download size={16} />
             </button>
@@ -682,8 +745,8 @@ export function Chat({
         <button
           className="icon focus-button"
           aria-pressed={focused}
-          title={focused ? 'Przywróć panele (Ctrl + .)' : 'Tryb skupienia (Ctrl + .)'}
-          aria-label="Tryb skupienia"
+          title={focused ? tr('Przywróć panele (Ctrl + .)') : tr('Tryb skupienia (Ctrl + .)')}
+          aria-label={tr('Tryb skupienia')}
           onClick={onFocusMode}
         >
           {focused ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
@@ -704,8 +767,8 @@ export function Chat({
           <input
             ref={searchBox}
             autoFocus
-            aria-label="Szukaj w rozmowie"
-            placeholder="Szukaj we wczytanych wiadomościach…"
+            aria-label={tr('Szukaj w rozmowie')}
+            placeholder={tr('Szukaj we wczytanych wiadomościach…')}
             value={query}
             onChange={(e) => {
               setQuery(e.target.value)
@@ -715,21 +778,21 @@ export function Chat({
           {s.older && (
             <button
               className="find-older"
-              title="Wczytaj starsze wiadomości"
-              aria-label="Wczytaj starsze wiadomości"
+              title={tr('Wczytaj starsze wiadomości')}
+              aria-label={tr('Wczytaj starsze wiadomości')}
               disabled={busy || fetching}
               onClick={loadOlder}
             >
               {fetching ? <LoaderCircle className="spin" size={15} /> : <History size={15} />}
-              <span>Wczytaj starsze</span>
+              <span>{tr('Wczytaj starsze')}</span>
             </button>
           )}
           <span role="status">
-            {matches.length ? index + 1 + ' / ' + matches.length : query.trim() ? 'Brak wyników' : ''}
+            {matches.length ? index + 1 + ' / ' + matches.length : query.trim() ? tr('Brak wyników') : ''}
           </span>
           <button
             className="icon"
-            title="Poprzednia wiadomość (Shift + Enter)"
+            title={tr('Poprzednia wiadomość (Shift + Enter)')}
             disabled={!matches.length}
             onClick={() => nextMatch(-1)}
           >
@@ -737,13 +800,13 @@ export function Chat({
           </button>
           <button
             className="icon"
-            title="Następna wiadomość (Enter)"
+            title={tr('Następna wiadomość (Enter)')}
             disabled={!matches.length}
             onClick={() => nextMatch(1)}
           >
             <ChevronDown size={15} />
           </button>
-          <button className="icon" title="Zamknij wyszukiwanie (Esc)" onClick={closeFind}>
+          <button className="icon" title={tr('Zamknij wyszukiwanie (Esc)')} onClick={closeFind}>
             <X size={15} />
           </button>
         </div>
@@ -771,7 +834,7 @@ export function Chat({
           <div className="transcript">
             {s.older && (
               <button className="secondary older" disabled={busy || fetching} onClick={loadOlder}>
-                Wczytaj starsze wiadomości
+                {tr('Wczytaj starsze wiadomości')}
               </button>
             )}
             <Transcript
@@ -805,31 +868,31 @@ export function Chat({
         {!pinned && s.turns.length > 0 && (
           <button
             className={unread ? 'down unread' : 'down icon'}
-            title="Na koniec rozmowy"
-            aria-label={unread ? 'Nowa treść. Na koniec rozmowy' : 'Na koniec rozmowy'}
+            title={tr('Na koniec rozmowy')}
+            aria-label={unread ? tr('Nowa treść. Na koniec rozmowy') : tr('Na koniec rozmowy')}
             onClick={bottom}
           >
             <ArrowDown size={18} />
-            {unread && 'Nowa treść'}
+            {unread && tr('Nowa treść')}
           </button>
         )}
         {stale && (
           <div className="stale-note">
             {s.active
-              ? 'Zadanie się zmieniło. Kliknij przycisk wskazówki lub kolejki.'
-              : 'Zadanie zakończone. Kliknij „' + sendLabel + '”, aby rozpocząć nowe.'}
+              ? tr('Zadanie się zmieniło. Kliknij przycisk wskazówki lub kolejki.')
+              : tr('Zadanie zakończone. Kliknij „') + sendLabel + tr('”, aby rozpocząć nowe.')}
           </div>
         )}
         {invalidChoice ? (
           <div className="stale-note">
             {unknownModel
-              ? 'Model szkicu jest niedostępny. Wybierz inny model.'
-              : 'Wybierz poziom rozumowania dostępny w tym modelu.'}
+              ? tr('Model szkicu jest niedostępny. Wybierz inny model.')
+              : tr('Wybierz poziom rozumowania dostępny w tym modelu.')}
           </div>
         ) : (
           incompatible && (
             <div className="stale-note">
-              Wybrany model nie obsługuje obrazów. Usuń obraz lub zmień model.
+              {tr('Wybrany model nie obsługuje obrazów. Usuń obraz lub zmień model.')}
             </div>
           )
         )}
@@ -845,17 +908,21 @@ export function Chat({
               {menu.start === undefined ? (
                 <input
                   autoFocus
-                  aria-label={menu.kind === 'template' ? 'Szukaj szablonów' : 'Szukaj plików projektu'}
+                  aria-label={
+                    menu.kind === 'template' ? tr('Szukaj szablonów') : tr('Szukaj plików projektu')
+                  }
                   value={menu.query}
-                  placeholder={menu.kind === 'template' ? 'Szukaj szablonów…' : 'Szukaj plików projektu…'}
+                  placeholder={
+                    menu.kind === 'template' ? tr('Szukaj szablonów…') : tr('Szukaj plików projektu…')
+                  }
                   onChange={(e) => displayMenu({ ...menu, query: e.target.value })}
                 />
               ) : (
-                <span>Pliki projektu</span>
+                <span>{tr('Pliki projektu')}</span>
               )}
               <button
                 className="icon"
-                title="Zamknij (Esc)"
+                title={tr('Zamknij (Esc)')}
                 onClick={() => {
                   showMenu(null)
                   box.current?.focus()
@@ -867,7 +934,7 @@ export function Chat({
             <div
               className="composer-items scroll"
               role="listbox"
-              aria-label={menu.kind === 'template' ? 'Szablony' : 'Pliki projektu'}
+              aria-label={menu.kind === 'template' ? tr('Szablony') : tr('Pliki projektu')}
             >
               {menuItems.map((item, i) => (
                 <button
@@ -887,7 +954,8 @@ export function Chat({
             </div>
             {!menuItems.length && (
               <p role="status">
-                {lookupError || (menu.kind === 'file' && !files ? 'Szukam plików…' : 'Brak wyników')}
+                {lookupError ||
+                  (menu.kind === 'file' && !files ? tr('Szukam plików…') : tr('Brak wyników'))}
               </p>
             )}
           </div>
@@ -901,25 +969,25 @@ export function Chat({
                 <i />
               </span>
               <span role="status">
-                {receipt || (s.approvals.length ? 'Czeka na decyzję' : assistant + ' pracuje')}
+                {receipt || (s.approvals.length ? tr('Czeka na decyzję') : assistant + ' ' + tr('pracuje'))}
               </span>
               <Elapsed key={active.id} start={active.start} />
               <button
                 className="stop"
-                aria-label="Zatrzymaj"
-                title="Zatrzymaj zadanie"
-                disabled={s.action === 'Zatrzymywanie'}
+                aria-label={tr('Zatrzymaj')}
+                title={tr('Zatrzymaj zadanie')}
+                disabled={s.action === 'stop'}
                 onClick={async () =>
-                  report(await api.stop(tabId).catch(() => 'Nie udało się zatrzymać zadania.'))
+                  report(await api.stop(tabId).catch(() => tr('Nie udało się zatrzymać zadania.')))
                 }
               >
                 <Square size={10} fill="currentColor" />
-                <span>Zatrzymaj</span>
+                <span>{tr('Zatrzymaj')}</span>
               </button>
             </div>
           )}
           {!!attachments.length && (
-            <div className="draft-files scroll" aria-label="Załączniki">
+            <div className="draft-files scroll" aria-label={tr('Załączniki')}>
               {attachments.map((a) => (
                 <span key={a.id} title={a.name}>
                   {a.kind === 'file' ? (
@@ -932,7 +1000,7 @@ export function Chat({
                   <span>{a.name}</span>
                   <button
                     className="icon"
-                    title={'Usuń załącznik ' + a.name}
+                    title={tr('Usuń załącznik') + ' ' + a.name}
                     disabled={submitting}
                     onClick={() => update({ attachments: attachments.filter((f) => f.id !== a.id) })}
                   >
@@ -947,16 +1015,16 @@ export function Chat({
             rows={2}
             placeholder={
               queueOnly
-                ? 'Opisz kolejne zadanie…'
+                ? tr('Opisz kolejne zadanie…')
                 : active
-                  ? 'Dopisz wskazówkę do trwającego zadania…'
+                  ? tr('Dopisz wskazówkę do trwającego zadania…')
                   : s.project
                     ? assistant === 'Astra'
-                      ? 'Opisz zadanie dla Astry…'
-                      : 'Opisz zadanie…'
-                    : 'Co chcesz zrobić w projekcie?'
+                      ? tr('Opisz zadanie dla Astry…')
+                      : tr('Opisz zadanie…')
+                    : tr('Co chcesz zrobić w projekcie?')
             }
-            aria-label="Wiadomość"
+            aria-label={tr('Wiadomość')}
             maxLength={maxText}
             value={text}
             readOnly={submitting}
@@ -996,8 +1064,8 @@ export function Chat({
             <button
               data-composer-menu
               className="icon"
-              aria-label="Szablony"
-              title="Szablony wiadomości"
+              aria-label={tr('Szablony')}
+              title={tr('Szablony wiadomości')}
               disabled={submitting}
               aria-expanded={menu?.kind === 'template'}
               onClick={() =>
@@ -1009,8 +1077,8 @@ export function Chat({
             <button
               data-composer-menu
               className="icon"
-              aria-label="Dodaj plik z projektu"
-              title={s.project ? 'Dodaj plik z projektu (@)' : 'Najpierw wybierz folder'}
+              aria-label={tr('Dodaj plik z projektu')}
+              title={s.project ? tr('Dodaj plik z projektu (@)') : tr('Najpierw wybierz folder')}
               disabled={!s.project || submitting || importing || attachments.length >= maxFiles}
               aria-expanded={menu?.kind === 'file'}
               onClick={() => displayMenu(menu?.kind === 'file' ? null : { kind: 'file', query: '' })}
@@ -1019,13 +1087,13 @@ export function Chat({
             </button>
             <button
               className="icon"
-              aria-label="Dodaj obraz"
+              aria-label={tr('Dodaj obraz')}
               title={
                 cannotImage
-                  ? 'Model nie obsługuje obrazów'
+                  ? tr('Model nie obsługuje obrazów')
                   : !s.project
-                    ? 'Najpierw wybierz folder'
-                    : 'Dodaj obraz, wklej lub przeciągnij (do 10 MiB)'
+                    ? tr('Najpierw wybierz folder')
+                    : tr('Dodaj obraz, wklej lub przeciągnij (do 10 MiB)')
               }
               disabled={
                 !s.project || cannotImage || submitting || importing || attachments.length >= maxFiles
@@ -1035,7 +1103,7 @@ export function Chat({
               {importing ? <LoaderCircle size={16} className="spin" /> : <ImagePlus size={17} />}
             </button>
             <Selector
-              label="Model"
+              label={tr('Model')}
               kind="model"
               items={modelChoices}
               value={model === defaultModel ? '' : model}
@@ -1043,7 +1111,7 @@ export function Chat({
               disabled={busy || !s.models.length}
             />
             <Selector
-              label="Poziom rozumowania"
+              label={tr('Poziom rozumowania')}
               kind="effort"
               items={effortChoices}
               value={effort === inherited ? '' : effort}
@@ -1057,18 +1125,18 @@ export function Chat({
             {s.active && (
               <button
                 className="enqueue"
-                title="Dodaj jako osobne zadanie do kolejki"
-                aria-label="Dodaj do kolejki"
+                title={tr('Dodaj jako osobne zadanie do kolejki')}
+                aria-label={tr('Dodaj do kolejki')}
                 disabled={!text.trim() || blocked || incompatible}
                 onClick={() => void send(true, true)}
               >
                 <ListPlus size={17} />
-                <span>Do kolejki</span>
+                <span>{tr('Do kolejki')}</span>
               </button>
             )}
             <button
               className="send"
-              title={!s.project ? 'Najpierw wybierz folder' : sendLabel + ' (' + shortcut + ')'}
+              title={!s.project ? tr('Najpierw wybierz folder') : sendLabel + ' (' + shortcut + ')'}
               aria-label={sendLabel}
               onClick={() => void send(true)}
               disabled={!text.trim() || blocked || incompatible || invalidChoice}
@@ -1091,10 +1159,10 @@ export function Chat({
             <kbd>
               <CornerDownLeft size={11} /> {shortcut}
             </kbd>{' '}
-            {sendLabel.toLocaleLowerCase('pl')}
+            {sendLabel.toLocaleLowerCase(locale())}
           </span>
           <span>
-            <kbd>{s.prefs.enter === 'ctrl' ? 'Enter' : 'Shift + Enter'}</kbd> nowy wiersz
+            <kbd>{s.prefs.enter === 'ctrl' ? 'Enter' : 'Shift + Enter'}</kbd> {tr('nowy wiersz')}
           </span>
         </div>
       </div>

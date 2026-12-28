@@ -1,12 +1,21 @@
 import { cpSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
-import { compareVersions, releaseAsset, stableVersion, validateHistory } from '../src/updates.ts'
+import copy from './site-copy.json' with { type: 'json' }
+import { languages, locales, tr } from '../src/i18n.ts'
+import bundled from '../changelog.json' with { type: 'json' }
+import {
+  localizedNotes,
+  compareVersions,
+  releaseAsset,
+  stableVersion,
+  validateHistory,
+} from '../src/updates.ts'
 
 const root = resolve(import.meta.dirname, '..')
 const docs = join(root, 'docs')
 const legacy = '2.1.0'
 const releases = 'https://github.com/lachaczm/Luneta/releases'
-const date = new Intl.DateTimeFormat('pl-PL', { dateStyle: 'long', timeZone: 'UTC' })
+const date = (lang) => new Intl.DateTimeFormat(locales[lang], { dateStyle: 'long', timeZone: 'UTC' })
 
 function filenames(version) {
   const prefix = 'Luneta-' + (version === legacy ? '2.1' : version) + '-'
@@ -28,24 +37,87 @@ function fill(template, pattern, count, render) {
   return html
 }
 
-function labels(html, values) {
+function labels(html, values, copies = 1) {
   for (const [key, value] of Object.entries(values)) {
     const count = key === 'version' || key === 'setup-size' ? 2 : 1
-    html = fill(html, new RegExp(`(data-release="${key}">)[^<]*`, 'g'), count, (_, start) => start + value)
+    html = fill(
+      html,
+      new RegExp(`(data-release="${key}">)[^<]*`, 'g'),
+      count * copies,
+      (_, start) => start + value,
+    )
   }
   return html
 }
 
 // Same script-free guide for the website, installer and portable archive.
-export function renderGuide(version) {
+const codes = Object.keys(languages)
+const linksFor = (path) =>
+  codes
+    .map(
+      (lang) =>
+        '<a lang="' +
+        lang +
+        '" hreflang="' +
+        lang +
+        '" href="' +
+        path(lang) +
+        '">' +
+        languages[lang] +
+        '</a>',
+    )
+    .join(' · ')
+export function renderGuide(version, lang) {
   const modern = compareVersions(version, legacy) > 0
   const names = filenames(version)
   const template = readFileSync(join(root, 'Instrukcja.html'), 'utf8')
-  let html = fill(template, /<title>Luneta ·/g, 1, () => `<title>Luneta ${version} ·`)
-  html = fill(html, /<!-- updater -->([\s\S]*?)<!-- \/updater -->\s*/g, 1, (_, section) =>
+  const pages = (lang ? [lang] : codes).map((code) => {
+    const page =
+      code === 'pl'
+        ? template.slice(template.indexOf('<div class="page">'), template.indexOf('</body>'))
+        : readFileSync(join(root, 'scripts', 'guide.' + code + '.html'), 'utf8')
+    const id = lang || code === 'pl' ? '' : code + '-'
+    const content = page
+      .replace(/( id="|href="#|url\(#)([a-z][\w-]*)/gi, (_, attr, value) => attr + id + value)
+      .replace('href="#' + id + 'gora"', 'href="#' + code + '"')
+    return '<div class="guide-page" lang="' + code + '" id="' + code + '">' + content + '</div>'
+  })
+  const switcher = linksFor((code) => (lang ? '../' + code + '/instrukcja.html' : '#' + code))
+  const head = template
+    .slice(0, template.indexOf('<body'))
+    .replace('lang="pl"', 'lang="' + (lang || 'pl') + '"')
+    .replace(
+      'Instrukcja użytkownika',
+      lang === 'en'
+        ? 'User guide'
+        : lang === 'ru'
+          ? 'Руководство пользователя'
+          : lang
+            ? 'Instrukcja użytkownika'
+            : 'Instrukcja · User guide · Руководство',
+    )
+    .replace(
+      '</style>',
+      `.guide-lang{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:18px 4px 0}
+      .guide-page:not([lang=pl]){display:none}
+      .guide-page:target,.guide-page:has(:target){display:block}
+      body:has(.guide-page:not([lang=pl]):target, .guide-page:not([lang=pl]) :target) .guide-page[lang=pl]{display:none}
+      .guide-page:only-of-type{display:block}
+      @media print{.guide-lang{display:none}}
+    </style>`,
+    )
+  const guide =
+    head +
+    '<body id="gora"><aside class="guide-lang">' +
+    switcher +
+    '</aside>' +
+    pages.join('') +
+    '</body></html>\n'
+  let html = fill(guide, /<title>Luneta ·/g, 1, () => `<title>Luneta ${version} ·`)
+  html = fill(html, /<!-- updater -->([\s\S]*?)<!-- \/updater -->\s*/g, pages.length, (_, section) =>
     modern ? section.trimStart() : '',
   )
-  return labels(html, { version, 'setup-name': names.setup, 'portable-name': names.portable })
+  return labels(html, { version, 'setup-name': names.setup, 'portable-name': names.portable }, pages.length)
 }
 
 // Names and individual changes are plain text, never markup or Markdown.
@@ -53,13 +125,25 @@ function escape(text) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
-function renderRelease(entry, index) {
+function renderRelease(entry, index, lang) {
+  // Already published Polish-only histories can use matching bundled translations.
+  const original = bundled.find(
+    (item) =>
+      item.version === entry.version &&
+      item.name === entry.name &&
+      item.date === entry.date &&
+      ['added', 'fixed', 'removed'].every(
+        (key) => JSON.stringify(entry[key]) === JSON.stringify(item[key]),
+      ),
+  )
+  entry = localizedNotes(entry.translations ? entry : (original ?? entry), lang)
   const sections = []
-  for (const [key, title] of [
+  for (const [key, heading] of [
     ['added', 'Nowości'],
     ['fixed', 'Poprawki'],
     ['removed', 'Usunięto'],
   ]) {
+    const title = tr(heading, lang)
     if (!entry[key].length) continue
     const list = '<ul>' + entry[key].map((item) => `<li>${escape(item)}</li>`).join('') + '</ul>'
     sections.push(
@@ -69,12 +153,83 @@ function renderRelease(entry, index) {
     )
   }
   return `<details class="release"${index === 0 ? ' open' : ''}>
-            <summary><span><strong>v${entry.version}</strong>${escape(entry.name)}<time datetime="${entry.date}">${date.format(new Date(entry.date))}</time></span></summary>
+            <summary><span><strong>v${entry.version}</strong>${escape(entry.name)}<time datetime="${entry.date}">${date(lang).format(new Date(entry.date))}</time></span></summary>
             ${sections.join('\n            ')}
           </details>`
 }
 
-export function renderIndex(release, history) {
+function translatedTemplate(lang, rootPage) {
+  const base = rootPage ? './' : '../'
+  const canonical = 'https://lachaczm.github.io/Luneta/'
+  const template = readFileSync(join(docs, 'index.html'), 'utf8').replace(
+    /<!-- changes -->[\s\S]*?<!-- \/changes -->/,
+    '<!-- changes --><!-- /changes -->',
+  )
+  const translated = template.replace(
+    /(>)([^<>]+)(?=<)|((?:aria-label|alt|title|content)=")([^"]+)(?=")/g,
+    (all, tag, text, attr, value) => {
+      const fragment = text ?? value
+      const key = fragment.trim().replace(/\s+/g, ' ')
+      if (!Object.hasOwn(copy, key)) return all
+      const result = lang === 'pl' ? key : copy[key][lang === 'en' ? 0 : 1]
+      return (
+        (tag ?? attr) + fragment.replace(fragment.trim(), () => escape(result).replaceAll('"', '&quot;'))
+      )
+    },
+  )
+  const alternate = codes
+    .map((code) => '<link rel="alternate" hreflang="' + code + '" href="' + canonical + code + '/" />')
+    .join('\n')
+  const options = codes
+    .map(
+      (code) =>
+        '<label lang="' +
+        code +
+        '"><input type="radio" name="language" value="' +
+        code +
+        '" />' +
+        languages[code] +
+        '</label>',
+    )
+    .join('')
+  const chooser = `<dialog class="language-dialog" aria-labelledby="pick-language">
+    <form method="dialog"><img alt="" width="48" height="48" src="${base}assets/icon.svg"/>
+      <strong>Luneta</strong><h2 id="pick-language" aria-live="polite">${tr('Wybierz język', lang)}</h2>
+      <fieldset>${options}</fieldset>
+      <label><input type="checkbox" checked name="remember"/><span>${tr('Zapamiętaj mój wybór', lang)}</span></label>
+      <button class="button primary" type="submit">${tr('Dalej', lang)}</button>
+    </form></dialog>`
+  return translated
+    .replace(
+      '<html lang="pl">',
+      '<html lang="' + lang + '" data-entry="' + (rootPage ? 'root' : 'localized') + '">',
+    )
+    .replaceAll('"' + canonical + '"', '"' + canonical + lang + '/"')
+    .replaceAll('"./assets/', '"' + base + 'assets/')
+    .replaceAll('"./style.css', '"' + base + 'style.css')
+    .replaceAll('"./site.js', '"' + base + 'site.js')
+    .replace(/(assets\/)(agents|queue|history)\.png/g, '$1' + lang + '/$2.png')
+    .replaceAll('./pierwszy-start.png', base + 'assets/' + lang + '/profiles.png')
+    .replace('</head>', alternate + '\n</head>')
+    .replace(
+      '<body id="gora">',
+      '<body id="gora">' +
+        chooser +
+        '<noscript><div class="language-links">' +
+        linksFor((code) => base + code + '/index.html') +
+        '</div></noscript>',
+    )
+    .replace(
+      '<a class="repo button"',
+      '<button class="language-change" hidden aria-label="' +
+        tr('Wybierz język', lang) +
+        '">' +
+        languages[lang] +
+        ' ▾</button><a class="repo button"',
+    )
+}
+export function renderIndex(release, history, language) {
+  const lang = language ?? 'pl'
   const version = stableVersion(release)
   const entries = validateHistory(history, version)
   const links = { notes: `${releases}/tag/v${version}` }
@@ -84,13 +239,17 @@ export function renderIndex(release, history) {
     links[key] = url
     if (key !== 'checksums') text[key + '-size'] = Math.max(1, Math.round(size / 1_000_000)) + ' MB'
   }
-  let html = labels(readFileSync(join(docs, 'index.html'), 'utf8'), text)
+  let html = labels(translatedTemplate(lang, !language), text)
   for (const [key, href] of Object.entries(links)) {
     const pattern = new RegExp(`(data-release="${key}"\\s+href=")[^"]*`, 'g')
     html = fill(html, pattern, key === 'notes' ? 1 : 2, (_, start) => start + href)
   }
   return fill(html, /<!-- changes -->[\s\S]*?<!-- \/changes -->/g, 1, () =>
-    ['<!-- changes -->', ...entries.map(renderRelease), '<!-- /changes -->'].join('\n          '),
+    [
+      '<!-- changes -->',
+      ...entries.map((entry, i) => renderRelease(entry, i, lang)),
+      '<!-- /changes -->',
+    ].join('\n          '),
   )
 }
 
@@ -104,6 +263,12 @@ export function buildSite(release, history, output) {
   }
   writeFileSync(join(output, 'index.html'), index)
   writeFileSync(join(output, 'instrukcja.html'), guide)
+  for (const code of codes) {
+    const dir = join(output, code)
+    mkdirSync(dir)
+    writeFileSync(join(dir, 'index.html'), renderIndex(release, history, code))
+    writeFileSync(join(dir, 'instrukcja.html'), renderGuide(stableVersion(release), code))
+  }
 }
 
 if (import.meta.main) {

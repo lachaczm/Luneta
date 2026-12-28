@@ -16,7 +16,14 @@ import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import pkg from '../package.json' with { type: 'json' }
 import history from '../changelog.json' with { type: 'json' }
-import { releaseAsset, stableVersion, compareVersions, validateHistory } from '../src/updates.ts'
+import { tr } from '../src/i18n.ts'
+import {
+  localizedNotes,
+  releaseAsset,
+  stableVersion,
+  compareVersions,
+  validateHistory,
+} from '../src/updates.ts'
 import { buildSite, renderGuide } from './site.mjs'
 
 const repo = 'lachaczm/Luneta'
@@ -50,12 +57,18 @@ export function check() {
   assert(renderGuide(version).includes(binaries[0]))
 }
 export function releaseText(entry) {
+  return ['pl', 'en', 'ru']
+    .map((lang) => releaseSection(localizedNotes(entry, lang), lang))
+    .join('\n---\n\n')
+}
+function releaseSection(entry, lang) {
   const sections = ['## Luneta ' + entry.version + ' · ' + entry.name, entry.date + ' · Windows 11 x64']
-  for (const [key, title] of [
+  for (const [key, heading] of [
     ['added', 'Nowości'],
     ['fixed', 'Poprawki'],
     ['removed', 'Usunięto'],
   ]) {
+    const title = tr(heading, lang)
     if (!entry[key].length) continue
     const list = entry[key].map((item) => '- ' + item).join('\n')
     sections.push(
@@ -64,16 +77,44 @@ export function releaseText(entry) {
         : '### ' + title + '\n\n' + list,
     )
   }
-  sections.push(
-    '### Instalacja',
-    'Pobierz **Luneta-' +
-      entry.version +
-      '-Setup.exe** albo rozpakuj całe archiwum **Luneta-' +
-      entry.version +
-      '-Portable.zip**. Zamknij poprzednią wersję przed instalacją. Z Lunety 2.1.0 przejdź ręcznie. W kolejnych wydaniach kliknij numer wersji w aplikacji.',
-    'Instalator nie ma podpisu Authenticode. Sprawdź sumę SHA-256 pobranego pliku w **SHA256SUMS.txt**.',
-    '[Strona Lunety](https://lachaczm.github.io/Luneta/) · [Instrukcja](https://lachaczm.github.io/Luneta/instrukcja.html)',
-  )
+  if (lang !== 'pl') {
+    const setup = '**Luneta-' + entry.version + '-Setup.exe**',
+      zip = '**Luneta-' + entry.version + '-Portable.zip**'
+    const url = 'https://lachaczm.github.io/Luneta/' + lang + '/'
+    sections.push(
+      ...(lang === 'en'
+        ? [
+            '### Installation',
+            'Close Luneta. Run ' +
+              setup +
+              ' or extract all of ' +
+              zip +
+              '. Update 2.1.0 manually. In later versions click the version number.',
+            'The installer is unsigned. Verify SHA-256 against **SHA256SUMS.txt**.',
+            '[Website](' + url + ') · [User guide](' + url + 'instrukcja.html)',
+          ]
+        : [
+            '### Установка',
+            'Закройте Luneta. Запустите ' +
+              setup +
+              ' или распакуйте ' +
+              zip +
+              ' целиком. Обновите 2.1.0 вручную. В следующих версиях нажмите номер версии.',
+            'У установщика нет цифровой подписи. Сверьте SHA-256 с **SHA256SUMS.txt**.',
+            '[Сайт](' + url + ') · [Руководство](' + url + 'instrukcja.html)',
+          ]),
+    )
+  } else
+    sections.push(
+      '### Instalacja',
+      'Pobierz **Luneta-' +
+        entry.version +
+        '-Setup.exe** albo rozpakuj całe archiwum **Luneta-' +
+        entry.version +
+        '-Portable.zip**. Zamknij poprzednią wersję przed instalacją. Z Lunety 2.1.0 przejdź ręcznie. W kolejnych wydaniach kliknij numer wersji w aplikacji.',
+      'Instalator nie ma podpisu Authenticode. Sprawdź sumę SHA-256 pobranego pliku w **SHA256SUMS.txt**.',
+      '[Strona Lunety](https://lachaczm.github.io/Luneta/) · [Instrukcja](https://lachaczm.github.io/Luneta/instrukcja.html)',
+    )
   return sections.join('\n\n') + '\n'
 }
 async function checksums() {
@@ -268,7 +309,18 @@ async function liveSite(output, expected) {
   buildSite(release, notes, dest)
   if (screenshot) writeFileSync(join(dest, 'pierwszy-start.png'), screenshot)
   if (output === 'verify') {
-    for (const page of ['index.html', 'instrukcja.html', 'pierwszy-start.png', 'style.css', 'site.js']) {
+    for (const page of [
+      'index.html',
+      'instrukcja.html',
+      'pierwszy-start.png',
+      'style.css',
+      'site.js',
+      ...['pl', 'en', 'ru'].flatMap((lang) => [
+        lang + '/index.html',
+        lang + '/instrukcja.html',
+        ...['agents', 'history', 'queue', 'profiles'].map((file) => 'assets/' + lang + '/' + file + '.png'),
+      ]),
+    ]) {
       const response = await fetch('https://lachaczm.github.io/Luneta/' + page + '?v=' + Date.now(), {
         signal: AbortSignal.timeout(20000),
       })

@@ -4,6 +4,7 @@ for (const name of process.argv.length > 2
   ? process.argv.slice(2)
   : [
       'smoke',
+      'languages',
       'lookup',
       'outage',
       'menus',

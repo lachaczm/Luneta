@@ -1,3 +1,4 @@
+import { tr, label, diagnostic, locale } from '../i18n.ts'
 import { useState, useEffect, useRef, useLayoutEffect, useDeferredValue, type ReactNode } from 'react'
 import {
   Activity,
@@ -34,13 +35,18 @@ import { AgentsView } from './agents.tsx'
 import { summarizeChanges } from './agents-diff.ts'
 import { QueuePanel } from './queue.tsx'
 
-const title: Record<string, string> = {
-  inProgress: 'W toku',
-  completed: 'Zakończono',
-  declined: 'Odrzucono',
-  failed: 'Błąd',
-  interrupted: 'Zatrzymano',
-  disconnected: 'Rozłączono',
+const title = (): Record<string, string> => ({
+  inProgress: tr('W toku'),
+  completed: tr('Zakończono'),
+  declined: tr('Odrzucono'),
+  failed: tr('Błąd'),
+  interrupted: tr('Zatrzymano'),
+  disconnected: tr('Rozłączono'),
+})
+function eventTitle(e: EventItem) {
+  if (e.externalTitle) return e.title
+  if (e.kind === 'decision') return e.title.split(' · ').map(label).join(' · ')
+  return diagnostic(e.title)
 }
 function Details({ e, full = false }: { e: EventItem; full?: boolean }) {
   const detail =
@@ -56,19 +62,22 @@ function Details({ e, full = false }: { e: EventItem; full?: boolean }) {
       {e.output && (
         <>
           <div className="group-line">
-            Wynik <CopyButton text={e.output} />
+            {tr('Wynik')} <CopyButton text={e.output} />
           </div>
           <pre className="snippet">{e.output}</pre>
         </>
       )}
       {e.output?.includes('\uFFFD') && (
         <p className="encoding">
-          CLI przekazał nieczytelne znaki w wyniku. Sprawdź kodowanie wyjścia narzędzia.
+          {tr('CLI przekazał nieczytelne znaki w wyniku. Sprawdź kodowanie wyjścia narzędzia.')}
         </p>
       )}
       {(e.code != null || e.ms != null) && (
         <small>
-          {[e.code != null ? 'Kod wyjścia ' + e.code : '', e.ms != null ? e.ms + ' ms' : '']
+          {[
+            e.code != null ? tr('Kod wyjścia') + ' ' + e.code : '',
+            e.ms != null ? e.ms.toLocaleString(locale()) + ' ' + tr('ms') : '',
+          ]
             .filter(Boolean)
             .join(' · ')}
         </small>
@@ -102,11 +111,11 @@ function Entry({ e, waiting }: { e: EventItem; waiting: boolean }) {
       </span>
       <div>
         <button className="entrytitle" disabled={!info} onClick={() => toggle(!open)} aria-expanded={open}>
-          <b>{e.title}</b>
+          <b>{eventTitle(e)}</b>
           {info && (open ? <ChevronDown size={14} /> : <ChevronRight size={14} />)}
         </button>
         <small>
-          <span>{title[e.status] || e.status}</span> · {time(e.at)}
+          <span>{title()[e.status] || e.status}</span> · {time(e.at)}
         </small>
         {preview && !open && (
           <button className="entry-preview" title={preview} onClick={() => toggle(true)}>
@@ -117,14 +126,14 @@ function Entry({ e, waiting }: { e: EventItem; waiting: boolean }) {
           <div className="event-details">
             {!e.files && (
               <button className="expand-result" disabled={waiting} onClick={() => zoom(true)}>
-                Szczegóły <ArrowUpRight size={12} />
+                {tr('Szczegóły')} <ArrowUpRight size={12} />
               </button>
             )}
             <Details e={e} />
           </div>
         )}
         {large && !waiting && (
-          <Modal large title={e.title} onClose={() => zoom(false)}>
+          <Modal large title={eventTitle(e)} onClose={() => zoom(false)}>
             <div className="full-event">
               <Details e={e} full />
             </div>
@@ -152,7 +161,7 @@ function Filter({
         <input
           type="search"
           value={query}
-          placeholder={children ? 'Szukaj…' : label}
+          placeholder={children ? tr('Szukaj…') : label}
           aria-label={label}
           onChange={(e) => change(e.target.value)}
         />
@@ -170,31 +179,31 @@ function Progress({ t }: { t: Turn }) {
       {usage && (
         <div className="inspect-usage">
           <div>
-            Tokeny rozmowy <b>{usage.total.toLocaleString('pl-PL')}</b>
+            {tr('Tokeny rozmowy')} <b>{usage.total.toLocaleString(locale())}</b>
           </div>
           <div>
-            {usage.window ? 'Kontekst' : 'Ostatnie wywołanie'}{' '}
+            {usage.window ? tr('Kontekst') : tr('Ostatnie wywołanie')}{' '}
             <b>
-              {usage.last.toLocaleString('pl-PL')}
-              {usage.window && ' / ' + usage.window.toLocaleString('pl-PL')}
+              {usage.last.toLocaleString(locale())}
+              {usage.window && ' / ' + usage.window.toLocaleString(locale())}
             </b>
           </div>
           {usage.window && (
-            <progress value={usage.last} max={usage.window} aria-label="Wykorzystanie kontekstu" />
+            <progress value={usage.last} max={usage.window} aria-label={tr('Wykorzystanie kontekstu')} />
           )}
         </div>
       )}
       {steps.length > 0 && (
         <details className="inspect-plan" open>
           <summary>
-            Plan działania · {done}/{steps.length}
+            {tr('Plan działania ·')} {done}/{steps.length}
           </summary>
-          <progress value={done} max={steps.length} aria-label="Ukończone kroki" />
+          <progress value={done} max={steps.length} aria-label={tr('Ukończone kroki')} />
           {t.explanation && <p>{t.explanation}</p>}
           <ol>
             {steps.map((row, i) => (
               <li key={i} className={row.status}>
-                <span aria-label={title[row.status] || 'Oczekuje'}>
+                <span aria-label={title()[row.status] || tr('Oczekuje')}>
                   {row.status === 'completed' ? '✓' : row.status === 'inProgress' ? '→' : '○'}
                 </span>
                 {row.step}
@@ -209,7 +218,7 @@ function Progress({ t }: { t: Turn }) {
 function Timeline({ t, waiting, follow }: { t: Turn; waiting: boolean; follow: boolean }) {
   const [query, change] = useState('')
   const [kind, setKind] = useState('')
-  const needle = useDeferredValue(query.trim().toLocaleLowerCase('pl'))
+  const needle = useDeferredValue(query.trim().toLocaleLowerCase(locale()))
   const events: EventItem[] = [
     ...t.events,
     ...t.messages
@@ -219,7 +228,7 @@ function Timeline({ t, waiting, follow }: { t: Turn; waiting: boolean; follow: b
         id: 's-' + m.id,
         at: m.at,
         status: 'completed',
-        title: 'Dodano wskazówkę',
+        title: tr('Dodano wskazówkę'),
         detail: m.text,
       })),
   ]
@@ -233,8 +242,8 @@ function Timeline({ t, waiting, follow }: { t: Turn; waiting: boolean; follow: b
         return false
       return (
         !needle ||
-        [e.title, e.output, e.detail, title[e.status], ...(e.files?.map((f) => f.path) ?? [])].some((v) =>
-          v?.toLocaleLowerCase('pl').includes(needle),
+        [eventTitle(e), e.output, e.detail, title()[e.status], ...(e.files?.map((f) => f.path) ?? [])].some(
+          (v) => v?.toLocaleLowerCase(locale()).includes(needle),
         )
       )
     })
@@ -268,16 +277,16 @@ function Timeline({ t, waiting, follow }: { t: Turn; waiting: boolean; follow: b
     <div className="timeline" ref={view}>
       <Progress t={t} />
       {!!events.length && (
-        <Filter query={query} change={change} label="Szukaj w przebiegu">
-          <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Rodzaj zdarzeń">
-            <option value="">Wszystkie</option>
-            <option value="cmd">Polecenia</option>
-            <option value="tool">Narzędzia</option>
-            <option value="file">Pliki</option>
-            <option value="decision">Decyzje</option>
-            <option value="errors">Problemy</option>
-            <option value="plan">Plany</option>
-            <option value="info">Informacje</option>
+        <Filter query={query} change={change} label={tr('Szukaj w przebiegu')}>
+          <select value={kind} onChange={(e) => setKind(e.target.value)} aria-label={tr('Rodzaj zdarzeń')}>
+            <option value="">{tr('Wszystkie')}</option>
+            <option value="cmd">{tr('Polecenia')}</option>
+            <option value="tool">{tr('Narzędzia')}</option>
+            <option value="file">{tr('Pliki')}</option>
+            <option value="decision">{tr('Decyzje')}</option>
+            <option value="errors">{tr('Problemy')}</option>
+            <option value="plan">{tr('Plany')}</option>
+            <option value="info">{tr('Informacje')}</option>
           </select>
         </Filter>
       )}
@@ -286,11 +295,13 @@ function Timeline({ t, waiting, follow }: { t: Turn; waiting: boolean; follow: b
           <Radio size={15} />
         </span>
         <div>
-          <b>Wysłano zadanie</b>
+          <b>{tr('Wysłano zadanie')}</b>
           <small>{ago(t.start)}</small>
         </div>
       </article>
-      {!visible.length && (query || kind) && <p className="inspect-none">Brak pasujących zdarzeń.</p>}
+      {!visible.length && (query || kind) && (
+        <p className="inspect-none">{tr('Brak pasujących zdarzeń.')}</p>
+      )}
       {visible.map((e) => (
         <Entry key={e.id} e={e} waiting={waiting} />
       ))}
@@ -302,16 +313,16 @@ function Timeline({ t, waiting, follow }: { t: Turn; waiting: boolean; follow: b
           <b>
             {t.status === 'inProgress'
               ? waiting
-                ? 'Czeka na decyzję'
-                : 'Agent pracuje'
-              : title[t.status] || t.status}
+                ? tr('Czeka na decyzję')
+                : tr('Agent pracuje')
+              : title()[t.status] || t.status}
           </b>
           {t.end && (
             <small>
-              {time(t.end)} · {Math.max(0, Math.round((t.end - t.start) / 1000))} s
+              {time(t.end)} · {Math.max(0, Math.round((t.end - t.start) / 1000))} {tr('s')}
             </small>
           )}
-          {t.error && <p className="error">{t.error}</p>}
+          {t.error && <p className="error">{diagnostic(t.error)}</p>}
         </div>
       </article>
     </div>
@@ -339,20 +350,20 @@ function RequestCard({
         setPending(false)
       }
     } catch {
-      report('Nie udało się przekazać decyzji. Sprawdź połączenie z CLI.')
+      report(tr('Nie udało się przekazać decyzji. Sprawdź połączenie z CLI.'))
       setPending(false)
     }
   }
   return (
-    <div className="approval" role="region" aria-label="Prośba agenta">
+    <div className="approval" role="region" aria-label={tr('Prośba agenta')}>
       <header>
         {question ? <CircleHelp size={17} /> : <ShieldCheck size={17} />}
-        <b>{question ? 'Potrzebna odpowiedź' : 'Potrzebna zgoda'}</b>
+        <b>{question ? tr('Potrzebna odpowiedź') : tr('Potrzebna zgoda')}</b>
         {count > 1 && <span>1 / {count}</span>}
       </header>
       <div className="request-body">
-        <strong>{a.title}</strong>
-        <p>{a.scope}</p>
+        <strong>{diagnostic(a.title)}</strong>
+        <p>{label(a.scope)}</p>
         {a.reason && <p className="reason">{a.reason}</p>}
         {a.cwd && (
           <div className="location">
@@ -360,7 +371,14 @@ function RequestCard({
             {a.cwd}
           </div>
         )}
-        {a.detail && <pre className="snippet">{a.detail}</pre>}
+        {a.detail && (
+          <pre className="snippet">
+            {a.detail
+              .split('\n')
+              .map((line) => line.replace(/^(Sieć:|Środowisko:|Katalog:) /, (_, k) => label(k) + ' '))
+              .join('\n')}
+          </pre>
+        )}
         {a.files?.map((file, i) => (
           <Patch key={i} file={file} />
         ))}
@@ -380,7 +398,7 @@ function RequestCard({
               ))}
               <input
                 aria-label={q.title}
-                placeholder="Twoja odpowiedź"
+                placeholder={tr('Twoja odpowiedź')}
                 maxLength={8000}
                 value={Object.hasOwn(answers, q.id) ? answers[q.id] : ''}
                 onChange={(e) => write({ ...answers, [q.id]: e.target.value })}
@@ -388,13 +406,13 @@ function RequestCard({
             </div>
           ))}
         {!a.canAllow && (
-          <p>Brak pełnego zakresu lub nieobsługiwany formularz. Zezwolenie jest wyłączone.</p>
+          <p>{tr('Brak pełnego zakresu lub nieobsługiwany formularz. Zezwolenie jest wyłączone.')}</p>
         )}
       </div>
       <footer>
         <button className="secondary" disabled={pending} onClick={() => submit(false)}>
           <X size={15} />
-          {question ? 'Pomiń' : 'Odrzuć'}
+          {question ? tr('Pomiń') : tr('Odrzuć')}
         </button>
         <button
           className="primary"
@@ -406,7 +424,7 @@ function RequestCard({
           onClick={() => submit(true)}
         >
           <Check size={16} />
-          {question ? 'Odpowiedz' : 'Zezwól'}
+          {question ? tr('Odpowiedz') : tr('Zezwól')}
         </button>
       </footer>
     </div>
@@ -423,29 +441,32 @@ function Empty({ icon, heading, children }: { icon: ReactNode; heading: string; 
 }
 function FilesView({ t }: { t: Turn }) {
   const [query, change] = useState('')
-  const needle = useDeferredValue(query.trim().toLocaleLowerCase('pl'))
+  const needle = useDeferredValue(query.trim().toLocaleLowerCase(locale()))
   const edits = t.events.filter((e) => e.kind === 'file' && e.files?.length)
   const visible = edits
     .map((e) => ({
       ...e,
       files: e.files!.filter(
-        (f) => !needle || (f.path + ' ' + (f.move || '')).toLocaleLowerCase('pl').includes(needle),
+        (f) => !needle || (f.path + ' ' + (f.move || '')).toLocaleLowerCase(locale()).includes(needle),
       ),
     }))
     .filter((e) => e.files.length)
   const counts = summarizeChanges(t)
   if (!edits.length && !t.diff)
     return (
-      <Empty icon={<Files />} heading="Brak zmian">
-        Tutaj pojawią się różnice przesłane przez CLI dla tego zadania.
+      <Empty icon={<Files />} heading={tr('Brak zmian')}>
+        {tr('Tutaj pojawią się różnice przesłane przez CLI dla tego zadania.')}
       </Empty>
     )
   return (
     <>
       {counts && (
-        <div className="inspect-summary" title={t.diff ? 'Łączna różnica CLI' : 'Suma zapisanych edycji'}>
+        <div
+          className="inspect-summary"
+          title={t.diff ? tr('Łączna różnica CLI') : tr('Suma zapisanych edycji')}
+        >
           <b>
-            {counts.files > 0 ? 'Pliki · ' + counts.files : 'Zmiany'}
+            {counts.files > 0 ? tr('Pliki ·') + ' ' + counts.files : tr('Zmiany')}
             {counts.truncated && ' (fragment)'}
           </b>
           <span className="counts">
@@ -454,19 +475,19 @@ function FilesView({ t }: { t: Turn }) {
           </span>
         </div>
       )}
-      {edits.length > 0 && <Filter query={query} change={change} label="Filtruj według ścieżki" />}
-      {needle && !visible.length && <p className="inspect-none">Brak pasujących ścieżek.</p>}
+      {edits.length > 0 && <Filter query={query} change={change} label={tr('Filtruj według ścieżki')} />}
+      {needle && !visible.length && <p className="inspect-none">{tr('Brak pasujących ścieżek.')}</p>}
       {visible.map((e) => (
         <div key={e.id} className={'changes ' + e.status}>
           <h4>
             {(
               {
-                completed: 'Zapisano',
-                declined: 'Odrzucono',
-                inProgress: 'Proponowane',
-                failed: 'Błąd zapisu',
+                completed: tr('Zapisano'),
+                declined: tr('Odrzucono'),
+                inProgress: tr('Proponowane'),
+                failed: tr('Błąd zapisu'),
               } as Record<string, string>
-            )[e.status] || title[e.status]}
+            )[e.status] || title()[e.status]}
           </h4>
           {e.files.map((f, i) => (
             <Patch key={f.path + i} file={f} />
@@ -475,8 +496,11 @@ function FilesView({ t }: { t: Turn }) {
       ))}
       {t.diff && !needle && (
         <div className="changes">
-          <h4>Podsumowanie CLI</h4>
-          <Patch file={{ path: 'Łączna różnica', diff: t.diff, kind: 'diff' }} expanded={!edits.length} />
+          <h4>{tr('Podsumowanie CLI')}</h4>
+          <Patch
+            file={{ path: tr('Łączna różnica'), diff: t.diff, kind: 'diff' }}
+            expanded={!edits.length}
+          />
         </div>
       )}
     </>
@@ -501,14 +525,14 @@ export function Inspector({ s, report }: { s: State; report: (msg: string) => vo
   ).size
   const a = s.approvals[0]
   const tabs = [
-    { label: 'Przebieg', Icon: Activity, count: 0 },
-    { label: 'Agenci', Icon: Orbit, count: t?.agents?.length ?? 0 },
-    { label: 'Zmiany', Icon: GitCompareArrows, count },
-    { label: 'Kolejka', Icon: ListOrdered, count: s.queue.length },
+    { label: tr('Przebieg'), Icon: Activity, count: 0 },
+    { label: tr('Agenci'), Icon: Orbit, count: t?.agents?.length ?? 0 },
+    { label: tr('Zmiany'), Icon: GitCompareArrows, count },
+    { label: tr('Kolejka'), Icon: ListOrdered, count: s.queue.length },
   ]
   return (
     <aside className="inspect">
-      <nav className="tabs" aria-label="Szczegóły zadania">
+      <nav className="tabs" aria-label={tr('Szczegóły zadania')}>
         {tabs.map(({ label, Icon, count }, i) => (
           <button
             key={label}
@@ -528,15 +552,15 @@ export function Inspector({ s, report }: { s: State; report: (msg: string) => vo
         <div className="turns-picker">
           <Selector
             kind="turn"
-            label="Zadanie do podglądu"
+            label={tr('Zadanie do podglądu')}
             value={t?.id || ''}
             change={select}
             items={[...s.turns].reverse().map((row, i) => ({
               key: row.id,
               label:
-                (i === 0 ? 'Ostatnie' : ago(row.start)) +
+                (i === 0 ? tr('Ostatnie') : ago(row.start)) +
                 ' · ' +
-                (row.messages.find((m) => m.who === 'user')?.text || 'Zadanie').slice(0, 90),
+                (row.messages.find((m) => m.who === 'user')?.text || tr('Zadanie')).slice(0, 90),
             }))}
           />
         </div>
@@ -554,32 +578,32 @@ export function Inspector({ s, report }: { s: State; report: (msg: string) => vo
         ) : !t ? (
           tab === 0 ? (
             <>
-              <Empty icon={<Orbit size={31} />} heading="Przebieg zadania">
-                Tutaj pojawią się polecenia, wyniki narzędzi i prośby o zgodę.
+              <Empty icon={<Orbit size={31} />} heading={tr('Przebieg zadania')}>
+                {tr('Tutaj pojawią się polecenia, wyniki narzędzi i prośby o zgodę.')}
               </Empty>
               <div className="tips">
-                <b>Przydatne skróty</b>
+                <b>{tr('Przydatne skróty')}</b>
                 <div>
-                  Znajdź rozmowę <kbd>Ctrl K</kbd>
+                  {tr('Znajdź rozmowę')} <kbd>Ctrl K</kbd>
                 </div>
                 <div>
-                  Przejdź do czatu <kbd>Ctrl L</kbd>
+                  {tr('Przejdź do czatu')} <kbd>Ctrl L</kbd>
                 </div>
                 <div>
-                  Tryb skupienia <kbd>Ctrl .</kbd>
+                  {tr('Tryb skupienia')} <kbd>Ctrl .</kbd>
                 </div>
                 <div>
-                  Otwórz kolejkę <kbd>Ctrl Q</kbd>
+                  {tr('Otwórz kolejkę')} <kbd>Ctrl Q</kbd>
                 </div>
                 <p>
-                  <MessageSquarePlus size={16} /> Podczas pracy agenta wpisz wskazówkę i naciśnij{' '}
+                  <MessageSquarePlus size={16} /> {tr('Podczas pracy agenta wpisz wskazówkę i naciśnij')}{' '}
                   {s.prefs.enter === 'ctrl' ? 'Ctrl + Enter' : 'Enter'}.
                 </p>
               </div>
             </>
           ) : (
-            <Empty icon={<Files size={24} />} heading="Brak zmian">
-              Po edycji pliku zobaczysz tutaj różnice.
+            <Empty icon={<Files size={24} />} heading={tr('Brak zmian')}>
+              {tr('Po edycji pliku zobaczysz tutaj różnice.')}
             </Empty>
           )
         ) : tab === 0 ? (
@@ -590,16 +614,19 @@ export function Inspector({ s, report }: { s: State; report: (msg: string) => vo
       </div>
       <footer
         className="policy"
-        title={s.permissions || 'O uprawnieniach i wymaganych zgodach decyduje profil CLI.'}
+        title={
+          s.permissions.split(' · ').map(label).join(' · ') ||
+          tr('O uprawnieniach i wymaganych zgodach decyduje profil CLI.')
+        }
       >
         {s.connection === 'offline' ? (
           <Unplug size={15} />
-        ) : s.permissions.includes('Pełny') ? (
+        ) : s.fullAccess ? (
           <AlertTriangle size={15} />
         ) : (
           <ShieldCheck size={16} />
         )}
-        <span>{s.permissions || 'Uprawnienia profilu CLI'}</span>
+        <span>{s.permissions.split(' · ').map(label).join(' · ') || tr('Uprawnienia profilu CLI')}</span>
       </footer>
     </aside>
   )

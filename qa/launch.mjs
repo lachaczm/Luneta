@@ -31,8 +31,19 @@ export function family(pid) {
 }
 export function testEnvironment(
   user,
-  { wizard = false, missing = false, outage = false, steer = false, menus = false, studio = false } = {},
+  {
+    languageScreen = false,
+    language = 'pl',
+    wizard = false,
+    missing = false,
+    outage = false,
+    steer = false,
+    menus = false,
+    studio = false,
+  } = {},
 ) {
+  if (!languageScreen && !existsSync(join(user, 'language.json')))
+    writeFileSync(join(user, 'language.json'), JSON.stringify({ language }))
   const prefs = join(user, 'updates.json')
   if (!existsSync(prefs)) writeFileSync(prefs, JSON.stringify({ auto: false, lastSeen: version }))
   const env = { ...process.env }
@@ -154,12 +165,12 @@ export async function launch(user, options = {}) {
     page.setDefaultTimeout(11000)
     page.on('pageerror', (err) => console.log('Page error', err.message.slice(0, 160)))
     await page.waitForSelector('#app', { timeout: 18000 })
-    if (!options.wizard)
+    if (!options.wizard && !options.languageScreen)
       await page.locator('.connection .online,.connection .offline').waitFor({ timeout: 45000 })
     console.log(
       'ready',
       Math.round((Date.now() - started) / 100) / 10 + ' s',
-      options.wizard ? 'wizard' : await page.locator('.connection').innerText(),
+      options.wizard || options.languageScreen ? 'wizard' : await page.locator('.connection').innerText(),
     )
   } catch (e) {
     if (child.exitCode === null) child.kill()
@@ -186,7 +197,34 @@ export async function launch(user, options = {}) {
           '-NoProfile',
           '-NonInteractive',
           '-Command',
-          '(Get-Process -Id ' + child.pid + ').CloseMainWindow()',
+          `
+          # An IME indicator can be MainWindowHandle on an isolated desktop.
+          # Select the visible Electron window belonging to this test process.
+          Add-Type -TypeDefinition @'
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public class TestWindow {
+  delegate bool Visitor(IntPtr window,IntPtr unused);
+  [DllImport("user32.dll")] static extern bool EnumWindows(Visitor visitor,IntPtr unused);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr window,out uint pid);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr window);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr window,StringBuilder name,int length);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window,uint msg,IntPtr w,IntPtr l);
+  public static bool Close(uint target) {
+    bool sent=false;
+    EnumWindows((window,unused)=>{
+      uint pid;GetWindowThreadProcessId(window,out pid);
+      if(pid!=target || !IsWindowVisible(window)) return true;
+      var name=new StringBuilder(128);GetClassName(window,name,128);
+      if(name.ToString()=="Chrome_WidgetWin_1") sent=PostMessage(window,0x10,IntPtr.Zero,IntPtr.Zero);
+      return !sent;
+    },IntPtr.Zero);
+    return sent;
+  }
+}
+'@
+          [TestWindow]::Close(${child.pid})`,
         ],
         { windowsHide: true, encoding: 'utf8' },
       ).trim()

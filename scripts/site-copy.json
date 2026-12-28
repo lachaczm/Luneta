@@ -1,0 +1,394 @@
+{
+  "Luneta — pulpit Codex CLI na Windows": [
+    "Luneta — Codex CLI desktop for Windows",
+    "Luneta — интерфейс Codex CLI для Windows"
+  ],
+  "Pobierz Lunetę na Windows 11 x64. Prowadź rozmowy, układaj zadania w kolejce i śledź agentów po polsku, angielsku lub rosyjsku.": [
+    "Download Luneta for Windows 11 x64. Chat, queue tasks and follow agents using your own API or CLI profile. Available in English, Polish and Russian.",
+    "Скачайте Luneta для Windows 11 x64. Ведите беседы, управляйте очередью и следите за агентами. Интерфейс на русском, польском и английском языках."
+  ],
+  "pl_PL": [
+    "en_US",
+    "ru_RU"
+  ],
+  "Codex CLI w jednym oknie. Rozmowy, kolejka zadań i mapa agentów na Windows 11 x64.": [
+    "Codex CLI in one window. Conversations, task queue and agent map for Windows 11 x64.",
+    "Codex CLI в одном окне. Беседы, очередь задач и карта агентов для Windows 11 x64."
+  ],
+  "Luneta dla Windows. Obserwatorium nad górskim jeziorem nocą.": [
+    "Luneta for Windows. An observatory by a mountain lake at night.",
+    "Luneta для Windows. Ночная обсерватория у горного озера."
+  ],
+  "Przejdź do treści": [
+    "Skip to content",
+    "Перейти к содержанию"
+  ],
+  "Menu główne": [
+    "Main menu",
+    "Главное меню"
+  ],
+  "Podgląd": [
+    "Preview",
+    "Обзор"
+  ],
+  "Funkcje": [
+    "Features",
+    "Функции"
+  ],
+  "Pierwsze kroki": [
+    "Get started",
+    "Начало работы"
+  ],
+  "Zmiany": [
+    "Changes",
+    "Изменения"
+  ],
+  "Zobacz zmiany": [
+    "See changes",
+    "Что изменилось"
+  ],
+  "w jednym oknie.": [
+    "in one window.",
+    "в одном окне."
+  ],
+  "Prowadź rozmowy, planuj zadania i śledź pracę agentów. Wybierz polski, angielski lub rosyjski i korzystaj z własnego API lub profilu CLI.": [
+    "Chat, plan tasks and follow your agents. Work in English, Polish or Russian with your own API or CLI profile.",
+    "Ведите беседы, планируйте задачи и следите за агентами. Работайте на русском, польском или английском со своим API или профилем CLI."
+  ],
+  "Pobierz na Windows": [
+    "Download for Windows",
+    "Скачать для Windows"
+  ],
+  "Wersja ZIP": [
+    "Portable ZIP",
+    "ZIP-архив"
+  ],
+  "Sumy SHA-256": [
+    "SHA-256 checksums",
+    "Суммы SHA-256"
+  ],
+  "Podgląd aplikacji": [
+    "App preview",
+    "Обзор приложения"
+  ],
+  "Widoki Lunety": [
+    "Luneta views",
+    "Экраны Luneta"
+  ],
+  "Agenci": [
+    "Agents",
+    "Агенты"
+  ],
+  "Kolejka": [
+    "Queue",
+    "Очередь"
+  ],
+  "Historia": [
+    "History",
+    "История"
+  ],
+  "Profile": [
+    "Profiles",
+    "Профили"
+  ],
+  "Powiększ zrzut ekranu": [
+    "Enlarge screenshot",
+    "Увеличить снимок"
+  ],
+  "Powiększ widok „Agenci”": [
+    "Enlarge Agents view",
+    "Развернуть вид «Агенты»"
+  ],
+  "Mapa trzech agentów pracujących nad katalogiem obserwacji w Lunecie": [
+    "Map of three agents working on an observation catalog in Luneta",
+    "Карта трёх агентов, работающих с каталогом наблюдений в Luneta"
+  ],
+  "Na mapie sprawdzisz, kto analizuje katalog, kto weryfikuje terminy i które zadania są jeszcze w toku.": [
+    "See who is analyzing the catalog, who is checking dates and which tasks are still running.",
+    "На карте видно, кто изучает каталог, кто проверяет даты и какие задачи ещё выполняются."
+  ],
+  "Powiększ widok „Kolejka”": [
+    "Enlarge Queue view",
+    "Развернуть вид «Очередь»"
+  ],
+  "Kolejka dwóch zadań do wykonania po zakończeniu bieżącej rozmowy": [
+    "Two tasks queued to run after the current task",
+    "Две задачи в очереди после текущей"
+  ],
+  "W trakcie pracy możesz uzupełnić polecenie lub ustawić następne zadania w wybranej kolejności.": [
+    "Add guidance while work is in progress or arrange upcoming tasks in the order you want.",
+    "Уточняйте задание в процессе работы или расставляйте следующие задачи в нужном порядке."
+  ],
+  "Powiększ widok „Historia”": [
+    "Enlarge History view",
+    "Развернуть вид «История»"
+  ],
+  "Wyszukiwarka zapisanych rozmów z różnych projektów": [
+    "Search saved conversations across projects",
+    "Поиск сохранённых бесед в разных проектах"
+  ],
+  "Wyszukaj rozmowę po tytule lub identyfikatorze i wróć do niej w odpowiednim folderze projektu.": [
+    "Find a conversation by title or ID and resume it in the right project folder.",
+    "Найдите беседу по названию или ID и продолжите её в папке нужного проекта."
+  ],
+  "Powiększ widok „Profile”": [
+    "Enlarge Profiles view",
+    "Развернуть вид «Профили»"
+  ],
+  "Pierwsze uruchomienie Lunety z wyborem własnego API lub lokalnego profilu CLI": [
+    "Set up a custom API or local CLI profile in Luneta",
+    "Настройка своего API или локального профиля CLI в Luneta"
+  ],
+  "Po wyborze języka połącz Lunetę z własnym API lub wybierz już skonfigurowany profil CLI.": [
+    "After choosing your language, connect Luneta to your API or select an existing CLI profile.",
+    "После выбора языка подключите свой API или выберите настроенный профиль CLI."
+  ],
+  "Powiększony podgląd Lunety": [
+    "Enlarged Luneta preview",
+    "Увеличенный вид Luneta"
+  ],
+  "Przybliż obraz": [
+    "Zoom in",
+    "Увеличить"
+  ],
+  "Poprzedni widok": [
+    "Previous view",
+    "Предыдущий вид"
+  ],
+  "Następny widok": [
+    "Next view",
+    "Следующий вид"
+  ],
+  "Zamknij": [
+    "Close",
+    "Закрыть"
+  ],
+  "Zrzut ekranu": [
+    "Screenshot",
+    "Снимок экрана"
+  ],
+  "Twój warsztat pracy z AI": [
+    "Your AI workspace",
+    "Ваше рабочее пространство с ИИ"
+  ],
+  "Projekty i rozmowy": [
+    "Projects and conversations",
+    "Проекты и беседы"
+  ],
+  "Otwórz folder, przypnij projekt i pracuj w kilku kartach. Dodawaj do rozmowy pliki i obrazy.": [
+    "Open a folder, pin a project and work across tabs. Add files and images to the chat.",
+    "Откройте папку, закрепите проект и работайте в нескольких вкладках. Добавляйте в беседу файлы и изображения."
+  ],
+  "Kolejka zadań": [
+    "Task queue",
+    "Очередь задач"
+  ],
+  "Zaplanuj kolejne polecenia. Zmieniaj ich kolejność, edytuj je lub wstrzymaj całą kolejkę.": [
+    "Plan upcoming tasks. Reorder, edit or pause the entire queue.",
+    "Планируйте следующие задачи. Меняйте их порядок, редактируйте или приостанавливайте всю очередь."
+  ],
+  "Mapa agentów": [
+    "Agent map",
+    "Карта агентов"
+  ],
+  "Zobacz, jak model dzieli pracę między agentów. Śledź ich zadania, postępy i wyniki.": [
+    "See how the model divides work between agents. Track assignments, progress and results.",
+    "Следите за тем, как модель распределяет работу между агентами. Просматривайте задания, ход работы и результаты."
+  ],
+  "Własne API i profile CLI": [
+    "Custom API and CLI profiles",
+    "Свой API и профили CLI"
+  ],
+  "Zapisz do 50 profili i przełączaj się między nimi. Każdy ma własne ustawienia, szkice i kolejkę.": [
+    "Save up to 50 profiles and switch between them. Each has its own settings, drafts and queue.",
+    "Сохраняйте до 50 профилей и переключайтесь между ними. У каждого свои настройки, черновики и очередь."
+  ],
+  "Historia i eksport": [
+    "History and export",
+    "История и экспорт"
+  ],
+  "Wróć do rozmowy, wyszukaj tekst lub nazwę załącznika przez Ctrl + F i wczytaj starsze wiadomości. Zapisz wczytaną część rozmowy w pliku Markdown.": [
+    "Resume a conversation, search text and attachments with Ctrl + F and load earlier messages. Save loaded messages as Markdown.",
+    "Вернитесь к беседе, найдите текст или имя вложения через Ctrl + F и загрузите предыдущие сообщения. Сохраните загруженную часть в Markdown."
+  ],
+  "Wygląd i animacje": [
+    "Appearance and animations",
+    "Оформление и анимации"
+  ],
+  "Wybierz jasny lub ciemny motyw, dopasuj układ paneli i podejrzyj animacje Ultra i Persistent.": [
+    "Choose a light or dark theme, arrange panels and preview Ultra and Persistent animations.",
+    "Выберите светлую или тёмную тему, настройте панели и посмотрите анимации Ultra и Persistent."
+  ],
+  "Jak zacząć?": [
+    "How to get started",
+    "С чего начать?"
+  ],
+  "Uruchom Lunetę": [
+    "Launch Luneta",
+    "Запустите Luneta"
+  ],
+  "Otwórz instalator lub rozpakuj cały plik ZIP i uruchom": [
+    "Run the installer or extract the entire ZIP and open",
+    "Запустите установщик или распакуйте ZIP целиком и откройте"
+  ],
+  ". Oba pakiety zawierają Codex CLI. Przy starcie wybierz język.": [
+    ". Both include Codex CLI. Select your language on startup.",
+    ". Оба варианта содержат Codex CLI. При запуске выберите язык."
+  ],
+  "Wybierz połączenie": [
+    "Choose a connection",
+    "Выберите подключение"
+  ],
+  "Wybierz dostępny profil CLI. Jeśli korzystasz z opcji „Własne API”, wpisz w aplikacji nazwę dostawcy, adres API, klucz i model.": [
+    "Select an available CLI profile. For Custom API, enter the provider name, API URL, key and model.",
+    "Выберите доступный профиль CLI. Для варианта «Свой API» укажите поставщика, адрес API, ключ и модель."
+  ],
+  "Otwórz folder projektu": [
+    "Open a project folder",
+    "Откройте папку проекта"
+  ],
+  "Zacznij od prostego zadania, np. „Przejrzyj ten projekt i wyjaśnij, jak go uruchomić”.": [
+    "Try a simple task like “Review this project and explain how to run it.”",
+    "Начните с простой задачи, например «Изучи проект и объясни, как его запустить»."
+  ],
+  "Instrukcja użytkownika": [
+    "User guide",
+    "Руководство пользователя"
+  ],
+  "Instalator EXE": [
+    "EXE installer",
+    "Установщик EXE"
+  ],
+  "Opis wydania": [
+    "Release notes",
+    "Описание выпуска"
+  ],
+  "Instalator nie ma podpisu cyfrowego. Windows może wyświetlić ostrzeżenie.": [
+    "The installer is unsigned. Windows may show a warning.",
+    "У установщика нет цифровой подписи. Windows может показать предупреждение."
+  ],
+  "Przed uruchomieniem sprawdź sumę SHA-256 pobranego pliku.": [
+    "Verify the downloaded file’s SHA-256 checksum before running it.",
+    "Перед запуском сверьте сумму SHA-256 загруженного файла."
+  ],
+  "Wydania": [
+    "Releases",
+    "Выпуски"
+  ],
+  "Historia zmian": [
+    "Change history",
+    "История изменений"
+  ],
+  "Najnowsze wydanie na GitHubie": [
+    "Latest release on GitHub",
+    "Последний выпуск на GitHub"
+  ],
+  "Częste pytania": [
+    "Frequently asked questions",
+    "Частые вопросы"
+  ],
+  "Jakie wymagania ma Luneta?": [
+    "What do I need to run Luneta?",
+    "Что нужно для работы в Luneta?"
+  ],
+  "To aplikacja na Windows 11 x64. Instalator i wersja przenośna zawierają już Codex CLI i Electron. Do pracy potrzebujesz jeszcze skonfigurowanego połączenia z dostawcą modelu.": [
+    "Luneta runs on Windows 11 x64. The installer and portable version include Codex CLI and Electron. You also need to set up a connection to a model provider.",
+    "Luneta работает в Windows 11 x64. Установщик и портативная версия содержат Codex CLI и Electron. Для работы нужно настроить подключение к поставщику модели."
+  ],
+  "Czy korzystanie z AI jest płatne?": [
+    "Does using AI cost money?",
+    "Использование ИИ платное?"
+  ],
+  "Koszty i limity ustala wybrany dostawca. Wysłanie zadania lub testu połączenia może wiązać się z opłatą. Pobranie aplikacji nie zapewnia dostępu do płatnych modeli.": [
+    "Your provider sets prices and limits. Sending a task or testing the connection may incur charges. Downloading the app doesn’t include access to paid models.",
+    "Цены и ограничения устанавливает поставщик. Отправка задач и проверка подключения могут быть платными. Загрузка приложения не даёт доступа к платным моделям."
+  ],
+  "Jakiego API mogę użyć?": [
+    "Which API can I use?",
+    "Какой API можно использовать?"
+  ],
+  "Własny dostawca musi obsługiwać Responses API. Sama obsługa Chat Completions nie wystarczy. Możesz też wybrać gotowy lokalny profil CLI.": [
+    "Your provider must support the Responses API. Chat Completions alone is insufficient. You can also select a local CLI profile.",
+    "Поставщик должен поддерживать Responses API. Одной поддержки Chat Completions недостаточно. Можно также выбрать локальный профиль CLI."
+  ],
+  "Zobacz, jak skonfigurować połączenie.": [
+    "Learn how to set up a connection.",
+    "Как настроить подключение."
+  ],
+  "Gdzie trafiają moje dane?": [
+    "Where does my data go?",
+    "Куда передаются мои данные?"
+  ],
+  "Luneta szyfruje ręcznie wpisane klucze na koncie Windows. Wiadomości i załączniki przetwarza wybrany dostawca. Historią zarządza CLI, a wyeksportowane pliki Markdown pozostają poza szyfrowaniem Lunety.": [
+    "Luneta encrypts manually entered keys under your Windows account. Your provider processes messages and attachments. The CLI manages history. Exported Markdown files are outside Luneta’s encryption.",
+    "Luneta шифрует введённые вручную ключи в учётной записи Windows. Поставщик обрабатывает сообщения и вложения. Историей управляет CLI. Экспортированные файлы Markdown не шифруются Luneta."
+  ],
+  "Czy mogę uruchomić kilka zadań naraz?": [
+    "Can I run several tasks at once?",
+    "Можно ли запускать несколько задач сразу?"
+  ],
+  "Jednocześnie działa jedno główne zadanie i jego agenci. Następne polecenia możesz umieścić w kolejce. Dostępność agentów zależy od modelu, profilu i konfiguracji CLI.": [
+    "One main task and its agents run at a time. Queue additional tasks for later. Agent availability depends on the model, profile and CLI settings.",
+    "Одновременно выполняется одна основная задача с её агентами. Другие задачи можно поставить в очередь. Доступность агентов зависит от модели, профиля и настроек CLI."
+  ],
+  "Czym różnią się instalator i wersja ZIP?": [
+    "How do the installer and ZIP differ?",
+    "Чем отличаются установщик и ZIP?"
+  ],
+  "Instalator dodaje program i skróty na koncie Windows. Wersję ZIP uruchomisz po rozpakowaniu, bez instalacji. Obie wersje na tym samym koncie korzystają ze wspólnych danych aplikacji.": [
+    "The installer adds the app and shortcuts to your Windows account. The ZIP runs after extraction without installation. Both use the same app data on that account.",
+    "Установщик добавляет программу и ярлыки в учётную запись Windows. ZIP работает после распаковки без установки. Оба варианта используют общие данные в одной учётной записи."
+  ],
+  "Jak zaktualizować Lunetę?": [
+    "How do I update Luneta?",
+    "Как обновить Luneta?"
+  ],
+  "Ustawieniach": [
+    "Settings",
+    "Настройках"
+  ],
+  "otwórz": [
+    "open",
+    "откройте"
+  ],
+  "Aktualizacje i zmiany": [
+    "Updates and changes",
+    "Обновления и изменения"
+  ],
+  ". Jeśli Twoja wersja nie ma tej opcji,": [
+    ". If your version lacks this option,",
+    ". Если этого пункта нет,"
+  ],
+  "pobierz nowe wydanie": [
+    "download the new release",
+    "скачайте новый выпуск"
+  ],
+  ", zamknij program i uruchom instalator lub rozpakuj ZIP w nowym folderze. Zachowasz profile i ustawienia na tym samym koncie Windows.": [
+    ", close the app and run the installer or extract the ZIP to a new folder. Your profiles and settings stay on the same Windows account.",
+    ", закройте приложение и запустите установщик или распакуйте ZIP в новую папку. В той же учётной записи Windows профили и настройки сохранятся."
+  ],
+  "Luneta, wróć na górę": [
+    "Luneta, back to top",
+    "Luneta, наверх"
+  ],
+  "Linki do projektu": [
+    "Project links",
+    "Ссылки проекта"
+  ],
+  "Kod źródłowy": [
+    "Source code",
+    "Исходный код"
+  ],
+  "Instrukcja": [
+    "User guide",
+    "Руководство"
+  ],
+  "Zgłoś problem": [
+    "Report an issue",
+    "Сообщить о проблеме"
+  ],
+  "W": [
+    "In",
+    "В"
+  ]
+}

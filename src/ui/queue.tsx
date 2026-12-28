@@ -1,3 +1,4 @@
+import { tr, diagnostic } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import {
   ArrowDown,
@@ -28,19 +29,21 @@ function ConfirmButtons({
   confirm: () => void
 }) {
   return (
-    <div className="queue-confirm" role="group" aria-label="Potwierdzenie">
+    <div className="queue-confirm" role="group" aria-label={tr('Potwierdzenie')}>
       <p>
         {action === 'clear'
-          ? 'Usunąć wszystkie oczekujące zadania?'
+          ? tr('Usunąć wszystkie oczekujące zadania?')
           : action === 'delete'
-            ? 'Usunąć zadanie z kolejki?'
-            : 'CLI mógł już przyjąć zadanie. Sprawdź rozmowę, aby uniknąć powtórzenia. Ponowić wysyłkę i wznowić kolejkę?'}
+            ? tr('Usunąć zadanie z kolejki?')
+            : tr(
+                'CLI mógł już przyjąć zadanie. Sprawdź rozmowę, aby uniknąć powtórzenia. Ponowić wysyłkę i wznowić kolejkę?',
+              )}
       </p>
       <button className="secondary" onClick={cancel} disabled={pending}>
-        Anuluj
+        {tr('Anuluj')}
       </button>
       <button className="primary" onClick={confirm} disabled={pending}>
-        {action === 'retry' ? 'Tak, ponów' : action === 'delete' ? 'Tak, usuń' : 'Tak, wyczyść'}
+        {action === 'retry' ? tr('Tak, ponów') : action === 'delete' ? tr('Tak, usuń') : tr('Tak, wyczyść')}
       </button>
     </div>
   )
@@ -53,7 +56,11 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
   const [over, highlight] = useState('')
   const [pending, lock] = useState(false)
   useInstallBlock(
-    editor ? 'Zapisz lub anuluj edycję zadania w kolejce.' : pending ? 'Poczekaj na zapis kolejki.' : '',
+    editor
+      ? tr('Zapisz lub anuluj edycję zadania w kolejce.')
+      : pending
+        ? tr('Poczekaj na zapis kolejki.')
+        : '',
   )
   const [notice, announce] = useState('')
   const busy = useRef(false)
@@ -78,11 +85,11 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
         report(error)
         return false
       }
-      if (params[0] === 'move') announce('Pozycja po zmianie · ' + (Number(params[2]) + 1))
+      if (params[0] === 'move') announce(tr('Pozycja po zmianie ·') + ' ' + (Number(params[2]) + 1))
       ask(undefined)
       return true
     } catch {
-      report('Nie udało się zmienić kolejki. Sprawdź stan aplikacji.')
+      report(tr('Nie udało się zmienić kolejki. Sprawdź stan aplikacji.'))
       return false
     } finally {
       busy.current = false
@@ -99,19 +106,19 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
   }
   const tabLink = (id: string) => {
     const tab = s.tabs.find((t) => t.id === id)
-    if (!tab) return <span>Nie znaleziono karty</span>
-    const label = [nameOf(tab.project), tab.title].filter(Boolean).join(' · ')
+    if (!tab) return <span>{tr('Nie znaleziono karty')}</span>
+    const label = [nameOf(tab.project), tab.title || tr('Nowa rozmowa')].filter(Boolean).join(' · ')
     return (
       <button
         className="queue-link"
         title={tab.project + ' · ' + tab.title}
-        aria-label={'Przejdź do karty ' + label}
+        aria-label={tr('Przejdź do karty') + ' ' + label}
         onClick={async () => {
           try {
             const error = await window.luneta.selectTab(id)
             if (error) report(error)
           } catch {
-            report('Nie udało się przejść do karty zadania.')
+            report(tr('Nie udało się przejść do karty zadania.'))
           }
         }}
       >
@@ -148,7 +155,7 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
       </div>
       {running && (
         <div className="queue-running">
-          <b>{running.waiting ? 'Czeka na decyzję' : 'Zadanie w toku'}</b>
+          <b>{running.waiting ? tr('Czeka na decyzję') : tr('Zadanie w toku')}</b>
           {tabLink(running.id)}
         </div>
       )}
@@ -157,44 +164,47 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
           <span>
             <ListOrdered size={30} />
           </span>
-          <b>Kolejka jest pusta</b>
+          <b>{tr('Kolejka jest pusta')}</b>
           <p>
-            Podczas pracy dodaj kolejne zadania przyciskiem „Do kolejki”. Luneta wykona je po kolei, każde w
-            wybranej karcie.
+            {tr(
+              'Podczas pracy dodaj kolejne zadania przyciskiem „Do kolejki”. Luneta wykona je po kolei, każde w wybranej karcie.',
+            )}
           </p>
         </div>
       ) : (
         <>
           <div className="queue-head">
-            <b>Oczekujące · {s.queue.length}</b>
+            <b>
+              {tr('Oczekujące ·')} {s.queue.length}
+            </b>
             {s.paused ? (
               <button
                 className="secondary"
                 disabled={disabled || uncertain || s.connection !== 'online'}
                 onClick={() => void control('resume')}
-                title="Wznów kolejkę"
+                title={tr('Wznów kolejkę')}
               >
                 <Play size={13} />
-                Wznów
+                {tr('Wznów')}
               </button>
             ) : (
               <button
                 className="secondary"
                 disabled={disabled}
                 onClick={() => void control('pause')}
-                title="Wstrzymaj kolejkę po bieżącym zadaniu"
+                title={tr('Wstrzymaj kolejkę po bieżącym zadaniu')}
               >
                 <Pause size={13} />
-                Wstrzymaj
+                {tr('Wstrzymaj')}
               </button>
             )}
           </div>
           {s.paused && (
             <div className="queue-paused" role="status">
-              <b>Wstrzymano kolejkę</b>
-              <p>{s.paused}</p>
-              {editor && <p>Zapisz zmianę lub ją anuluj, a potem wznów kolejkę.</p>}
-              {uncertain && <p>Sprawdź niepotwierdzone zadanie i zdecyduj, czy je ponowić.</p>}
+              <b>{tr('Wstrzymano kolejkę')}</b>
+              <p>{diagnostic(s.paused)}</p>
+              {editor && <p>{tr('Zapisz zmianę lub ją anuluj, a potem wznów kolejkę.')}</p>}
+              {uncertain && <p>{tr('Sprawdź niepotwierdzone zadanie i zdecyduj, czy je ponowić.')}</p>}
             </div>
           )}
           <ol className="queue-jobs">
@@ -229,8 +239,8 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                   <div className="queue-meta">
                     <button
                       className="icon queue-grip"
-                      title="Przeciągnij albo użyj strzałek w górę i w dół"
-                      aria-label={'Przesuń zadanie ' + (index + 1)}
+                      title={tr('Przeciągnij albo użyj strzałek w górę i w dół')}
+                      aria-label={tr('Przesuń zadanie') + ' ' + (index + 1)}
                       disabled={!!editor || s.queue.length < 2}
                       aria-disabled={disabled || s.queue.length < 2}
                       draggable={!disabled && s.queue.length > 1}
@@ -260,7 +270,7 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                   {editing ? (
                     <textarea
                       autoFocus
-                      aria-label="Treść zadania"
+                      aria-label={tr('Treść zadania')}
                       rows={4}
                       maxLength={100000}
                       disabled={pending}
@@ -280,29 +290,29 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                     </p>
                   )}
                   <div className="queue-settings">
-                    {[draft.model || 'Model domyślny', draft.effort].filter(Boolean).join(' · ')}
+                    {[draft.model || tr('Model domyślny'), draft.effort].filter(Boolean).join(' · ')}
                   </div>
                   {!!draft.attachments?.length && (
                     <div className="queue-settings">
-                      Załączniki · {draft.attachments.map((x) => x.name).join(', ')}
+                      {tr('Załączniki ·')} {draft.attachments.map((x) => x.name).join(', ')}
                     </div>
                   )}
                   {uncertain && (
                     <div className="queue-warning">
-                      {s.paused ? 'Brak potwierdzenia wysłania' : 'Oczekiwanie na potwierdzenie'}
+                      {s.paused ? tr('Brak potwierdzenia wysłania') : tr('Oczekiwanie na potwierdzenie')}
                     </div>
                   )}
                   {editing ? (
                     <div className="queue-controls">
                       <button className="secondary" disabled={pending} onClick={() => edit(undefined)}>
-                        Anuluj
+                        {tr('Anuluj')}
                       </button>
                       <button
                         className="primary"
                         disabled={pending || !editor.text.trim()}
                         onClick={() => void save()}
                       >
-                        Zapisz
+                        {tr('Zapisz')}
                       </button>
                     </div>
                   ) : confirm?.id === id ? (
@@ -313,8 +323,8 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                         className="icon"
                         disabled={disabled || index === 0}
                         onClick={() => move(index - 1)}
-                        title="Przesuń w górę"
-                        aria-label="Przesuń w górę"
+                        title={tr('Przesuń w górę')}
+                        aria-label={tr('Przesuń w górę')}
                       >
                         <ArrowUp size={15} />
                       </button>
@@ -322,8 +332,8 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                         className="icon"
                         disabled={disabled || index === s.queue.length - 1}
                         onClick={() => move(index + 1)}
-                        title="Przesuń w dół"
-                        aria-label="Przesuń w dół"
+                        title={tr('Przesuń w dół')}
+                        aria-label={tr('Przesuń w dół')}
                       >
                         <ArrowDown size={15} />
                       </button>
@@ -334,14 +344,14 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                           disabled={disabled || s.connection !== 'online'}
                           onClick={() => ask({ action: 'retry', id })}
                         >
-                          Ponów
+                          {tr('Ponów')}
                         </button>
                       )}
                       <button
                         className="icon"
                         disabled={disabled || !!uncertain}
-                        title={s.paused ? 'Edytuj zadanie' : 'Wstrzymaj kolejkę i edytuj zadanie'}
-                        aria-label="Edytuj zadanie"
+                        title={s.paused ? tr('Edytuj zadanie') : tr('Wstrzymaj kolejkę i edytuj zadanie')}
+                        aria-label={tr('Edytuj zadanie')}
                         onClick={() => void startEdit(id, draft.text)}
                       >
                         <Pencil size={14} />
@@ -349,8 +359,8 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
                       <button
                         className="icon"
                         disabled={disabled}
-                        title="Usuń z kolejki"
-                        aria-label="Usuń z kolejki"
+                        title={tr('Usuń z kolejki')}
+                        aria-label={tr('Usuń z kolejki')}
                         onClick={() => ask({ action: 'delete', id })}
                       >
                         <Trash2 size={14} />
@@ -370,7 +380,7 @@ export function QueuePanel({ s, report }: { s: State; report: (message: string) 
               onClick={() => ask({ action: 'clear', id: '' })}
             >
               <Trash2 size={14} />
-              Wyczyść kolejkę
+              {tr('Wyczyść kolejkę')}
             </button>
           )}
         </>

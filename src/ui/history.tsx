@@ -1,3 +1,4 @@
+import { tr, label, diagnostic } from '../i18n.ts'
 import { useEffect, useRef, useState } from 'react'
 import {
   ChevronRight,
@@ -54,7 +55,7 @@ export function HistoryDialog({
       })
       setMore(data.more)
     } catch {
-      if (sequence.current === version) warn('Nie udało się odczytać rozmów z CLI.')
+      if (sequence.current === version) warn(tr('Nie udało się odczytać rozmów z CLI.'))
     } finally {
       if (sequence.current === version) load(false)
     }
@@ -99,7 +100,7 @@ export function HistoryDialog({
       if (err) warn(err)
       else close()
     } catch {
-      warn('Nie udało się wznowić rozmowy.')
+      warn(tr('Nie udało się wznowić rozmowy.'))
     } finally {
       open('')
     }
@@ -111,7 +112,7 @@ export function HistoryDialog({
   }
   return (
     <Modal
-      title="Rozmowy z CLI"
+      title={tr('Rozmowy z CLI')}
       onClose={() => {
         if (!busy) close()
       }}
@@ -122,8 +123,8 @@ export function HistoryDialog({
           <Search size={18} />
           <input
             ref={input}
-            aria-label="Wyszukaj rozmowę"
-            placeholder="Szukaj po tytule lub wklej ID rozmowy…"
+            aria-label={tr('Wyszukaj rozmowę')}
+            placeholder={tr('Szukaj po tytule lub wklej ID rozmowy…')}
             value={query}
             disabled={busy}
             maxLength={240}
@@ -141,7 +142,7 @@ export function HistoryDialog({
           />
           <button
             className="icon"
-            title="Odśwież rozmowy"
+            title={tr('Odśwież rozmowy')}
             disabled={loading || busy}
             onClick={() => reload((v) => v + 1)}
           >
@@ -157,18 +158,19 @@ export function HistoryDialog({
               here(false)
             }}
           >
-            Wszystkie projekty
+            {tr('Wszystkie projekty')}
           </button>
           {project && (
             <button aria-pressed={local} title={project} disabled={busy} onClick={() => here(!local)}>
-              Ten projekt
+              {tr('Ten projekt')}
             </button>
           )}
           <button aria-pressed={terminal} disabled={busy} onClick={() => scope(!terminal)}>
-            <SquareTerminal size={14} />Z terminala
+            <SquareTerminal size={14} />
+            {tr('Z terminala')}
           </button>
           <button aria-pressed={archived} disabled={busy} onClick={() => archive(!archived)}>
-            Archiwum
+            {tr('Archiwum')}
           </button>
           {loading && <LoaderCircle className="spin" size={16} />}
         </div>
@@ -189,20 +191,20 @@ export function HistoryDialog({
                   {row.source === 'Terminal' ? <SquareTerminal size={18} /> : <MessageSquare size={17} />}
                 </span>
                 <span className="result-text">
-                  <b>{row.name}</b>
+                  <b>{row.name || tr('Rozmowa bez tytułu')}</b>
                   <small>
                     <Folder size={12} />
-                    <span title={row.project}>{nameOf(row.project)}</span> · {row.source} ·{' '}
+                    <span title={row.project}>{nameOf(row.project)}</span> · {label(row.source)} ·{' '}
                     {row.id.slice(-6)}
                   </small>
                 </span>
                 <time>
                   {archived
-                    ? 'Przywróć'
+                    ? tr('Przywróć')
                     : row.running
-                      ? 'W toku'
+                      ? tr('W toku')
                       : row.id === current
-                        ? 'Otwarta'
+                        ? tr('Otwarta')
                         : ago(row.at)}
                 </time>
                 {opening === row.id ? (
@@ -211,14 +213,14 @@ export function HistoryDialog({
                   <ChevronRight size={15} />
                 )}
               </button>
-              <CopyButton text={row.id} label="Kopiuj ID rozmowy" />
+              <CopyButton text={row.id} label={tr('Kopiuj ID rozmowy')} />
             </div>
           ))}
           {!loading && !rows.length && !error && (
             <p className="no-hits">
               {query
-                ? 'Nie znaleziono rozmów. Sprawdź tytuł lub ID.'
-                : 'Brak zapisanych rozmów dla tego filtra.'}
+                ? tr('Nie znaleziono rozmów. Sprawdź tytuł lub ID.')
+                : tr('Brak zapisanych rozmów dla tego filtra.')}
             </p>
           )}
           {more && (
@@ -227,20 +229,20 @@ export function HistoryDialog({
               disabled={busy || loading}
               onClick={() => void search(true, ++sequence.current)}
             >
-              Wczytaj więcej
+              {tr('Wczytaj więcej')}
             </button>
           )}
         </div>
         {error && (
           <div className="lookup-error" role="alert">
-            {error}
+            {diagnostic(error)}
           </div>
         )}
         <p className="footnote">
           <Info size={15} />
           {archived
-            ? 'Wybierz rozmowę, aby przywrócić ją do historii projektu.'
-            : 'Rozmowa otworzy się w swoim folderze. Przed wznowieniem zakończ pracę w drugim oknie.'}
+            ? tr('Wybierz rozmowę, aby przywrócić ją do historii projektu.')
+            : tr('Rozmowa otworzy się w swoim folderze. Przed wznowieniem zakończ pracę w drugim oknie.')}
         </p>
       </div>
     </Modal>

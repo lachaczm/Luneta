@@ -1,3 +1,4 @@
+import { tr } from '../i18n.ts'
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -50,7 +51,12 @@ function Meter({ level }: { level: string }) {
   )
 }
 function fold(s: string) {
-  return s.toLocaleLowerCase('pl').normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l')
+  return s
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
+    .normalize('NFC')
+    .replace(/ł/g, 'l')
 }
 export function Selector({ kind, items, label, value, change, disabled = false }: Props) {
   const trigger = useRef<HTMLButtonElement>(null)
@@ -189,7 +195,9 @@ export function Selector({ kind, items, label, value, change, disabled = false }
         data-level={items[selected]?.level}
         aria-label={label + ' · ' + current}
         title={
-          kind === 'model' && !disabled ? current + ' · Jedyny model w profilu' : label + ' · ' + current
+          kind === 'model' && !disabled
+            ? current + ' ' + tr('· Jedyny model w profilu')
+            : label + ' · ' + current
         }
       >
         {kind === 'effort' ? <Meter level={items[selected]?.level || ''} /> : <Icon size={15} />}

@@ -1,3 +1,5 @@
+import { useLocale } from './locale.ts'
+import { tr, diagnostic, locale } from '../i18n.ts'
 import { Fragment, memo, useMemo } from 'react'
 import {
   CircleAlert,
@@ -15,9 +17,10 @@ import { CopyButton, Prose, time } from './format.tsx'
 export type Match = { turn: string; message: string }
 
 export function useMatches(turns: Turn[], query: string) {
-  const term = query.trim().toLocaleLowerCase('pl')
+  const lang = useLocale()
+  const term = query.trim().toLocaleLowerCase(locale())
   // Only a replaced turn needs to be searched again during streaming.
-  const cache = useMemo(() => new WeakMap<Turn, Set<string>>(), [term])
+  const cache = useMemo(() => new WeakMap<Turn, Set<string>>(), [term, lang])
   return useMemo(() => {
     const matches: Match[] = []
     const hits = new Map<Turn, Set<string>>()
@@ -28,8 +31,8 @@ export function useMatches(turns: Turn[], query: string) {
           ids = new Set()
           for (const m of t.messages) {
             if (
-              m.text.toLocaleLowerCase('pl').includes(term) ||
-              m.attachments?.some((a) => a.name.toLocaleLowerCase('pl').includes(term))
+              m.text.toLocaleLowerCase(locale()).includes(term) ||
+              m.attachments?.some((a) => a.name.toLocaleLowerCase(locale()).includes(term))
             )
               ids.add(m.id)
           }
@@ -50,7 +53,7 @@ export function markText(root: HTMLElement, query: string) {
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT)
     for (let node = walker.nextNode(); node && ranges.size < 1000; node = walker.nextNode()) {
       const source = node.textContent || ''
-      const lowered = source.toLocaleLowerCase('pl')
+      const lowered = source.toLocaleLowerCase(locale())
       if (source.length !== lowered.length) continue
       for (
         let at = lowered.indexOf(query);
@@ -79,6 +82,7 @@ const Message = memo(function Message({
   reuse: (text: string) => void
   hit?: 'current' | 'match'
 }) {
+  useLocale()
   const user = msg.who === 'user'
   return (
     <article
@@ -93,20 +97,20 @@ const Message = memo(function Message({
         ) : (
           <img src="./icon.png" alt="" />
         )}
-        <b>{user ? 'Ty' : assistant}</b>
+        <b>{user ? tr('Ty') : assistant}</b>
         {msg.steer && (
-          <span className="sent-note" title="CLI przyjął dodatkową informację w tym zadaniu">
-            <MessageSquarePlus size={13} /> Wskazówka
+          <span className="sent-note" title={tr('CLI przyjął dodatkową informację w tym zadaniu')}>
+            <MessageSquarePlus size={13} /> {tr('Wskazówka')}
           </span>
         )}
         {!user && msg.phase && (
           <span className={'phase ' + msg.phase}>
             {msg.phase === 'commentary'
-              ? 'Postęp'
+              ? tr('Postęp')
               : msg.phase === 'partial_answer'
-                ? 'Częściowa odpowiedź'
+                ? tr('Częściowa odpowiedź')
                 : msg.phase === 'final_answer'
-                  ? 'Odpowiedź'
+                  ? tr('Odpowiedź')
                   : ''}
           </span>
         )}
@@ -114,14 +118,14 @@ const Message = memo(function Message({
         {user && !!msg.text.trim() && (
           <button
             className="icon"
-            title="Użyj ponownie jako szkicu"
-            aria-label="Użyj ponownie jako szkicu"
+            title={tr('Użyj ponownie jako szkicu')}
+            aria-label={tr('Użyj ponownie jako szkicu')}
             onClick={() => reuse(msg.text)}
           >
             <PencilLine size={14} />
           </button>
         )}
-        {!msg.live && <CopyButton text={msg.text} label="Kopiuj wiadomość" />}
+        {!msg.live && <CopyButton text={msg.text} label={tr('Kopiuj wiadomość')} />}
       </header>
       {user ? (
         <>
@@ -156,6 +160,7 @@ const TurnMessages = memo(function TurnMessages({
   hits,
   current,
 }: Actions & { t: Turn; hits?: Set<string>; current?: string }) {
+  useLocale()
   return (
     <>
       {t.messages
@@ -172,25 +177,25 @@ const TurnMessages = memo(function TurnMessages({
       {t.status === 'interrupted' && (
         <div className="working">
           <Square size={12} />
-          Zadanie zatrzymane
+          {tr('Zadanie zatrzymane')}
         </div>
       )}
       {t.status === 'disconnected' && (
         <div className="working">
           <CircleAlert size={14} />
-          Utracono połączenie w trakcie zadania
+          {tr('Utracono połączenie w trakcie zadania')}
         </div>
       )}
       {t.error && (
         <div className="turn-error">
           <CircleAlert size={16} />
-          <span>{t.error}</span>
+          <span>{diagnostic(t.error)}</span>
         </div>
       )}
       {['failed', 'disconnected'].includes(t.status) && retryText && (
         <button className="secondary retry" onClick={() => reuse(retryText)}>
           <RefreshCcw size={14} />
-          Przywróć treść do ponowienia
+          {tr('Przywróć treść do ponowienia')}
         </button>
       )}
     </>

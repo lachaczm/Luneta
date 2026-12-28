@@ -189,6 +189,7 @@ export function addItem(t: Turn, i: Wire, done: boolean): boolean {
       event(t, {
         ...base,
         kind: 'tool',
+        externalTitle: true,
         title: clean([i.server || i.namespace, i.tool].filter(Boolean).join(' / ')),
         detail: output(i.arguments),
         output: output(i.error ?? i.result?.content ?? i.result ?? i.contentItems ?? prev?.output),
@@ -198,6 +199,7 @@ export function addItem(t: Turn, i: Wire, done: boolean): boolean {
       event(t, {
         ...base,
         kind: 'tool',
+        externalTitle: !!i.name,
         title: clean(i.name || 'Wynik narzędzia'),
         output: output(i.output),
       })

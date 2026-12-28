@@ -1,0 +1,3195 @@
+{
+  "Uruchamianie": [
+    "Starting",
+    "Запуск"
+  ],
+  "Pracuje": [
+    "Working",
+    "Работает"
+  ],
+  "Przerwano": [
+    "Interrupted",
+    "Прервано"
+  ],
+  "Gotowe": [
+    "Done",
+    "Готово"
+  ],
+  "Błąd": [
+    "Error",
+    "Ошибка"
+  ],
+  "Zamknięto": [
+    "Closed",
+    "Закрыто"
+  ],
+  "Nie znaleziono": [
+    "Not found",
+    "Не найдено"
+  ],
+  "Brak danych": [
+    "No data",
+    "Нет данных"
+  ],
+  "Agent": [
+    "Agent",
+    "Агент"
+  ],
+  "Brak potwierdzenia": [
+    "Unconfirmed",
+    "Нет подтверждения"
+  ],
+  "min": [
+    "min",
+    "мин"
+  ],
+  "s": [
+    "s",
+    "с"
+  ],
+  "Luneta nie otrzymała końcowego stanu agenta. Ostatni stan w CLI —": [
+    "Luneta did not receive a final status for this agent. Last CLI status —",
+    "Luneta не получила итоговый статус агента. Последний статус в CLI —"
+  ],
+  "Zadanie": [
+    "Task",
+    "Задача"
+  ],
+  "Wynik": [
+    "Result",
+    "Результат"
+  ],
+  "Szczegóły błędu": [
+    "Error details",
+    "Сведения об ошибке"
+  ],
+  "Kopiuj wynik agenta": [
+    "Copy agent result",
+    "Копировать результат агента"
+  ],
+  "CLI nie przesłał treści zadania ani wyniku.": [
+    "The CLI sent neither the assignment nor the result.",
+    "CLI не передал ни задание, ни результат."
+  ],
+  "Brak dodatkowych agentów": [
+    "No additional agents",
+    "Нет дополнительных агентов"
+  ],
+  "Gdy": [
+    "When",
+    "Когда"
+  ],
+  "podzieli zadanie, zobaczysz tu pracę poszczególnych agentów. Delegowanie zależy od modelu i konfiguracji CLI.": [
+    "splits a task, you’ll see each agent’s work here. Delegation depends on the model and CLI settings.",
+    "разделит задачу, здесь появятся сведения о работе каждого агента. Делегирование зависит от модели и настроек CLI."
+  ],
+  "Agenci ·": [
+    "Agents ·",
+    "Агенты ·"
+  ],
+  "W toku": [
+    "In progress",
+    "В работе"
+  ],
+  "Powiększ mapę agentów": [
+    "Expand agent map",
+    "Развернуть карту агентов"
+  ],
+  "Mapa agentów": [
+    "Agent map",
+    "Карта агентов"
+  ],
+  "Poprzednia grupa agentów": [
+    "Previous group of agents",
+    "Предыдущая группа агентов"
+  ],
+  "z": [
+    "of",
+    "из"
+  ],
+  "Następna grupa agentów": [
+    "Next group of agents",
+    "Следующая группа агентов"
+  ],
+  "Poznaj projekt": [
+    "Explore project",
+    "Изучить проект"
+  ],
+  "Struktura i uruchomienie": [
+    "Structure and setup",
+    "Структура и запуск"
+  ],
+  "Przejrzyj strukturę projektu i krótko wyjaśnij, jak działa. Wskaż główne pliki i sposób uruchomienia. Na razie niczego nie zmieniaj.": [
+    "Review the project structure and briefly explain how it works. Identify the main files and how to run it. Don’t change anything yet.",
+    "Изучи структуру проекта и кратко объясни, как он работает. Укажи основные файлы и способ запуска. Пока ничего не меняй."
+  ],
+  "Znajdź błędy": [
+    "Find bugs",
+    "Найти ошибки"
+  ],
+  "Przegląd kodu": [
+    "Code review",
+    "Проверка кода"
+  ],
+  "Przejrzyj ten projekt pod kątem błędów. Wskaż konkretne pliki, przykłady i propozycje poprawek. Zacznij od najważniejszych problemów.": [
+    "Review this project for bugs. Point out specific files, examples and suggested fixes. Start with the most important issues.",
+    "Проверь проект на наличие ошибок. Укажи конкретные файлы, приведи примеры и предложи исправления. Начни с самых важных проблем."
+  ],
+  "Dodaj testy": [
+    "Add tests",
+    "Добавить тесты"
+  ],
+  "Brakujące przypadki": [
+    "Missing cases",
+    "Пробелы в тестах"
+  ],
+  "Sprawdź, jak w tym projekcie działają testy. Zaproponuj brakujący przypadek, dodaj dla niego test i uruchom odpowiedni zestaw.": [
+    "Check how tests work in this project. Suggest an uncovered case, add a test for it and run the relevant test suite.",
+    "Проверь, как в проекте устроены тесты. Предложи недостающий сценарий, добавь для него тест и запусти соответствующий набор тестов."
+  ],
+  "Otwórz projekt w Lunecie": [
+    "Open a project in Luneta",
+    "Откройте проект в Luneta"
+  ],
+  "Nad czym dziś pracujemy?": [
+    "What are we working on today?",
+    "Над чем сегодня поработаем?"
+  ],
+  "Wybierz folder lub wróć do rozmowy zapisanej w CLI.": [
+    "Choose a folder or resume a conversation saved in the CLI.",
+    "Выберите папку или продолжите беседу из CLI."
+  ],
+  "Wpisz zadanie poniżej lub zacznij od jednej z propozycji.": [
+    "Describe a task below or start with a suggestion.",
+    "Опишите задачу ниже или выберите один из вариантов."
+  ],
+  "Wybierz folder": [
+    "Choose folder",
+    "Выбрать папку"
+  ],
+  "Wznów z CLI": [
+    "Resume from CLI",
+    "Продолжить из CLI"
+  ],
+  "Rozmowy z CLI (Ctrl+K)": [
+    "CLI conversations (Ctrl+K)",
+    "Беседы из CLI (Ctrl+K)"
+  ],
+  "Brak": [
+    "None",
+    "Нет"
+  ],
+  "Minimalne": [
+    "Minimal",
+    "Минимальный"
+  ],
+  "Niskie": [
+    "Low",
+    "Низкий"
+  ],
+  "Średnie": [
+    "Medium",
+    "Средний"
+  ],
+  "Wysokie": [
+    "High",
+    "Высокий"
+  ],
+  "Bardzo wysokie": [
+    "Very high",
+    "Очень высокий"
+  ],
+  "Maksymalne": [
+    "Maximum",
+    "Максимальный"
+  ],
+  "Szkic nie został jeszcze zapisany. Sprawdź pole wiadomości.": [
+    "Your draft hasn’t been saved yet. Check the message box.",
+    "Черновик ещё не сохранён. Проверьте поле сообщения."
+  ],
+  "Poczekaj na zakończenie operacji w czacie.": [
+    "Wait for the chat operation to finish.",
+    "Дождитесь завершения операции в чате."
+  ],
+  "Gotowy": [
+    "Ready",
+    "Всё готово"
+  ],
+  "Inna karta pracuje": [
+    "Another tab is busy",
+    "Другая вкладка занята"
+  ],
+  "Błąd zadania": [
+    "Task failed",
+    "Ошибка задачи"
+  ],
+  "Czeka na Ciebie": [
+    "Waiting for you",
+    "Ждёт вашего ответа"
+  ],
+  "Łączenie…": [
+    "Connecting…",
+    "Подключение…"
+  ],
+  "Rozłączono": [
+    "Disconnected",
+    "Нет подключения"
+  ],
+  "Model z profilu": [
+    "Profile model",
+    "Модель профиля"
+  ],
+  "Astra może automatycznie podzielić zadanie między agentów. Ich pracę zobaczysz w panelu Agenci.": [
+    "Astra can automatically split tasks among agents. See their progress in the Agents panel.",
+    "Astra может автоматически распределять задачи между агентами. За их работой можно следить на панели «Агенты»."
+  ],
+  "Astra kontynuuje pracę nad długimi zadaniami.": [
+    "Astra keeps working on long tasks.",
+    "Astra продолжает работу над длительными задачами."
+  ],
+  "· niedostępny": [
+    "· unavailable",
+    "· недоступно"
+  ],
+  "Z profilu": [
+    "From profile",
+    "Из профиля"
+  ],
+  "Wybierz inny poziom rozumowania.": [
+    "Choose a different reasoning level.",
+    "Выберите другой уровень рассуждения."
+  ],
+  "Wyślij": [
+    "Send",
+    "Отправить"
+  ],
+  "Dodaj wskazówkę": [
+    "Add guidance",
+    "Уточнить"
+  ],
+  "Dodaj do kolejki": [
+    "Add to queue",
+    "Добавить в очередь"
+  ],
+  "Nie udało się zapisać szkicu. Skopiuj tekst przed zamknięciem karty.": [
+    "Couldn’t save the draft. Copy the text before closing this tab.",
+    "Не удалось сохранить черновик. Скопируйте текст перед закрытием вкладки."
+  ],
+  "Treść przekracza limit 100 000 znaków.": [
+    "Text exceeds the 100,000 character limit.",
+    "Текст превышает ограничение в 100 000 символов."
+  ],
+  "Maksymalnie 6 załączników w jednej wiadomości.": [
+    "Up to 6 attachments per message.",
+    "Не более 6 вложений в одном сообщении."
+  ],
+  "Najpierw otwórz projekt, aby dodać obraz.": [
+    "Open a project before adding an image.",
+    "Сначала откройте проект, чтобы добавить изображение."
+  ],
+  "Wybrany model nie obsługuje obrazów.": [
+    "The selected model doesn’t support images.",
+    "Выбранная модель не поддерживает изображения."
+  ],
+  "Przeciągnij obraz lub wybierz plik z projektu za pomocą @.": [
+    "Drop an image or select a project file using @.",
+    "Перетащите изображение или выберите файл проекта с помощью @."
+  ],
+  "Każdy obraz może mieć do 10 MiB.": [
+    "Each image can be up to 10 MiB.",
+    "Размер каждого изображения не должен превышать 10 МиБ."
+  ],
+  "Nie udało się dodać obrazu.": [
+    "Couldn’t add the image.",
+    "Не удалось добавить изображение."
+  ],
+  "Nie udało się odczytać plików projektu.": [
+    "Couldn’t read the project files.",
+    "Не удалось прочитать файлы проекта."
+  ],
+  "Nie udało się wczytać starszych wiadomości.": [
+    "Couldn’t load older messages.",
+    "Не удалось загрузить предыдущие сообщения."
+  ],
+  "Poprzednie zadanie już się zakończyło. Użyj przycisku „": [
+    "The previous task has ended. Click “",
+    "Предыдущая задача завершена. Нажмите «"
+  ],
+  "”, aby rozpocząć nowe zadanie.": [
+    "” to start a new task.",
+    "», чтобы начать новую задачу."
+  ],
+  "Zadanie uległo zmianie. Wybierz wskazówkę lub dodaj wiadomość do kolejki.": [
+    "The task changed. Add guidance or queue the message.",
+    "Задача изменилась. Добавьте уточнение или поставьте сообщение в очередь."
+  ],
+  "CLI przyjął wskazówkę": [
+    "The CLI accepted your guidance",
+    "CLI принял уточнение"
+  ],
+  "Dodano do kolejki": [
+    "Added to queue",
+    "Добавлено в очередь"
+  ],
+  "Nie udało się potwierdzić wysyłki. Sprawdź rozmowę przed ponowieniem.": [
+    "Couldn’t confirm delivery. Check the conversation before retrying.",
+    "Не удалось подтвердить отправку. Проверьте беседу перед повторной попыткой."
+  ],
+  "Nie udało się zapisać rozmowy.": [
+    "Couldn’t save the conversation.",
+    "Не удалось сохранить беседу."
+  ],
+  "Upuść obrazy, aby dodać je do szkicu": [
+    "Drop images to add them to your draft",
+    "Перетащите изображения сюда, чтобы добавить их в черновик"
+  ],
+  "Szukaj w rozmowie": [
+    "Find in conversation",
+    "Поиск в беседе"
+  ],
+  "Szukaj w rozmowie (Ctrl + F)": [
+    "Find in conversation (Ctrl + F)",
+    "Поиск в беседе (Ctrl + F)"
+  ],
+  "Eksportuj rozmowę do Markdown": [
+    "Export conversation to Markdown",
+    "Экспорт беседы в Markdown"
+  ],
+  "Eksportuj wczytaną część rozmowy do Markdown": [
+    "Export loaded messages to Markdown",
+    "Экспорт загруженных сообщений в Markdown"
+  ],
+  "Tryb skupienia (Ctrl + .)": [
+    "Focus mode (Ctrl + .)",
+    "Режим фокусировки (Ctrl + .)"
+  ],
+  "Przywróć panele (Ctrl + .)": [
+    "Restore panels (Ctrl + .)",
+    "Вернуть панели (Ctrl + .)"
+  ],
+  "Tryb skupienia": [
+    "Focus mode",
+    "Режим фокусировки"
+  ],
+  "Szukaj we wczytanych wiadomościach…": [
+    "Search loaded messages…",
+    "Поиск в загруженных сообщениях…"
+  ],
+  "Wczytaj starsze": [
+    "Load older",
+    "Загрузить ещё"
+  ],
+  "Wczytaj starsze wiadomości": [
+    "Load older messages",
+    "Загрузить предыдущие сообщения"
+  ],
+  "Brak wyników": [
+    "No results",
+    "Нет результатов"
+  ],
+  "Poprzednia wiadomość (Shift + Enter)": [
+    "Previous message (Shift + Enter)",
+    "Предыдущее сообщение (Shift + Enter)"
+  ],
+  "Następna wiadomość (Enter)": [
+    "Next message (Enter)",
+    "Следующее сообщение (Enter)"
+  ],
+  "Zamknij wyszukiwanie (Esc)": [
+    "Close search (Esc)",
+    "Закрыть поиск (Esc)"
+  ],
+  "Nowa treść": [
+    "New content",
+    "Новый текст"
+  ],
+  "Na koniec rozmowy": [
+    "End of conversation",
+    "В конец беседы"
+  ],
+  "Nowa treść. Na koniec rozmowy": [
+    "New content. Go to the end of the conversation",
+    "Новый текст. В конец беседы"
+  ],
+  "Zadanie zakończone. Kliknij „": [
+    "Task complete. Click “",
+    "Задача завершена. Нажмите «"
+  ],
+  "”, aby rozpocząć nowe.": [
+    "” to start a new one.",
+    "», чтобы начать новую."
+  ],
+  "Zadanie się zmieniło. Kliknij przycisk wskazówki lub kolejki.": [
+    "Task changed. Choose guidance or the queue.",
+    "Задача изменилась. Выберите уточнение или очередь."
+  ],
+  "Wybrany model nie obsługuje obrazów. Usuń obraz lub zmień model.": [
+    "The selected model doesn’t support images. Remove the image or switch models.",
+    "Выбранная модель не поддерживает изображения. Удалите изображение или смените модель."
+  ],
+  "Wybierz poziom rozumowania dostępny w tym modelu.": [
+    "Choose a reasoning level supported by this model.",
+    "Выберите уровень рассуждения, доступный для этой модели."
+  ],
+  "Model szkicu jest niedostępny. Wybierz inny model.": [
+    "The draft model is unavailable. Choose another model.",
+    "Модель черновика недоступна. Выберите другую модель."
+  ],
+  "Pliki projektu": [
+    "Project files",
+    "Файлы проекта"
+  ],
+  "Szukaj plików projektu": [
+    "Search project files",
+    "Поиск файлов проекта"
+  ],
+  "Szukaj szablonów": [
+    "Search templates",
+    "Поиск шаблонов"
+  ],
+  "Szukaj plików projektu…": [
+    "Search project files…",
+    "Поиск файлов проекта…"
+  ],
+  "Szukaj szablonów…": [
+    "Search templates…",
+    "Поиск шаблонов…"
+  ],
+  "Zamknij (Esc)": [
+    "Close (Esc)",
+    "Закрыть (Esc)"
+  ],
+  "Szablony": [
+    "Templates",
+    "Шаблоны"
+  ],
+  "Szukam plików…": [
+    "Searching files…",
+    "Поиск файлов…"
+  ],
+  "pracuje": [
+    "is working",
+    "работает"
+  ],
+  "Czeka na decyzję": [
+    "Waiting for approval",
+    "Ожидает решения"
+  ],
+  "Zatrzymaj": [
+    "Stop",
+    "Остановить"
+  ],
+  "Zatrzymaj zadanie": [
+    "Stop task",
+    "Остановить задачу"
+  ],
+  "Zatrzymywanie": [
+    "Stopping",
+    "Остановка"
+  ],
+  "Nie udało się zatrzymać zadania.": [
+    "Couldn’t stop the task.",
+    "Не удалось остановить задачу."
+  ],
+  "Usuń załącznik": [
+    "Remove attachment",
+    "Удалить вложение"
+  ],
+  "Załączniki": [
+    "Attachments",
+    "Вложения"
+  ],
+  "Co chcesz zrobić w projekcie?": [
+    "What would you like to do in this project?",
+    "Что нужно сделать в проекте?"
+  ],
+  "Opisz zadanie…": [
+    "Describe your task…",
+    "Опишите задачу…"
+  ],
+  "Opisz zadanie dla Astry…": [
+    "Describe a task for Astra…",
+    "Опишите задачу для Astra…"
+  ],
+  "Dopisz wskazówkę do trwającego zadania…": [
+    "Add guidance to the current task…",
+    "Уточните текущую задачу…"
+  ],
+  "Opisz kolejne zadanie…": [
+    "Describe the next task…",
+    "Опишите следующую задачу…"
+  ],
+  "Wiadomość": [
+    "Message",
+    "Сообщение"
+  ],
+  "Szablony wiadomości": [
+    "Message templates",
+    "Шаблоны сообщений"
+  ],
+  "Dodaj plik z projektu": [
+    "Add project file",
+    "Добавить файл проекта"
+  ],
+  "Najpierw wybierz folder": [
+    "Choose a folder first",
+    "Сначала выберите папку"
+  ],
+  "Dodaj plik z projektu (@)": [
+    "Add project file (@)",
+    "Добавить файл проекта (@)"
+  ],
+  "Dodaj obraz": [
+    "Add image",
+    "Добавить изображение"
+  ],
+  "Dodaj obraz, wklej lub przeciągnij (do 10 MiB)": [
+    "Add, paste or drop an image (up to 10 MiB)",
+    "Добавьте, вставьте или перетащите изображение (до 10 МиБ)"
+  ],
+  "Model nie obsługuje obrazów": [
+    "Model doesn’t support images",
+    "Модель не поддерживает изображения"
+  ],
+  "Model": [
+    "Model",
+    "Модель"
+  ],
+  "Poziom rozumowania": [
+    "Reasoning level",
+    "Уровень рассуждения"
+  ],
+  "Do kolejki": [
+    "Queue",
+    "В очередь"
+  ],
+  "Dodaj jako osobne zadanie do kolejki": [
+    "Queue as a separate task",
+    "Добавить в очередь как отдельную задачу"
+  ],
+  "nowy wiersz": [
+    "new line",
+    "новая строка"
+  ],
+  "Skopiowano": [
+    "Copied",
+    "Скопировано"
+  ],
+  "Kopiuj": [
+    "Copy",
+    "Копировать"
+  ],
+  "tekst": [
+    "text",
+    "текст"
+  ],
+  "wierszy": [
+    "lines",
+    "строк"
+  ],
+  "wiersze": [
+    "lines",
+    "строки"
+  ],
+  "wiersz": [
+    "line",
+    "строка"
+  ],
+  "Zawijaj wiersze kodu": [
+    "Wrap code lines",
+    "Перенос строк кода"
+  ],
+  "Kopiuj kod": [
+    "Copy code",
+    "Копировать код"
+  ],
+  "Powiększ kod": [
+    "Expand code",
+    "Развернуть код"
+  ],
+  "Podgląd kodu": [
+    "Code preview",
+    "Просмотр кода"
+  ],
+  "Kopiuj link": [
+    "Copy link",
+    "Копировать ссылку"
+  ],
+  "[Obraz": [
+    "[Image",
+    "[Изображение"
+  ],
+  "Zamknij": [
+    "Close",
+    "Закрыть"
+  ],
+  "Zawijaj długie wiersze": [
+    "Wrap long lines",
+    "Перенос длинных строк"
+  ],
+  "Wyłącz zawijanie wierszy": [
+    "Disable word wrap",
+    "Отключить перенос строк"
+  ],
+  "Zawijaj wiersze": [
+    "Wrap lines",
+    "Перенос строк"
+  ],
+  "Brak tekstowej różnicy.": [
+    "No textual changes.",
+    "Текстовых изменений нет."
+  ],
+  "Nowy plik": [
+    "New file",
+    "Новый файл"
+  ],
+  "Usunięcie": [
+    "Deletion",
+    "Удаление"
+  ],
+  "Edycja": [
+    "Edit",
+    "Изменение"
+  ],
+  "Powiększ różnicę": [
+    "Expand diff",
+    "Развернуть различия"
+  ],
+  "Różnica": [
+    "Diff",
+    "Различия"
+  ],
+  "Kopiuj różnicę": [
+    "Copy diff",
+    "Копировать различия"
+  ],
+  "Nie udało się odczytać rozmów z CLI.": [
+    "Couldn’t read CLI conversations.",
+    "Не удалось загрузить беседы из CLI."
+  ],
+  "Nie udało się wznowić rozmowy.": [
+    "Couldn’t resume the conversation.",
+    "Не удалось продолжить беседу."
+  ],
+  "Wyszukaj rozmowę": [
+    "Find conversation",
+    "Найти беседу"
+  ],
+  "Szukaj po tytule lub wklej ID rozmowy…": [
+    "Search by title or paste a conversation ID…",
+    "Поиск по названию или ID беседы…"
+  ],
+  "Odśwież rozmowy": [
+    "Refresh conversations",
+    "Обновить беседы"
+  ],
+  "Wszystkie projekty": [
+    "All projects",
+    "Все проекты"
+  ],
+  "Ten projekt": [
+    "This project",
+    "Этот проект"
+  ],
+  "Z terminala": [
+    "From terminal",
+    "Из терминала"
+  ],
+  "Archiwum": [
+    "Archived",
+    "Архив"
+  ],
+  "Terminal": [
+    "Terminal",
+    "Терминал"
+  ],
+  "Otwarta": [
+    "Open",
+    "Открыта"
+  ],
+  "Przywróć": [
+    "Restore",
+    "Восстановить"
+  ],
+  "Kopiuj ID rozmowy": [
+    "Copy conversation ID",
+    "Копировать ID беседы"
+  ],
+  "Brak zapisanych rozmów dla tego filtra.": [
+    "No saved conversations match this filter.",
+    "Нет сохранённых бесед для этого фильтра."
+  ],
+  "Nie znaleziono rozmów. Sprawdź tytuł lub ID.": [
+    "No conversations found. Check the title or ID.",
+    "Беседы не найдены. Проверьте название или ID."
+  ],
+  "Wczytaj więcej": [
+    "Load more",
+    "Загрузить ещё"
+  ],
+  "Rozmowa otworzy się w swoim folderze. Przed wznowieniem zakończ pracę w drugim oknie.": [
+    "The conversation will open in its own folder. Finish working in the other window before resuming.",
+    "Беседа откроется в исходной папке. Прежде чем продолжить, завершите работу в другом окне."
+  ],
+  "Wybierz rozmowę, aby przywrócić ją do historii projektu.": [
+    "Select a conversation to restore it to the project history.",
+    "Выберите беседу, чтобы вернуть её в историю проекта."
+  ],
+  "Rozmowy z CLI": [
+    "CLI conversations",
+    "Беседы из CLI"
+  ],
+  "Zakończono": [
+    "Completed",
+    "Завершено"
+  ],
+  "Odrzucono": [
+    "Declined",
+    "Отклонено"
+  ],
+  "Zatrzymano": [
+    "Stopped",
+    "Остановлено"
+  ],
+  "CLI przekazał nieczytelne znaki w wyniku. Sprawdź kodowanie wyjścia narzędzia.": [
+    "The CLI returned unreadable characters. Check the tool’s output encoding.",
+    "В результате CLI есть нечитаемые символы. Проверьте кодировку вывода инструмента."
+  ],
+  "Kod wyjścia": [
+    "Exit code",
+    "Код выхода"
+  ],
+  "Szczegóły": [
+    "Details",
+    "Подробности"
+  ],
+  "Szukaj…": [
+    "Search…",
+    "Поиск…"
+  ],
+  "Tokeny rozmowy": [
+    "Conversation tokens",
+    "Токены беседы"
+  ],
+  "Ostatnie wywołanie": [
+    "Last request",
+    "Последний запрос"
+  ],
+  "Kontekst": [
+    "Context",
+    "Контекст"
+  ],
+  "Wykorzystanie kontekstu": [
+    "Context usage",
+    "Использование контекста"
+  ],
+  "Plan działania ·": [
+    "Task plan ·",
+    "План действий ·"
+  ],
+  "Ukończone kroki": [
+    "Completed steps",
+    "Завершённые шаги"
+  ],
+  "Oczekuje": [
+    "Pending",
+    "Ожидание"
+  ],
+  "Dodano wskazówkę": [
+    "Guidance added",
+    "Добавлено уточнение"
+  ],
+  "Wszystkie": [
+    "All",
+    "Все"
+  ],
+  "Polecenia": [
+    "Commands",
+    "Команды"
+  ],
+  "Narzędzia": [
+    "Tools",
+    "Инструменты"
+  ],
+  "Pliki": [
+    "Files",
+    "Файлы"
+  ],
+  "Decyzje": [
+    "Decisions",
+    "Решения"
+  ],
+  "Problemy": [
+    "Issues",
+    "Проблемы"
+  ],
+  "Plany": [
+    "Plans",
+    "Планы"
+  ],
+  "Informacje": [
+    "Info",
+    "Информация"
+  ],
+  "Rodzaj zdarzeń": [
+    "Event type",
+    "Тип события"
+  ],
+  "Szukaj w przebiegu": [
+    "Search activity",
+    "Поиск по событиям"
+  ],
+  "Wysłano zadanie": [
+    "Task sent",
+    "Задача отправлена"
+  ],
+  "Brak pasujących zdarzeń.": [
+    "No matching events.",
+    "Подходящих событий нет."
+  ],
+  "Agent pracuje": [
+    "Agent is working",
+    "Агент работает"
+  ],
+  "Nie udało się przekazać decyzji. Sprawdź połączenie z CLI.": [
+    "Couldn’t submit the decision. Check the CLI connection.",
+    "Не удалось передать решение. Проверьте подключение к CLI."
+  ],
+  "Potrzebna zgoda": [
+    "Approval needed",
+    "Требуется разрешение"
+  ],
+  "Potrzebna odpowiedź": [
+    "Answer needed",
+    "Требуется ответ"
+  ],
+  "Twoja odpowiedź": [
+    "Your answer",
+    "Ваш ответ"
+  ],
+  "Brak pełnego zakresu lub nieobsługiwany formularz. Zezwolenie jest wyłączone.": [
+    "Incomplete details or unsupported form. Approval is disabled.",
+    "Не хватает данных или форма не поддерживается. Разрешение недоступно."
+  ],
+  "Odrzuć": [
+    "Decline",
+    "Отклонить"
+  ],
+  "Pomiń": [
+    "Skip",
+    "Пропустить"
+  ],
+  "Zezwól": [
+    "Allow",
+    "Разрешить"
+  ],
+  "Odpowiedz": [
+    "Answer",
+    "Ответить"
+  ],
+  "Prośba agenta": [
+    "Agent request",
+    "Запрос агента"
+  ],
+  "Tutaj pojawią się różnice przesłane przez CLI dla tego zadania.": [
+    "Diffs from the CLI for this task will appear here.",
+    "Здесь появятся различия, переданные CLI для этой задачи."
+  ],
+  "Zmiany": [
+    "Changes",
+    "Изменения"
+  ],
+  "Pliki ·": [
+    "Files ·",
+    "Файлы ·"
+  ],
+  "Suma zapisanych edycji": [
+    "Total saved edits",
+    "Всего сохранённых правок"
+  ],
+  "Łączna różnica CLI": [
+    "Combined CLI diff",
+    "Общие различия из CLI"
+  ],
+  "Filtruj według ścieżki": [
+    "Filter by path",
+    "Фильтр по пути"
+  ],
+  "Brak pasujących ścieżek.": [
+    "No matching paths.",
+    "Подходящих путей нет."
+  ],
+  "Zapisano": [
+    "Saved",
+    "Сохранено"
+  ],
+  "Proponowane": [
+    "Proposed",
+    "Предложено"
+  ],
+  "Błąd zapisu": [
+    "Save failed",
+    "Ошибка записи"
+  ],
+  "Podsumowanie CLI": [
+    "CLI summary",
+    "Сводка CLI"
+  ],
+  "Łączna różnica": [
+    "Combined diff",
+    "Общие различия"
+  ],
+  "Przebieg": [
+    "Activity",
+    "События"
+  ],
+  "Agenci": [
+    "Agents",
+    "Агенты"
+  ],
+  "Kolejka": [
+    "Queue",
+    "Очередь"
+  ],
+  "Szczegóły zadania": [
+    "Task details",
+    "Сведения о задаче"
+  ],
+  "Zadanie do podglądu": [
+    "Task to preview",
+    "Задача для просмотра"
+  ],
+  "Ostatnie": [
+    "Latest",
+    "Последняя"
+  ],
+  "Po edycji pliku zobaczysz tutaj różnice.": [
+    "File changes will appear here after editing.",
+    "После редактирования файла здесь появятся изменения."
+  ],
+  "Tutaj pojawią się polecenia, wyniki narzędzi i prośby o zgodę.": [
+    "Commands, tool results and approval requests will appear here.",
+    "Здесь появятся команды, результаты инструментов и запросы разрешений."
+  ],
+  "Przydatne skróty": [
+    "Useful shortcuts",
+    "Полезные сочетания клавиш"
+  ],
+  "Znajdź rozmowę": [
+    "Find conversation",
+    "Найти беседу"
+  ],
+  "Przejdź do czatu": [
+    "Go to chat",
+    "Перейти в чат"
+  ],
+  "Otwórz kolejkę": [
+    "Open queue",
+    "Открыть очередь"
+  ],
+  "Podczas pracy agenta wpisz wskazówkę i naciśnij": [
+    "While the agent is working, enter your guidance and press",
+    "Пока агент работает, введите уточнение и нажмите"
+  ],
+  "Uprawnienia profilu CLI": [
+    "CLI profile permissions",
+    "Права профиля CLI"
+  ],
+  "O uprawnieniach i wymaganych zgodach decyduje profil CLI.": [
+    "Your CLI profile controls permissions and approval requests.",
+    "Права и запросы разрешений определяются профилем CLI."
+  ],
+  "Aktualizacje i zmiany": [
+    "Updates and changes",
+    "Обновления и изменения"
+  ],
+  "Witaj w Lunecie": [
+    "Welcome to Luneta",
+    "Добро пожаловать в Luneta"
+  ],
+  "Połącz się ze swoim dostawcą AI. Kolejne profile dodasz w ustawieniach.": [
+    "Connect to your AI provider. You can add more profiles in settings.",
+    "Подключитесь к своему поставщику ИИ. Другие профили можно добавить в настройках."
+  ],
+  "Skonfiguruj połączenie": [
+    "Set up connection",
+    "Настройка подключения"
+  ],
+  "Wybierz profil": [
+    "Choose a profile",
+    "Выберите профиль"
+  ],
+  "Dokończ konfigurację profilu lub anuluj zmiany.": [
+    "Finish setting up the profile or cancel your changes.",
+    "Завершите настройку профиля или отмените изменения."
+  ],
+  "Poczekaj na zakończenie operacji na profilu.": [
+    "Wait for the profile operation to finish.",
+    "Дождитесь завершения операции с профилем."
+  ],
+  "Nie udało się wykonać operacji. Spróbuj ponownie.": [
+    "Operation failed. Try again.",
+    "Не удалось выполнить операцию. Попробуйте ещё раз."
+  ],
+  "Profile można zmieniać po zakończeniu zadania.": [
+    "You can switch profiles when the task ends.",
+    "Сменить профиль можно после завершения задачи."
+  ],
+  "Aktywny": [
+    "Active",
+    "Активен"
+  ],
+  "Profil CLI ·": [
+    "CLI profile ·",
+    "Профиль CLI ·"
+  ],
+  "niedostępny": [
+    "unavailable",
+    "недоступен"
+  ],
+  "Edytuj": [
+    "Edit",
+    "Изменить"
+  ],
+  "Usuń": [
+    "Delete",
+    "Удалить"
+  ],
+  "Przełącz": [
+    "Switch",
+    "Переключить"
+  ],
+  "”": ["”", "»"],
+  "Usunąć profil „": [
+    "Delete profile “",
+    "Удалить профиль «"
+  ],
+  "Stracisz dostęp do tego profilu i jego historii w Lunecie.": [
+    "You’ll lose access to this profile and its history in Luneta.",
+    "Вы потеряете доступ к этому профилю и его истории в Luneta."
+  ],
+  "Ustawienia i historia w CLI pozostaną bez zmian.": [
+    "CLI settings and history will stay intact.",
+    "Настройки и история CLI сохранятся."
+  ],
+  "Dane sesji pozostaną na dysku.": [
+    "Session data will stay on disk.",
+    "Данные сеанса останутся на диске."
+  ],
+  "Anuluj": [
+    "Cancel",
+    "Отмена"
+  ],
+  "Usuń profil": [
+    "Delete profile",
+    "Удалить профиль"
+  ],
+  "Dodaj profil": [
+    "Add profile",
+    "Добавить профиль"
+  ],
+  "Nazwa dostawcy": [
+    "Provider name",
+    "Название поставщика"
+  ],
+  "Np. Moje AI": [
+    "E.g. My AI",
+    "Например, Мой ИИ"
+  ],
+  "Edytuj profil „": [
+    "Edit profile “",
+    "Изменить профиль «"
+  ],
+  "Profil CLI": [
+    "CLI profile",
+    "Профиль CLI"
+  ],
+  "Własne API": [
+    "Custom API",
+    "Свой API"
+  ],
+  "Źródło połączenia": [
+    "Connection source",
+    "Источник подключения"
+  ],
+  "Adres bazowy API": [
+    "API base URL",
+    "Базовый URL API"
+  ],
+  "Wymagane Responses API i HTTPS. Lokalnie możesz użyć HTTP.": [
+    "Requires the Responses API and HTTPS. Local connections can use HTTP.",
+    "Требуются Responses API и HTTPS. Для локальных подключений разрешён HTTP."
+  ],
+  "Zmiana adresu utworzy osobny profil. Wpisz klucz dla nowego adresu.": [
+    "Changing the URL creates a separate profile. Enter a key for the new URL.",
+    "При смене адреса будет создан отдельный профиль. Введите ключ для нового адреса."
+  ],
+  "Klucz API": [
+    "API key",
+    "Ключ API"
+  ],
+  "Wklej swój klucz API": [
+    "Paste your API key",
+    "Вставьте ключ API"
+  ],
+  "Zostaw puste, aby zachować zapisany klucz": [
+    "Leave blank to keep the saved key",
+    "Оставьте поле пустым, чтобы сохранить прежний ключ"
+  ],
+  "Pokaż klucz": [
+    "Show key",
+    "Показать ключ"
+  ],
+  "Ukryj klucz": [
+    "Hide key",
+    "Скрыть ключ"
+  ],
+  "Wpisz identyfikator": [
+    "Enter an ID",
+    "Введите ID"
+  ],
+  "Wybierz model…": [
+    "Choose a model…",
+    "Выберите модель…"
+  ],
+  "Dostępne modele": [
+    "Available models",
+    "Доступные модели"
+  ],
+  "Wybierz model z listy": [
+    "Choose a model from the list",
+    "Выбрать модель из списка"
+  ],
+  "Pobierz modele": [
+    "Fetch models",
+    "Загрузить модели"
+  ],
+  "Klucz zostanie zaszyfrowany na Twoim koncie Windows.": [
+    "Your key will be encrypted under your Windows account.",
+    "Ключ будет зашифрован в вашей учётной записи Windows."
+  ],
+  "Dostawca może naliczyć opłatę.": [
+    "Your provider may charge a fee.",
+    "Поставщик может взимать плату."
+  ],
+  "Wysłać krótką wiadomość testową do modelu „": [
+    "Send a short test message to model “",
+    "Отправить короткое тестовое сообщение модели «"
+  ],
+  "” pod adresem": [
+    "” at",
+    "» по адресу"
+  ],
+  "Anuluj test": [
+    "Cancel test",
+    "Отменить тест"
+  ],
+  "Wyślij test": [
+    "Send test",
+    "Отправить тест"
+  ],
+  "Wybierz konfigurację CLI na tym komputerze. Logowanie i klucze pozostają w CLI.": [
+    "Choose a CLI configuration on this computer. Sign-in and keys stay in the CLI.",
+    "Выберите конфигурацию CLI на этом компьютере. Авторизация и ключи останутся в CLI."
+  ],
+  "Wykryty profil CLI": [
+    "Detected CLI profile",
+    "Найденный профиль CLI"
+  ],
+  "Nie znaleziono profilu": [
+    "No profile found",
+    "Профиль не найден"
+  ],
+  "Wybierz profil…": [
+    "Choose a profile…",
+    "Выберите профиль…"
+  ],
+  "Sprawdź konfigurację CLI i odśwież listę. Możesz też dodać własne API.": [
+    "Check the CLI configuration and refresh the list. You can also add a custom API.",
+    "Проверьте настройки CLI и обновите список. Можно также добавить свой API."
+  ],
+  "Odśwież listę": [
+    "Refresh list",
+    "Обновить список"
+  ],
+  "Zmiana konfiguracji CLI utworzy osobny profil.": [
+    "Changing the CLI configuration creates a separate profile.",
+    "При смене конфигурации CLI будет создан отдельный профиль."
+  ],
+  "Testuj połączenie": [
+    "Test connection",
+    "Проверить подключение"
+  ],
+  "Zapisz i użyj": [
+    "Save and use",
+    "Сохранить и применить"
+  ],
+  "CLI mógł już przyjąć zadanie. Sprawdź rozmowę, aby uniknąć powtórzenia. Ponowić wysyłkę i wznowić kolejkę?": [
+    "The CLI may have accepted this task. Check the conversation to avoid sending it twice. Retry and resume the queue?",
+    "Возможно, CLI уже принял задачу. Проверьте беседу, чтобы избежать повтора. Повторить отправку и возобновить очередь?"
+  ],
+  "Usunąć zadanie z kolejki?": [
+    "Remove this task from the queue?",
+    "Удалить задачу из очереди?"
+  ],
+  "Usunąć wszystkie oczekujące zadania?": [
+    "Remove all pending tasks?",
+    "Удалить все ожидающие задачи?"
+  ],
+  "Tak, wyczyść": [
+    "Yes, clear",
+    "Да, очистить"
+  ],
+  "Tak, usuń": [
+    "Yes, remove",
+    "Да, удалить"
+  ],
+  "Tak, ponów": [
+    "Yes, retry",
+    "Да, повторить"
+  ],
+  "Potwierdzenie": [
+    "Confirmation",
+    "Подтверждение"
+  ],
+  "Poczekaj na zapis kolejki.": [
+    "Wait for the queue to be saved.",
+    "Дождитесь сохранения очереди."
+  ],
+  "Zapisz lub anuluj edycję zadania w kolejce.": [
+    "Save or cancel the queue edit.",
+    "Сохраните или отмените изменения задачи в очереди."
+  ],
+  "Pozycja po zmianie ·": [
+    "New position ·",
+    "Новая позиция ·"
+  ],
+  "Nie udało się zmienić kolejki. Sprawdź stan aplikacji.": [
+    "Couldn’t update the queue. Check the app status.",
+    "Не удалось изменить очередь. Проверьте состояние приложения."
+  ],
+  "Nie znaleziono karty": [
+    "Tab not found",
+    "Вкладка не найдена"
+  ],
+  "Przejdź do karty": [
+    "Go to tab",
+    "Перейти на вкладку"
+  ],
+  "Nie udało się przejść do karty zadania.": [
+    "Couldn’t open the task tab.",
+    "Не удалось перейти на вкладку задачи."
+  ],
+  "Zadanie w toku": [
+    "Task in progress",
+    "Задача выполняется"
+  ],
+  "Oczekujące ·": [
+    "Pending ·",
+    "В очереди ·"
+  ],
+  "Wstrzymaj": [
+    "Pause",
+    "Пауза"
+  ],
+  "Wstrzymaj kolejkę po bieżącym zadaniu": [
+    "Pause the queue after this task",
+    "Приостановить очередь после текущей задачи"
+  ],
+  "Wznów": [
+    "Resume",
+    "Продолжить"
+  ],
+  "Wznów kolejkę": [
+    "Resume queue",
+    "Возобновить очередь"
+  ],
+  "Wstrzymano kolejkę": [
+    "Queue paused",
+    "Очередь приостановлена"
+  ],
+  "Zapisz zmianę lub ją anuluj, a potem wznów kolejkę.": [
+    "Save or cancel your changes, then resume the queue.",
+    "Сохраните или отмените изменения, затем возобновите очередь."
+  ],
+  "Sprawdź niepotwierdzone zadanie i zdecyduj, czy je ponowić.": [
+    "Check the unconfirmed task and decide whether to retry.",
+    "Проверьте неподтверждённую задачу и решите, стоит ли повторить отправку."
+  ],
+  "Przeciągnij albo użyj strzałek w górę i w dół": [
+    "Drag or use the up and down arrows",
+    "Перетащите или используйте стрелки вверх и вниз"
+  ],
+  "Przesuń zadanie": [
+    "Move task",
+    "Переместить задачу"
+  ],
+  "Treść zadania": [
+    "Task description",
+    "Текст задачи"
+  ],
+  "Model domyślny": [
+    "Default model",
+    "Модель по умолчанию"
+  ],
+  "Załączniki ·": [
+    "Attachments ·",
+    "Вложения ·"
+  ],
+  "Oczekiwanie na potwierdzenie": [
+    "Awaiting confirmation",
+    "Ожидание подтверждения"
+  ],
+  "Brak potwierdzenia wysłania": [
+    "Delivery unconfirmed",
+    "Отправка не подтверждена"
+  ],
+  "Przesuń w górę": [
+    "Move up",
+    "Переместить вверх"
+  ],
+  "Przesuń w dół": [
+    "Move down",
+    "Переместить вниз"
+  ],
+  "Ponów": [
+    "Retry",
+    "Повторить"
+  ],
+  "Wstrzymaj kolejkę i edytuj zadanie": [
+    "Pause the queue and edit task",
+    "Приостановить очередь и изменить задачу"
+  ],
+  "Edytuj zadanie": [
+    "Edit task",
+    "Изменить задачу"
+  ],
+  "Usuń z kolejki": [
+    "Remove from queue",
+    "Удалить из очереди"
+  ],
+  "Zapisz": [
+    "Save",
+    "Сохранить"
+  ],
+  "Wyczyść kolejkę": [
+    "Clear queue",
+    "Очистить очередь"
+  ],
+  "Kolejka jest pusta": [
+    "Queue is empty",
+    "Очередь пуста"
+  ],
+  "Podczas pracy dodaj kolejne zadania przyciskiem „Do kolejki”. Luneta wykona je po kolei, każde w wybranej karcie.": [
+    "While a task runs, use “Queue” to add more. Luneta runs them in order, each in its selected tab.",
+    "Во время работы добавляйте задачи кнопкой «В очередь». Luneta выполнит их по порядку, каждую на выбранной вкладке."
+  ],
+  "· Jedyny model w profilu": [
+    "· Only model in this profile",
+    "· Единственная модель профиля"
+  ],
+  "Zapisz lub anuluj edycję szablonu.": [
+    "Save or cancel the template edit.",
+    "Сохраните или отмените изменения шаблона."
+  ],
+  "Wygląd": [
+    "Appearance",
+    "Внешний вид"
+  ],
+  "Praca z AI": [
+    "Working with AI",
+    "Работа с ИИ"
+  ],
+  "Praca z Astrą": [
+    "Working with Astra",
+    "Работа с Astra"
+  ],
+  "Animacje": [
+    "Animations",
+    "Анимации"
+  ],
+  "Prywatność": [
+    "Privacy",
+    "Конфиденциальность"
+  ],
+  "Dostawcy i profile": [
+    "Providers and profiles",
+    "Поставщики и профили"
+  ],
+  "Motyw": [
+    "Theme",
+    "Тема"
+  ],
+  "Ciemny": [
+    "Dark",
+    "Тёмная"
+  ],
+  "Jasny": [
+    "Light",
+    "Светлая"
+  ],
+  "Systemowy": [
+    "System",
+    "Системная"
+  ],
+  "Akcent": [
+    "Accent",
+    "Акцент"
+  ],
+  "Irys": [
+    "Iris",
+    "Ирис"
+  ],
+  "Morski": [
+    "Sea",
+    "Морской"
+  ],
+  "Koralowy": [
+    "Coral",
+    "Коралловый"
+  ],
+  "Tekst rozmowy ·": [
+    "Chat text ·",
+    "Текст чата ·"
+  ],
+  "Widok kompaktowy": [
+    "Compact view",
+    "Компактный вид"
+  ],
+  "Jak działa ten projekt?": [
+    "How does this project work?",
+    "Как работает этот проект?"
+  ],
+  "Przywróć układ paneli": [
+    "Reset panel layout",
+    "Сбросить расположение панелей"
+  ],
+  "Model nowych rozmów": [
+    "Model for new conversations",
+    "Модель новых бесед"
+  ],
+  "O podziale zadania między agentów decyduje model i konfiguracja CLI.": [
+    "The model and CLI settings determine whether a task is split among agents.",
+    "Распределение задачи между агентами зависит от модели и настроек CLI."
+  ],
+  "Sam wybór Ultra tego nie gwarantuje.": [
+    "Selecting Ultra alone doesn’t guarantee it.",
+    "Выбор Ultra сам по себе этого не гарантирует."
+  ],
+  "Wyślij wiadomość": [
+    "Send message",
+    "Отправить сообщение"
+  ],
+  "Przewijaj do nowych wiadomości": [
+    "Scroll to new messages",
+    "Прокручивать к новым сообщениям"
+  ],
+  "Skróty klawiszowe": [
+    "Keyboard shortcuts",
+    "Сочетания клавиш"
+  ],
+  "Nowa karta": [
+    "New tab",
+    "Новая вкладка"
+  ],
+  "Następna karta": [
+    "Next tab",
+    "Следующая вкладка"
+  ],
+  "Zamknij kartę": [
+    "Close tab",
+    "Закрыть вкладку"
+  ],
+  "Ustawienia": [
+    "Settings",
+    "Настройки"
+  ],
+  "Podgląd działa lokalnie, bez wysyłania zadania.": [
+    "Preview runs locally without sending a task.",
+    "Предпросмотр работает локально без отправки задачи."
+  ],
+  "Intensywność": [
+    "Intensity",
+    "Интенсивность"
+  ],
+  "Subtelna": [
+    "Subtle",
+    "Мягкая"
+  ],
+  "Pełna": [
+    "Full",
+    "Полная"
+  ],
+  "Efekt wyboru trybu": [
+    "Mode selection effect",
+    "Эффект выбора режима"
+  ],
+  "Animacja przy rozpoczęciu zadania": [
+    "Task start animation",
+    "Анимация запуска задачи"
+  ],
+  "Świetlna ramka": [
+    "Glowing border",
+    "Светящаяся рамка"
+  ],
+  "Cząsteczki": [
+    "Particles",
+    "Частицы"
+  ],
+  "Dźwięk uruchomienia": [
+    "Startup sound",
+    "Звук запуска"
+  ],
+  "Oszczędzaj energię na baterii": [
+    "Save power on battery",
+    "Экономия заряда батареи"
+  ],
+  "Wstawiaj gotowe polecenia z menu w polu wiadomości. Szablony są częścią lokalnych ustawień. Nie umieszczaj w nich danych poufnych.": [
+    "Insert saved prompts from the message box menu. Templates are stored in local settings. Keep sensitive information out of them.",
+    "Вставляйте готовые запросы из меню поля сообщения. Шаблоны хранятся в локальных настройках. Не добавляйте в них конфиденциальные данные."
+  ],
+  "Usuń szablon": [
+    "Delete template",
+    "Удалить шаблон"
+  ],
+  "Nazwa szablonu": [
+    "Template name",
+    "Название шаблона"
+  ],
+  "Treść polecenia": [
+    "Prompt",
+    "Текст запроса"
+  ],
+  "Treść szablonu": [
+    "Template text",
+    "Текст шаблона"
+  ],
+  "Zapisz zmiany": [
+    "Save changes",
+    "Сохранить изменения"
+  ],
+  "Dodaj szablon": [
+    "Add template",
+    "Добавить шаблон"
+  ],
+  "Zapisuj szkice i kolejkę": [
+    "Save drafts and queue",
+    "Сохранять черновики и очередь"
+  ],
+  "Szyfrowanie w profilu Windows obejmuje otwarte karty, szkice, załączniki i kolejkę. Historia rozmów pozostaje w CLI.": [
+    "Open tabs, drafts, attachments and the queue are encrypted under your Windows account. Conversation history stays in the CLI.",
+    "Открытые вкладки, черновики, вложения и очередь шифруются в вашей учётной записи Windows. История бесед остаётся в CLI."
+  ],
+  "Wyczyść szkice": [
+    "Clear drafts",
+    "Очистить черновики"
+  ],
+  "Usunąć szkice ze wszystkich kart? Zadania w kolejce pozostaną bez zmian.": [
+    "Remove drafts from all tabs? Queued tasks will stay intact.",
+    "Удалить черновики со всех вкладок? Задачи в очереди сохранятся."
+  ],
+  "Usunąć zapis kart, szkiców i kolejki z dysku? Pozostaną dostępne do zamknięcia aplikacji.": [
+    "Delete saved tabs, drafts and the queue from disk? They’ll remain available until you close the app.",
+    "Удалить сохранённые вкладки, черновики и очередь с диска? Они останутся доступны до закрытия приложения."
+  ],
+  "Potwierdź": [
+    "Confirm",
+    "Подтвердить"
+  ],
+  "Powiadomienia poza oknem": [
+    "Background notifications",
+    "Фоновые уведомления"
+  ],
+  "Zakończenie pracy": [
+    "Task complete",
+    "Завершение работы"
+  ],
+  "Błąd lub przerwanie": [
+    "Error or interruption",
+    "Ошибка или прерывание"
+  ],
+  "Potrzebna decyzja": [
+    "Decision needed",
+    "Требуется решение"
+  ],
+  "Powiadomienia nie zawierają treści rozmowy ani nazw plików.": [
+    "Notifications don’t include conversation text or file names.",
+    "Уведомления не содержат текста бесед и имён файлов."
+  ],
+  "Ustawienia Lunety": [
+    "Luneta settings",
+    "Настройки Luneta"
+  ],
+  "Ty": [
+    "You",
+    "Вы"
+  ],
+  "Wskazówka": [
+    "Guidance",
+    "Уточнение"
+  ],
+  "CLI przyjął dodatkową informację w tym zadaniu": [
+    "The CLI accepted additional information for this task",
+    "CLI принял дополнительные сведения по этой задаче"
+  ],
+  "Odpowiedź": [
+    "Answer",
+    "Ответ"
+  ],
+  "Częściowa odpowiedź": [
+    "Partial answer",
+    "Частичный ответ"
+  ],
+  "Postęp": [
+    "Progress",
+    "Ход работы"
+  ],
+  "Użyj ponownie jako szkicu": [
+    "Reuse as draft",
+    "Вставить в черновик"
+  ],
+  "Kopiuj wiadomość": [
+    "Copy message",
+    "Копировать сообщение"
+  ],
+  "Zadanie zatrzymane": [
+    "Task stopped",
+    "Задача остановлена"
+  ],
+  "Utracono połączenie w trakcie zadania": [
+    "Connection lost during the task",
+    "Во время выполнения задачи связь прервалась"
+  ],
+  "Przywróć treść do ponowienia": [
+    "Restore text to retry",
+    "Вернуть текст для повторной отправки"
+  ],
+  "Projekty": [
+    "Projects",
+    "Проекты"
+  ],
+  "Czat": [
+    "Chat",
+    "Чат"
+  ],
+  "Przebieg i zmiany": [
+    "Activity and changes",
+    "События и изменения"
+  ],
+  "Nowa rozmowa": [
+    "New chat",
+    "Новый чат"
+  ],
+  "Rozpocznij nową rozmowę": [
+    "Start a new chat",
+    "Начать новый чат"
+  ],
+  "Otwórz folder": [
+    "Open folder",
+    "Открыть папку"
+  ],
+  "Otwórz folder (Ctrl+O)": [
+    "Open folder (Ctrl+O)",
+    "Открыть папку (Ctrl+O)"
+  ],
+  "Ostatnie projekty": [
+    "Recent projects",
+    "Недавние проекты"
+  ],
+  "Dodaj do ulubionych": [
+    "Add to favorites",
+    "Добавить в избранное"
+  ],
+  "Usuń z ulubionych": [
+    "Remove from favorites",
+    "Убрать из избранного"
+  ],
+  "Usuń z ostatnich (zachowaj pliki)": [
+    "Remove from recent (keep files)",
+    "Убрать из недавних (сохранить файлы)"
+  ],
+  "Więcej projektów": [
+    "More projects",
+    "Ещё проекты"
+  ],
+  "Zwiń listę": [
+    "Collapse list",
+    "Свернуть список"
+  ],
+  "Nie otwarto jeszcze folderu.": [
+    "No folders opened yet.",
+    "Папки ещё не открывались."
+  ],
+  "Historia": [
+    "History",
+    "История"
+  ],
+  "Szukaj w historii tego projektu": [
+    "Search project history",
+    "Поиск в истории проекта"
+  ],
+  "Odśwież historię": [
+    "Refresh history",
+    "Обновить историю"
+  ],
+  "Dzisiaj": [
+    "Today",
+    "Сегодня"
+  ],
+  "Opcje rozmowy": [
+    "Conversation options",
+    "Параметры беседы"
+  ],
+  "Otwórz folder lub wznów rozmowę z CLI.": [
+    "Open a folder or resume a CLI conversation.",
+    "Откройте папку или продолжите беседу из CLI."
+  ],
+  "Brak rozmów w tym projekcie.": [
+    "No conversations in this project.",
+    "В этом проекте нет бесед."
+  ],
+  "Pobieranie rozmów…": [
+    "Loading conversations…",
+    "Загрузка бесед…"
+  ],
+  "Nazwa rozmowy": [
+    "Conversation name",
+    "Название беседы"
+  ],
+  "Zmień nazwę": [
+    "Rename",
+    "Переименовать"
+  ],
+  "Przypnij": [
+    "Pin",
+    "Закрепить"
+  ],
+  "Odepnij": [
+    "Unpin",
+    "Открепить"
+  ],
+  "Przenieś do archiwum": [
+    "Archive",
+    "В архив"
+  ],
+  "Potwierdź archiwizację": [
+    "Confirm archiving",
+    "Подтвердить перенос в архив"
+  ],
+  "· Zarządzaj profilami": [
+    "· Manage profiles",
+    "· Управление профилями"
+  ],
+  "Zarządzaj profilami": [
+    "Manage profiles",
+    "Управление профилями"
+  ],
+  "Połączono": [
+    "Connected",
+    "Подключено"
+  ],
+  "Połącz ponownie z CLI": [
+    "Reconnect to CLI",
+    "Подключиться к CLI заново"
+  ],
+  "Nie udało się wykonać operacji.": [
+    "Operation failed.",
+    "Не удалось выполнить операцию."
+  ],
+  "Wznawianie rozmowy": [
+    "Resuming conversation",
+    "Возобновление беседы"
+  ],
+  "Wyszukaj w historii CLI": [
+    "Search CLI history",
+    "Поиск в истории CLI"
+  ],
+  "Szukaj we wszystkich projektach (Ctrl+K)": [
+    "Search all projects (Ctrl+K)",
+    "Поиск во всех проектах (Ctrl+K)"
+  ],
+  "Decyzja": [
+    "Decision",
+    "Решение"
+  ],
+  "Otwórz kolejkę (Ctrl+Q)": [
+    "Open queue (Ctrl+Q)",
+    "Открыть очередь (Ctrl+Q)"
+  ],
+  "Ustawienia (Ctrl+,)": [
+    "Settings (Ctrl+,)",
+    "Настройки (Ctrl+,)"
+  ],
+  "Wróć do zadania": [
+    "Return to task",
+    "Вернуться к задаче"
+  ],
+  "Zmień motyw": [
+    "Change theme",
+    "Сменить тему"
+  ],
+  "Ciemny motyw": [
+    "Dark theme",
+    "Тёмная тема"
+  ],
+  "Jasny motyw": [
+    "Light theme",
+    "Светлая тема"
+  ],
+  "Pokaż ·": [
+    "Show ·",
+    "Показать ·"
+  ],
+  "Zwiń ·": [
+    "Collapse ·",
+    "Свернуть ·"
+  ],
+  "Historia:": [
+    "History:",
+    "История:"
+  ],
+  "Zamknij komunikat": [
+    "Dismiss message",
+    "Скрыть сообщение"
+  ],
+  "Połącz ponownie": [
+    "Reconnect",
+    "Подключиться снова"
+  ],
+  "Niewysłany szkic": [
+    "Unsent draft",
+    "Неотправленный черновик"
+  ],
+  "Zamknij kartę (Ctrl+W)": [
+    "Close tab (Ctrl+W)",
+    "Закрыть вкладку (Ctrl+W)"
+  ],
+  "Karty rozmów": [
+    "Chat tabs",
+    "Вкладки чата"
+  ],
+  "Szerokość projektów": [
+    "Projects width",
+    "Ширина панели проектов"
+  ],
+  "Szerokość przebiegu": [
+    "Activity width",
+    "Ширина панели событий"
+  ],
+  "Zamknięcie tej karty usunie jej szkic wraz z załącznikami.": [
+    "Closing this tab will delete the draft and its attachments.",
+    "При закрытии вкладки черновик и его вложения будут удалены."
+  ],
+  "Wróć": [
+    "Back",
+    "Назад"
+  ],
+  "Odrzuć i zamknij": [
+    "Discard and close",
+    "Удалить и закрыть"
+  ],
+  "Odrzucić niewysłany szkic?": [
+    "Discard unsent draft?",
+    "Удалить неотправленный черновик?"
+  ],
+  "Nie udało się połączyć z modułem aktualizacji. Spróbuj ponownie.": [
+    "Couldn’t reach the updater. Try again.",
+    "Не удалось связаться с модулем обновления. Попробуйте ещё раз."
+  ],
+  "Aktualizacje i zmiany · Luneta": [
+    "Updates and changes · Luneta",
+    "Обновления и изменения · Luneta"
+  ],
+  "· Dostępna wersja": [
+    "· Version available",
+    "· Доступна версия"
+  ],
+  "Poznaj nową wersję": [
+    "Explore the new version",
+    "Знакомство с новой версией"
+  ],
+  "Wszystkie zmiany": [
+    "All changes",
+    "Все изменения"
+  ],
+  "Zaczynamy": [
+    "Get started",
+    "Начать"
+  ],
+  "Luneta została zaktualizowana": [
+    "Luneta has been updated",
+    "Luneta обновлена"
+  ],
+  "Dostępna aktualizacja": [
+    "Update available",
+    "Доступно обновление"
+  ],
+  "Pobieranie zakończone": [
+    "Download complete",
+    "Загрузка завершена"
+  ],
+  "Ukryj powiadomienie o aktualizacji": [
+    "Dismiss update notification",
+    "Скрыть уведомление об обновлении"
+  ],
+  "Nowości": [
+    "What’s new",
+    "Что нового"
+  ],
+  "Poprawki": [
+    "Fixes",
+    "Исправления"
+  ],
+  "Usunięto": [
+    "Removed",
+    "Удалено"
+  ],
+  "Przed instalacją odpowiedz na oczekujące prośby.": [
+    "Respond to pending requests before installing.",
+    "Перед установкой ответьте на ожидающие запросы."
+  ],
+  "Instalacja będzie możliwa po zakończeniu bieżącej operacji.": [
+    "You can install when the current operation ends.",
+    "Установку можно будет начать после завершения текущей операции."
+  ],
+  "Włącz zapis szkiców i kolejki w ustawieniach prywatności lub opróżnij kolejkę i zabezpiecz szkice.": [
+    "Enable draft and queue saving in privacy settings or empty the queue and back up your drafts.",
+    "Включите сохранение черновиков и очереди в настройках конфиденциальности или очистите очередь и сохраните копии черновиков."
+  ],
+  "Ładowanie…": [
+    "Loading…",
+    "Загрузка…"
+  ],
+  "Spróbuj ponownie": [
+    "Try again",
+    "Попробовать снова"
+  ],
+  "Sprawdź dostępność nowej wersji": [
+    "Check for updates",
+    "Проверить наличие обновлений"
+  ],
+  "Sprawdzanie wydań na GitHubie…": [
+    "Checking releases on GitHub…",
+    "Проверка выпусков на GitHub…"
+  ],
+  "Masz aktualną wersję": [
+    "You’re up to date",
+    "У вас последняя версия"
+  ],
+  "Dostępna wersja": [
+    "Available version",
+    "Доступна версия"
+  ],
+  "Pobieranie wersji": [
+    "Downloading version",
+    "Загрузка версии"
+  ],
+  "Sprawdzanie sumy SHA-256…": [
+    "Verifying SHA-256 checksum…",
+    "Проверка контрольной суммы SHA-256…"
+  ],
+  "Wersja": [
+    "Version",
+    "Версия"
+  ],
+  "gotowa · SHA-256 zgodna": [
+    "ready · SHA-256 verified",
+    "готова · SHA-256 совпадает"
+  ],
+  "Przygotowywanie instalacji…": [
+    "Preparing to install…",
+    "Подготовка к установке…"
+  ],
+  "Nie udało się sprawdzić aktualizacji": [
+    "Couldn’t check for updates",
+    "Не удалось проверить обновления"
+  ],
+  "Nie udało się pobrać wersji": [
+    "Couldn’t download version",
+    "Не удалось загрузить версию"
+  ],
+  "Wersja przenośna": [
+    "Portable",
+    "Портативная версия"
+  ],
+  "Wersja zainstalowana": [
+    "Installed",
+    "Установленная версия"
+  ],
+  "Postęp pobierania": [
+    "Download progress",
+    "Ход загрузки"
+  ],
+  "/s": [
+    "/s",
+    "/с"
+  ],
+  "Pliki nie mają podpisu cyfrowego. Suma SHA-256 pozwala sprawdzić zgodność z wydaniem na GitHubie.": [
+    "Files are not digitally signed. The SHA-256 checksum lets you verify the files against the GitHub release.",
+    "У файлов нет цифровой подписи. Контрольная сумма SHA-256 позволяет сверить их с выпуском на GitHub."
+  ],
+  "Rozpakuj ZIP w nowym folderze. Zamknij tę kopię Lunety przed uruchomieniem nowej wersji.": [
+    "Extract the ZIP into a new folder. Close this copy of Luneta before opening the new version.",
+    "Распакуйте ZIP в новую папку. Закройте эту копию Luneta перед запуском новой версии."
+  ],
+  "Luneta zapisze pracę, zamknie się i otworzy instalator.": [
+    "Luneta will save your work, close and open the installer.",
+    "Luneta сохранит вашу работу, закроется и запустит установщик."
+  ],
+  "Po aktualizacji wznów kolejkę ręcznie.": [
+    "Resume the queue manually after updating.",
+    "После обновления возобновите очередь вручную."
+  ],
+  "Pobierz ZIP": [
+    "Download ZIP",
+    "Скачать ZIP"
+  ],
+  "Pobierz instalator": [
+    "Download installer",
+    "Скачать установщик"
+  ],
+  "Ponów pobieranie": [
+    "Retry download",
+    "Повторить загрузку"
+  ],
+  "Pokaż w folderze": [
+    "Show in folder",
+    "Показать в папке"
+  ],
+  "Zamknij i zainstaluj": [
+    "Close and install",
+    "Закрыть и установить"
+  ],
+  "Sprawdź teraz": [
+    "Check now",
+    "Проверить сейчас"
+  ],
+  "Ostatnio sprawdzono": [
+    "Last checked",
+    "Последняя проверка"
+  ],
+  "Sprawdzaj automatycznie": [
+    "Check automatically",
+    "Проверять автоматически"
+  ],
+  "Po uruchomieniu i co 24 godziny. Plik pobierzesz po kliknięciu. Luneta nie wysyła do GitHuba profili, kluczy ani rozmów.": [
+    "At startup and every 24 hours. Downloads only start when you click. Luneta doesn’t send profiles, keys or conversations to GitHub.",
+    "При запуске и каждые 24 часа. Загрузка начнётся только по нажатию. Luneta не отправляет профили, ключи или беседы на GitHub."
+  ],
+  "Historia zmian": [
+    "Change history",
+    "История изменений"
+  ],
+  "Uruchomienie agenta": [
+    "Start agent",
+    "Запуск агента"
+  ],
+  "Wznowienie pracy agenta": [
+    "Resume agent",
+    "Возобновление работы агента"
+  ],
+  "Nowe zadanie agenta": [
+    "New agent task",
+    "Новая задача агента"
+  ],
+  "Wiadomość do agenta": [
+    "Message to agent",
+    "Сообщение агенту"
+  ],
+  "Wskazówka dla agenta": [
+    "Guidance for agent",
+    "Уточнение для агента"
+  ],
+  "Oczekiwanie na agentów": [
+    "Waiting for agents",
+    "Ожидание агентов"
+  ],
+  "Zamknięcie agenta": [
+    "Close agent",
+    "Закрытие агента"
+  ],
+  "Zatrzymanie agenta": [
+    "Stop agent",
+    "Остановка агента"
+  ],
+  "Lista agentów": [
+    "Agent list",
+    "Список агентов"
+  ],
+  "Agent rozpoczął pracę": [
+    "Agent started",
+    "Агент начал работу"
+  ],
+  "Kontakt z agentem": [
+    "Agent interaction",
+    "Связь с агентом"
+  ],
+  "Przerwano pracę agenta": [
+    "Agent interrupted",
+    "Работа агента прервана"
+  ],
+  "Agent zakończył pracę": [
+    "Agent finished",
+    "Агент завершил работу"
+  ],
+  "Współpraca agentów": [
+    "Agent collaboration",
+    "Совместная работа агентов"
+  ],
+  "Sieć:": [
+    "Network:",
+    "Сеть:"
+  ],
+  "Środowisko:": [
+    "Environment:",
+    "Среда:"
+  ],
+  "Uruchomienie polecenia": [
+    "Run command",
+    "Запуск команды"
+  ],
+  "Dostęp do sieci": [
+    "Network access",
+    "Доступ к сети"
+  ],
+  "Dane do procesu": [
+    "Process input",
+    "Ввод данных в процесс"
+  ],
+  "Tylko ta operacja": [
+    "This operation only",
+    "Только эта операция"
+  ],
+  "Katalog:": [
+    "Directory:",
+    "Каталог:"
+  ],
+  "Zapis zmian": [
+    "Save changes",
+    "Запись изменений"
+  ],
+  "Tylko ta edycja": [
+    "This edit only",
+    "Только эта правка"
+  ],
+  "Żądany katalog na czas sesji": [
+    "Requested directory for this session",
+    "Запрошенный каталог на время сеанса"
+  ],
+  "Dodatkowe uprawnienia": [
+    "Additional permissions",
+    "Дополнительные права"
+  ],
+  "Do końca tego zadania": [
+    "Until this task ends",
+    "До завершения задачи"
+  ],
+  "Pytanie agenta": [
+    "Agent question",
+    "Вопрос агента"
+  ],
+  "Odpowiedź w tej rozmowie": [
+    "Reply in this conversation",
+    "Ответ в этой беседе"
+  ],
+  "Prośba MCP ·": [
+    "MCP request ·",
+    "Запрос MCP ·"
+  ],
+  "Jednorazowe potwierdzenie": [
+    "One-time approval",
+    "Разовое разрешение"
+  ],
+  "Uzupełnij odpowiedź na każde pytanie.": [
+    "Answer every question.",
+    "Ответьте на все вопросы."
+  ],
+  "Nieobsługiwane żądanie.": [
+    "Unsupported request.",
+    "Запрос не поддерживается."
+  ],
+  "Nieprawidłowa ścieżka pliku.": [
+    "Invalid file path.",
+    "Неверный путь к файлу."
+  ],
+  "Plik musi należeć do projektu.": [
+    "The file must belong to the project.",
+    "Файл должен находиться в проекте."
+  ],
+  "Obraz może mieć maksymalnie 10 MB.": [
+    "Images must be 10 MB or smaller.",
+    "Размер изображения не должен превышать 10 МБ."
+  ],
+  "Wybierz poprawny plik PNG, JPG lub WebP.": [
+    "Choose a valid PNG, JPG or WebP file.",
+    "Выберите корректный файл PNG, JPG или WebP."
+  ],
+  "Za dużo obrazów w pamięci. Usuń niepotrzebne załączniki.": [
+    "Too many images in memory. Remove unused attachments.",
+    "Слишком много изображений в памяти. Удалите ненужные вложения."
+  ],
+  "Nieprawidłowy szkic lub zbyt wiele załączników.": [
+    "Invalid draft or too many attachments.",
+    "Некорректный черновик или слишком много вложений."
+  ],
+  "Dodaj ponownie załącznik do właściwej karty.": [
+    "Reattach the file to the correct tab.",
+    "Снова добавьте вложение на нужную вкладку."
+  ],
+  "Dodaj obraz ponownie.": [
+    "Add the image again.",
+    "Добавьте изображение ещё раз."
+  ],
+  "Edytor": [
+    "Editor",
+    "Редактор"
+  ],
+  "Najpierw połącz ponownie z CLI.": [
+    "Reconnect to the CLI first.",
+    "Сначала восстановите подключение к CLI."
+  ],
+  "Nie udało się przywrócić rozmowy.": [
+    "Couldn’t restore the conversation.",
+    "Не удалось восстановить беседу."
+  ],
+  "Najpierw zakończ bieżące zadanie.": [
+    "Finish the current task first.",
+    "Сначала завершите текущую задачу."
+  ],
+  "Historia: nie udało się pobrać przypiętych rozmów.": [
+    "History: couldn’t load pinned conversations.",
+    "История: не удалось загрузить закреплённые беседы."
+  ],
+  "Folder jest niedostępny. Wybierz istniejący katalog projektu.": [
+    "Folder unavailable. Choose an existing project directory.",
+    "Папка недоступна. Выберите существующий каталог проекта."
+  ],
+  "Tylko odczyt": [
+    "Read only",
+    "Только чтение"
+  ],
+  "Zapis w projekcie": [
+    "Write in project",
+    "Запись в проекте"
+  ],
+  "Pełny dostęp": [
+    "Full access",
+    "Полный доступ"
+  ],
+  "Izolacja zewnętrzna": [
+    "External sandbox",
+    "Внешняя изоляция"
+  ],
+  "zgody na żądanie": [
+    "approval on request",
+    "разрешение по запросу"
+  ],
+  "zgody po błędzie": [
+    "approval on failure",
+    "разрешение при ошибке"
+  ],
+  "zgody dla niezaufanych": [
+    "approval for untrusted commands",
+    "разрешение для недоверенных команд"
+  ],
+  "bez pytań o zgodę": [
+    "no approval prompts",
+    "без запросов разрешений"
+  ],
+  "Odśwież listę rozmów.": [
+    "Refresh the conversation list.",
+    "Обновите список бесед."
+  ],
+  "Nieprawidłowe wyszukiwanie.": [
+    "Invalid search.",
+    "Неверные параметры поиска."
+  ],
+  "Najpierw wybierz projekt.": [
+    "Choose a project first.",
+    "Сначала выберите проект."
+  ],
+  "Rozmowa bez tytułu": [
+    "Untitled conversation",
+    "Беседа без названия"
+  ],
+  "Nieprawidłowy identyfikator rozmowy.": [
+    "Invalid conversation ID.",
+    "Неверный ID беседы."
+  ],
+  "Nie znaleziono rozmowy w historii tego profilu.": [
+    "Conversation not found in this profile’s history.",
+    "Беседа не найдена в истории этого профиля."
+  ],
+  "To zadanie jeszcze trwa. Poczekaj na jego zakończenie.": [
+    "This task is still running. Wait for it to finish.",
+    "Задача ещё выполняется. Дождитесь завершения."
+  ],
+  "Oryginalny katalog rozmowy jest niedostępny. Przywróć folder przed wznowieniem.": [
+    "The original conversation folder is unavailable. Restore it before resuming.",
+    "Исходная папка беседы недоступна. Восстановите её, прежде чем продолжить."
+  ],
+  "Rozmowa": [
+    "Conversation",
+    "Беседа"
+  ],
+  "Folder rozmowy jest niedostępny.": [
+    "Conversation folder unavailable.",
+    "Папка беседы недоступна."
+  ],
+  "Nie można wznowić rozmowy tymczasowej ani wątku agenta.": [
+    "Temporary conversations and agent threads can’t be resumed.",
+    "Нельзя продолжить временную беседу или ветку агента."
+  ],
+  "Ta rozmowa należy do innego folderu.": [
+    "This conversation belongs to another folder.",
+    "Эта беседа относится к другой папке."
+  ],
+  "Rozmowa jest aktywna. Dokończ zadanie w poprzednim oknie.": [
+    "Conversation in use. Finish the task in the previous window.",
+    "Беседа активна. Завершите задачу в предыдущем окне."
+  ],
+  "Wybierz dostępny folder projektu.": [
+    "Choose an accessible project folder.",
+    "Выберите доступную папку проекта."
+  ],
+  "Wpisz wiadomość do 100 000 znaków.": [
+    "Enter a message of up to 100,000 characters.",
+    "Введите сообщение длиной до 100 000 символов."
+  ],
+  "Wybierz ustawienia zgodne z profilem.": [
+    "Choose settings compatible with your profile.",
+    "Выберите настройки, совместимые с профилем."
+  ],
+  "Nie można potwierdzić otwarcia rozmowy.": [
+    "Couldn’t confirm that the conversation opened.",
+    "Не удалось подтвердить открытие беседы."
+  ],
+  "CLI otworzył inny katalog. Wybierz folder ponownie.": [
+    "The CLI opened a different directory. Select the folder again.",
+    "CLI открыл другой каталог. Выберите папку ещё раз."
+  ],
+  "Zadanie jest już w toku.": [
+    "A task is already running.",
+    "Задача уже выполняется."
+  ],
+  "Brak potwierdzenia rozpoczęcia zadania.": [
+    "Task start unconfirmed.",
+    "Запуск задачи не подтверждён."
+  ],
+  "Zadanie już się zakończyło lub zostało zatrzymane. Wskazówka pozostała w polu wiadomości.": [
+    "The task ended or was stopped. Your guidance is still in the message box.",
+    "Задача завершена или остановлена. Уточнение осталось в поле сообщения."
+  ],
+  "Poczekaj na potwierdzenie poprzedniej wiadomości.": [
+    "Wait for confirmation of the previous message.",
+    "Дождитесь подтверждения предыдущего сообщения."
+  ],
+  "Wpisz wskazówkę do 100 000 znaków.": [
+    "Enter up to 100,000 characters of guidance.",
+    "Введите уточнение длиной до 100 000 символов."
+  ],
+  "Brak potwierdzenia dla właściwego zadania. Sprawdź rozmowę przed ponowieniem.": [
+    "No confirmation for this task. Check the conversation before retrying.",
+    "Нет подтверждения для нужной задачи. Перед повтором проверьте беседу."
+  ],
+  "Brak potwierdzenia wskazówki. Sprawdź rozmowę przed ponowieniem. Szkic pozostał w polu.": [
+    "Guidance unconfirmed. Check the conversation before retrying. Your draft is still in the message box.",
+    "Уточнение не подтверждено. Перед повтором проверьте беседу. Черновик остался в поле сообщения."
+  ],
+  "CLI nie przyjmuje teraz wskazówek do tego zadania. Szkic pozostał w polu wiadomości.": [
+    "The CLI can’t accept guidance for this task right now. Your draft is still in the message box.",
+    "Сейчас CLI не принимает уточнения для этой задачи. Черновик остался в поле сообщения."
+  ],
+  "CLI nie potwierdził wskazówki.": [
+    "The CLI didn’t confirm your guidance.",
+    "CLI не подтвердил уточнение."
+  ],
+  "CLI ponawia próbę.": [
+    "The CLI is retrying.",
+    "CLI повторяет попытку."
+  ],
+  "CLI zakończył zadanie błędem.": [
+    "The CLI ended the task with an error.",
+    "CLI завершил задачу с ошибкой."
+  ],
+  "Pominięto żądanie, którego nie można bezpiecznie obsłużyć w tej rozmowie.": [
+    "Skipped a request that couldn’t be handled safely in this conversation.",
+    "Пропущен запрос, который нельзя безопасно обработать в этой беседе."
+  ],
+  "Ta prośba nie jest już dostępna lub brakuje szczegółów.": [
+    "This request is no longer available or is missing details.",
+    "Запрос больше недоступен или не хватает данных."
+  ],
+  "Zezwolono": [
+    "Allowed",
+    "Разрешено"
+  ],
+  "Odpowiedziano": [
+    "Answered",
+    "Ответ отправлен"
+  ],
+  "CLI nie potwierdził zatrzymania. Zamknięto połączenie. Sprawdź stan plików po ponownym połączeniu.": [
+    "The CLI didn’t confirm the stop. The connection was closed. Check your files after reconnecting.",
+    "CLI не подтвердил остановку. Соединение закрыто. После повторного подключения проверьте файлы."
+  ],
+  "[adres usługi]": [
+    "[service URL]",
+    "[адрес службы]"
+  ],
+  "Serwer dostawcy jest chwilowo niedostępny (HTTP 503).": [
+    "The provider’s server is temporarily unavailable (HTTP 503).",
+    "Сервер поставщика временно недоступен (HTTP 503)."
+  ],
+  "Brak dostępnych środków lub limitu. Sprawdź konto u dostawcy.": [
+    "Insufficient funds or quota. Check your provider account.",
+    "Недостаточно средств или исчерпан лимит. Проверьте учётную запись у поставщика."
+  ],
+  "Dostawca odrzucił uwierzytelnienie. Sprawdź klucz API lub logowanie w profilu CLI.": [
+    "Authentication failed. Check your API key or CLI profile sign-in.",
+    "Поставщик отклонил авторизацию. Проверьте ключ API или вход в профиль CLI."
+  ],
+  "Dostawca odmówił dostępu (HTTP 403). Sprawdź uprawnienia do modelu.": [
+    "Access denied (HTTP 403). Check model permissions.",
+    "Поставщик отказал в доступе (HTTP 403). Проверьте права на использование модели."
+  ],
+  "Nie znaleziono usługi lub modelu (HTTP 404). Sprawdź adres API i nazwę modelu.": [
+    "Service or model not found (HTTP 404). Check the API URL and model name.",
+    "Служба или модель не найдена (HTTP 404). Проверьте адрес API и название модели."
+  ],
+  "Limit zapytań u dostawcy. Odczekaj chwilę przed kolejną próbą.": [
+    "Request limit reached. Wait a moment before retrying.",
+    "Достигнут лимит запросов. Подождите немного перед повторной попыткой."
+  ],
+  "Usługa modelu jest chwilowo niedostępna. Spróbuj ponownie za moment.": [
+    "Model service temporarily unavailable. Try again shortly.",
+    "Служба модели временно недоступна. Повторите попытку чуть позже."
+  ],
+  "Utracono połączenie z usługą modelu. Sprawdź sieć i spróbuj ponownie.": [
+    "Lost connection to the model service. Check your network and try again.",
+    "Потеряно соединение со службой модели. Проверьте сеть и повторите попытку."
+  ],
+  "Nieznany błąd CLI.": [
+    "Unknown CLI error.",
+    "Неизвестная ошибка CLI."
+  ],
+  "Załącznik": [
+    "Attachment",
+    "Вложение"
+  ],
+  "Nagranie": [
+    "Recording",
+    "Запись"
+  ],
+  "Obraz": [
+    "Image",
+    "Изображение"
+  ],
+  "Polecenie": [
+    "Command",
+    "Команда"
+  ],
+  "Edycja plików": [
+    "File changes",
+    "Изменения файлов"
+  ],
+  "Plan działania": [
+    "Task plan",
+    "План действий"
+  ],
+  "Wyszukiwanie w sieci": [
+    "Web search",
+    "Поиск в интернете"
+  ],
+  "Wynik narzędzia": [
+    "Tool result",
+    "Результат инструмента"
+  ],
+  "Podgląd obrazu": [
+    "Image preview",
+    "Просмотр изображения"
+  ],
+  "Skrócenie kontekstu": [
+    "Context compaction",
+    "Сжатие контекста"
+  ],
+  "Nie można odczytać ustawień. Zastosowano wartości domyślne.": [
+    "Couldn’t read settings. Using defaults.",
+    "Не удалось прочитать настройки. Используются значения по умолчанию."
+  ],
+  "Nie można odczytać szyfrowanych szkiców. Zachowano poprzedni plik. Nowe szkice pozostają w pamięci.": [
+    "Couldn’t read encrypted drafts. The original file was preserved. New drafts stay in memory.",
+    "Не удалось прочитать зашифрованные черновики. Прежний файл сохранён. Новые черновики остаются в памяти."
+  ],
+  "Nie udało się zapisać ustawień lub zaszyfrować szkiców. Sprawdź dostęp do profilu Windows.": [
+    "Couldn’t save settings or encrypt drafts. Check access to your Windows profile.",
+    "Не удалось сохранить настройки или зашифровать черновики. Проверьте доступ к профилю Windows."
+  ],
+  "Zachowano nieczytelny plik szkiców. Zapis jest wstrzymany.": [
+    "The unreadable draft file was preserved. Saving is paused.",
+    "Нечитаемый файл черновиков сохранён. Запись приостановлена."
+  ],
+  "Wybierz profil.": [
+    "Choose a profile.",
+    "Выберите профиль."
+  ],
+  "Zadanie zakończone.": [
+    "Task completed.",
+    "Задача завершена."
+  ],
+  "Zadanie przerwane lub zakończone błędem.": [
+    "Task interrupted or failed.",
+    "Задача прервана или завершилась ошибкой."
+  ],
+  "Asystent czeka na Twoją decyzję.": [
+    "The assistant is waiting for your decision.",
+    "Ассистент ждёт вашего решения."
+  ],
+  "Odświeżono listę profili CLI.": [
+    "CLI profiles refreshed.",
+    "Список профилей CLI обновлён."
+  ],
+  "Zakończ bieżące zadanie lub poczekaj na zakończenie operacji.": [
+    "Finish the current task or wait for the operation to end.",
+    "Завершите задачу или дождитесь окончания операции."
+  ],
+  "Przed zmianą profilu zabezpiecz szkice i opróżnij kolejkę lub włącz ich zapis.": [
+    "Before switching profiles, back up drafts and empty the queue or enable saving.",
+    "Перед сменой профиля сохраните копии черновиков и очистите очередь или включите сохранение."
+  ],
+  "Po zmianie profilu sprawdź kolejkę i wznów ją ręcznie.": [
+    "After switching profiles, check the queue and resume it manually.",
+    "После смены профиля проверьте очередь и возобновите её вручную."
+  ],
+  "Nie udało się zmienić profilu. Sprawdź dostęp do danych i zapis szkiców.": [
+    "Couldn’t change the profile. Check data access and draft saving.",
+    "Не удалось изменить профиль. Проверьте доступ к данным и сохранение черновиков."
+  ],
+  "Nie udało się otworzyć instalatora. Sprawdź ustawienia Windows i spróbuj ponownie.": [
+    "Couldn’t open the installer. Check Windows settings and try again.",
+    "Не удалось запустить установщик. Проверьте настройки Windows и повторите попытку."
+  ],
+  "Najpierw pobierz instalator w zainstalowanej kopii Lunety.": [
+    "Download the installer from your installed copy of Luneta first.",
+    "Сначала скачайте установщик из установленной копии Luneta."
+  ],
+  "Okno niedostępne.": [
+    "Window unavailable.",
+    "Окно недоступно."
+  ],
+  "Ta kopia korzysta z instalatora.": [
+    "This copy uses the installer.",
+    "Эта копия использует установщик."
+  ],
+  "Poczekaj na zakończenie operacji.": [
+    "Wait for the operation to finish.",
+    "Дождитесь завершения операции."
+  ],
+  "Wybierz folder projektu": [
+    "Choose project folder",
+    "Выберите папку проекта"
+  ],
+  "Otwórz projekt": [
+    "Open project",
+    "Открыть проект"
+  ],
+  "Odśwież listę projektów.": [
+    "Refresh the project list.",
+    "Обновите список проектов."
+  ],
+  "Pobieranie historii": [
+    "Loading history",
+    "Загрузка истории"
+  ],
+  "Tekst jest zbyt długi do skopiowania.": [
+    "Text is too long to copy.",
+    "Текст слишком длинный для копирования."
+  ],
+  "Limit rozmiaru obrazu wynosi 10 MiB.": [
+    "Image size limit is 10 MiB.",
+    "Максимальный размер изображения — 10 МиБ."
+  ],
+  "Nieprawidłowa miniatura obrazu.": [
+    "Invalid image thumbnail.",
+    "Некорректная миниатюра изображения."
+  ],
+  "Uszkodzony obraz lub rozdzielczość powyżej 40 megapikseli.": [
+    "Damaged image or resolution above 40 megapixels.",
+    "Повреждённое изображение или разрешение выше 40 мегапикселей."
+  ],
+  "Wklejony obraz": [
+    "Pasted image",
+    "Вставленное изображение"
+  ],
+  "Dołącz obrazy": [
+    "Attach images",
+    "Прикрепить изображения"
+  ],
+  "Obrazy": [
+    "Images",
+    "Изображения"
+  ],
+  "Wybierz maksymalnie 6 obrazów.": [
+    "Choose up to 6 images.",
+    "Выберите не более 6 изображений."
+  ],
+  "Obraz przekracza 10 MiB.": [
+    "Image exceeds 10 MiB.",
+    "Размер изображения превышает 10 МиБ."
+  ],
+  "Brak wiadomości do eksportu.": [
+    "No messages to export.",
+    "Нет сообщений для экспорта."
+  ],
+  "Eksportuj wczytaną rozmowę": [
+    "Export loaded conversation",
+    "Экспорт загруженной беседы"
+  ],
+  "Wybierz nazwę z rozszerzeniem .md": [
+    "Choose a file name ending in .md",
+    "Укажите имя файла с расширением .md"
+  ],
+  "Zamknąć Lunetę?": [
+    "Close Luneta?",
+    "Закрыть Luneta?"
+  ],
+  "Zadanie jest w toku.": [
+    "A task is running.",
+    "Выполняется задача."
+  ],
+  "Zamknięcie przerwie zadanie i rozłączy CLI. Zapisane zmiany w plikach pozostaną na dysku.": [
+    "Closing will interrupt the task and disconnect the CLI. Saved file changes will stay on disk.",
+    "Закрытие прервёт задачу и отключит CLI. Сохранённые изменения файлов останутся на диске."
+  ],
+  "Zatrzymaj i zamknij": [
+    "Stop and close",
+    "Остановить и закрыть"
+  ],
+  "Nie udało się uruchomić aplikacji": [
+    "Couldn’t start the app",
+    "Не удалось запустить приложение"
+  ],
+  "Nie udało się otworzyć aplikacji.": [
+    "Couldn’t open the app.",
+    "Не удалось открыть приложение."
+  ],
+  "Rozmowa w Lunecie": [
+    "Luneta conversation",
+    "Беседа в Luneta"
+  ],
+  "Projekt ·": [
+    "Project ·",
+    "Проект ·"
+  ],
+  "> Eksport obejmuje wczytaną część rozmowy.": [
+    "> Only loaded messages are included in this export.",
+    "> В экспорт включена только загруженная часть беседы."
+  ],
+  "Asystent": [
+    "Assistant",
+    "Ассистент"
+  ],
+  "Błąd ·": [
+    "Error ·",
+    "Ошибка ·"
+  ],
+  "Nie można odczytać pliku WebP.": [
+    "Couldn’t read the WebP file.",
+    "Не удалось прочитать файл WebP."
+  ],
+  "Rozdzielczość przekracza 40 megapikseli.": [
+    "Resolution exceeds 40 megapixels.",
+    "Разрешение превышает 40 мегапикселей."
+  ],
+  "Nie można utworzyć miniatury.": [
+    "Couldn’t create a thumbnail.",
+    "Не удалось создать миниатюру."
+  ],
+  "Podaj adres bazowy HTTPS bez danych logowania, parametrów i fragmentu. HTTP działa tylko lokalnie.": [
+    "Enter an HTTPS base URL without credentials, query or fragment. HTTP is local only.",
+    "Укажите базовый адрес HTTPS без данных входа, параметров и фрагмента. HTTP доступен только локально."
+  ],
+  "Wpisz adres bazowy, bez końcówki /responses, /chat/completions ani /models.": [
+    "Enter the base URL without /responses, /chat/completions or /models.",
+    "Укажите базовый адрес без /responses, /chat/completions и /models."
+  ],
+  "Podaj nazwę dostawcy do 64 znaków.": [
+    "Enter a provider name of up to 64 characters.",
+    "Укажите название поставщика длиной до 64 символов."
+  ],
+  "Wybierz dostępny profil CLI.": [
+    "Choose an available CLI profile.",
+    "Выберите доступный профиль CLI."
+  ],
+  "Nieznany typ profilu.": [
+    "Unknown profile type.",
+    "Неизвестный тип профиля."
+  ],
+  "Wpisz klucz API dla tego adresu.": [
+    "Enter the API key for this URL.",
+    "Введите ключ API для этого адреса."
+  ],
+  "Klucz zawiera niedozwolone znaki lub spacje.": [
+    "The key contains invalid characters or spaces.",
+    "Ключ содержит недопустимые символы или пробелы."
+  ],
+  "Wpisz nazwę modelu do 200 znaków.": [
+    "Enter a model name of up to 200 characters.",
+    "Введите название модели длиной до 200 символов."
+  ],
+  "Identyfikator modelu nie może zawierać spacji.": [
+    "Model IDs can’t contain spaces.",
+    "ID модели не может содержать пробелы."
+  ],
+  "Klucz API wpisz wyłącznie w przeznaczonym dla niego polu.": [
+    "Only enter the API key in the key field.",
+    "Вводите ключ API только в предназначенное для него поле."
+  ],
+  "sprawdź adres, model i obsługę Responses API.": [
+    "check the URL, model and Responses API support.",
+    "проверьте адрес, модель и поддержку Responses API."
+  ],
+  "nie udało się pobrać modeli. Możesz wpisać model ręcznie.": [
+    "couldn’t fetch models. Enter a model manually.",
+    "не удалось загрузить модели. Можно ввести модель вручную."
+  ],
+  "sprawdź limity dostawcy.": [
+    "check your provider’s limits.",
+    "проверьте лимиты поставщика."
+  ],
+  "sprawdź klucz i uprawnienia.": [
+    "check your key and permissions.",
+    "проверьте ключ и права доступа."
+  ],
+  "Dostawca zwrócił pustą odpowiedź.": [
+    "The provider returned an empty response.",
+    "Поставщик вернул пустой ответ."
+  ],
+  "Odpowiedź przekracza 2 MiB.": [
+    "Response exceeds 2 MiB.",
+    "Размер ответа превышает 2 МиБ."
+  ],
+  "Brak dostępnych modeli na liście. Wpisz model ręcznie.": [
+    "No models available. Enter a model manually.",
+    "Список моделей пуст. Введите модель вручную."
+  ],
+  "Pobrano modele (": [
+    "Models fetched (",
+    "Загружено моделей ("
+  ],
+  "Nie otrzymano prawidłowej odpowiedzi Responses API.": [
+    "No valid Responses API reply received.",
+    "Не получен корректный ответ Responses API."
+  ],
+  "Dostawca przyjął test Responses API.": [
+    "The provider accepted the Responses API test.",
+    "Поставщик принял тестовый запрос Responses API."
+  ],
+  "Brak poprawnej odpowiedzi. Sprawdź adres, połączenie i format API. Przekierowania są wyłączone.": [
+    "Invalid response. Check the URL, connection and API format. Redirects are disabled.",
+    "Некорректный ответ. Проверьте адрес, подключение и формат API. Перенаправления отключены."
+  ],
+  "Upłynął czas oczekiwania na dostawcę.": [
+    "Provider response timed out.",
+    "Истекло время ожидания ответа поставщика."
+  ],
+  "Nie można odczytać profili. Zachowano plik profiles.bin. Sprawdź konto Windows i dostęp do folderu Luneta-2.1.": [
+    "Couldn’t read profiles. The profiles.bin file was preserved. Check your Windows account and access to the Luneta-2.1 folder.",
+    "Не удалось прочитать профили. Файл profiles.bin сохранён. Проверьте учётную запись Windows и доступ к папке Luneta-2.1."
+  ],
+  "Ten profil nie istnieje.": [
+    "This profile doesn’t exist.",
+    "Такого профиля нет."
+  ],
+  "Uzupełnij dane profilu.": [
+    "Complete the profile details.",
+    "Заполните данные профиля."
+  ],
+  "Profil CLI jest niedostępny. Odśwież listę.": [
+    "CLI profile unavailable. Refresh the list.",
+    "Профиль CLI недоступен. Обновите список."
+  ],
+  "Można zapisać do 50 profili.": [
+    "You can save up to 50 profiles.",
+    "Можно сохранить до 50 профилей."
+  ],
+  "Nieznana operacja na profilach.": [
+    "Unknown profile operation.",
+    "Неизвестная операция с профилем."
+  ],
+  "Nie udało się zaszyfrować lub zapisać profili. Poprzednie ustawienia zachowano.": [
+    "Couldn’t encrypt or save profiles. Previous settings were preserved.",
+    "Не удалось зашифровать или сохранить профили. Прежние настройки сохранены."
+  ],
+  "CLI nie potwierdził wybranego dostawcy. Sprawdź konfigurację profilu.": [
+    "The CLI didn’t confirm the selected provider. Check your profile settings.",
+    "CLI не подтвердил выбранного поставщика. Проверьте настройки профиля."
+  ],
+  "Brak konfiguracji profilu. Sprawdź konfigurację CLI.": [
+    "Missing profile configuration. Check CLI settings.",
+    "Нет конфигурации профиля. Проверьте настройки CLI."
+  ],
+  "Brak klucza profilu. Sprawdź logowanie w CLI.": [
+    "Missing profile key. Check your CLI sign-in.",
+    "Отсутствует ключ профиля. Проверьте вход в CLI."
+  ],
+  "Błąd protokołu": [
+    "Protocol error",
+    "Ошибка протокола"
+  ],
+  "Zbyt duży komunikat z CLI.": [
+    "CLI message too large.",
+    "Слишком большое сообщение CLI."
+  ],
+  "Nie udało się uruchomić Codex CLI.": [
+    "Couldn’t start Codex CLI.",
+    "Не удалось запустить Codex CLI."
+  ],
+  "Utracono połączenie z CLI.": [
+    "Lost connection to the CLI.",
+    "Соединение с CLI потеряно."
+  ],
+  "Proces CLI zakończył pracę (kod": [
+    "CLI exited (code",
+    "Процесс CLI завершён (код"
+  ],
+  "CLI otworzył inny profil użytkownika. Sprawdź konfigurację lokalnego CLI.": [
+    "The CLI opened a different user profile. Check local CLI settings.",
+    "CLI открыл другой профиль пользователя. Проверьте локальные настройки CLI."
+  ],
+  "Brak połączenia z CLI.": [
+    "No CLI connection.",
+    "Нет подключения к CLI."
+  ],
+  "Wybierz model z aktywnego profilu.": [
+    "Select a model from the active profile.",
+    "Выберите модель из активного профиля."
+  ],
+  "CLI nie potwierdził wybranego modelu.": [
+    "The CLI didn’t confirm the selected model.",
+    "CLI не подтвердил выбранную модель."
+  ],
+  "CLI nie odpowiedział na czas (": [
+    "CLI response timed out (",
+    "Истекло время ожидания ответа CLI ("
+  ],
+  "Rozłączono z CLI.": [
+    "Disconnected from the CLI.",
+    "Соединение с CLI прервано."
+  ],
+  "Nie znaleziono codex-xingchi.cmd. Sprawdź instalację lokalnego launchera.": [
+    "codex-xingchi.cmd not found. Check the local launcher installation.",
+    "Файл codex-xingchi.cmd не найден. Проверьте установку локальной программы запуска."
+  ],
+  "Nieobsługiwana ścieżka launchera.": [
+    "Unsupported launcher path.",
+    "Путь к программе запуска не поддерживается."
+  ],
+  "Profil lokalnego CLI jest niedostępny. Odśwież listę profili lub skonfiguruj własne API.": [
+    "Local CLI profile unavailable. Refresh profiles or set up a custom API.",
+    "Локальный профиль CLI недоступен. Обновите список или настройте свой API."
+  ],
+  "Profil w .codex": [
+    "Profile in .codex",
+    "Профиль в .codex"
+  ],
+  "Profil z CODEX_HOME": [
+    "Profile from CODEX_HOME",
+    "Профиль из CODEX_HOME"
+  ],
+  "Lokalny launcher codex-xingchi.cmd": [
+    "Local codex-xingchi.cmd launcher",
+    "Локальная программа запуска codex-xingchi.cmd"
+  ],
+  "Brak dołączonego Codex CLI. Zainstaluj ponownie Lunetę.": [
+    "Bundled Codex CLI missing. Reinstall Luneta.",
+    "Не найден встроенный Codex CLI. Переустановите Luneta."
+  ],
+  "Profil CLI uległ zmianie. Odśwież listę.": [
+    "CLI profile changed. Refresh the list.",
+    "Профиль CLI изменился. Обновите список."
+  ],
+  "Uzupełnij dane profilu API i wybierz model.": [
+    "Complete the API profile and choose a model.",
+    "Заполните профиль API и выберите модель."
+  ],
+  "Rozmiar lub suma SHA-256 pliku nie zgadza się z wydaniem na GitHubie.": [
+    "File size or SHA-256 checksum doesn’t match the GitHub release.",
+    "Размер или сумма SHA-256 файла не совпадает с выпуском на GitHub."
+  ],
+  "Nie udało się zapisać ustawień aktualizacji.": [
+    "Couldn’t save update settings.",
+    "Не удалось сохранить настройки обновлений."
+  ],
+  "GitHub przekierował pobieranie poza dozwolony serwer.": [
+    "GitHub redirected the download to an unauthorized server.",
+    "GitHub перенаправил загрузку на недопустимый сервер."
+  ],
+  "GitHub nie udostępnił pliku (HTTP": [
+    "GitHub couldn’t provide the file (HTTP",
+    "GitHub не предоставил файл (HTTP"
+  ],
+  "). Spróbuj ponownie później.": [
+    "). Try again later.",
+    "). Попробуйте позже."
+  ],
+  "Historia zmian jest za duża.": [
+    "Change history is too large.",
+    "История изменений слишком велика."
+  ],
+  "Najpierw pobierz aktualizację.": [
+    "Download the update first.",
+    "Сначала скачайте обновление."
+  ],
+  "Nie udało się pobrać lub odczytać pliku. Sprawdź połączenie i miejsce na dysku.": [
+    "Couldn’t download or read the file. Check your connection and free disk space.",
+    "Не удалось загрузить или прочитать файл. Проверьте соединение и свободное место на диске."
+  ],
+  "Nie udało się sprawdzić wydania. Sprawdź połączenie z GitHubem i spróbuj ponownie.": [
+    "Couldn’t check the release. Check your GitHub connection and try again.",
+    "Не удалось проверить выпуск. Проверьте соединение с GitHub и повторите попытку."
+  ],
+  "Nieprawidłowy folder aktualizacji.": [
+    "Invalid update directory.",
+    "Неверная папка обновлений."
+  ],
+  "Przed instalacją zakończ zadania i poczekaj na zakończenie operacji we wszystkich kartach.": [
+    "Finish tasks and wait for all operations in every tab to end before installing.",
+    "Перед установкой завершите задачи и дождитесь окончания операций во всех вкладках."
+  ],
+  "Poczekaj, aż agenci zakończą pracę we wszystkich kartach.": [
+    "Wait for agents in all tabs to finish.",
+    "Дождитесь завершения работы агентов на всех вкладках."
+  ],
+  "Zapis szkiców jest zablokowany. Sprawdź dane profilu przed instalacją.": [
+    "Draft saving is locked. Check your profile data before installing.",
+    "Сохранение черновиков заблокировано. Перед установкой проверьте данные профиля."
+  ],
+  "Włącz zapis szkiców lub zabezpiecz szkice i opróżnij kolejkę przed instalacją.": [
+    "Enable saving or back up drafts and empty the queue before installing.",
+    "Включите сохранение или сделайте копии черновиков и очистите очередь перед установкой."
+  ],
+  "Utracono połączenie. Sprawdź stan zadań przed wznowieniem.": [
+    "Disconnected. Check task status before resuming.",
+    "Связь потеряна. Проверьте задачи перед возобновлением."
+  ],
+  "Ta karta jest już zamknięta.": [
+    "This tab has already closed.",
+    "Эта вкладка уже закрыта."
+  ],
+  "Zamknij jedną z 40 otwartych kart.": [
+    "Close one of the 40 open tabs.",
+    "Закройте одну из 40 открытых вкладок."
+  ],
+  "Poprzednie zadanie przerwano.": [
+    "Previous task interrupted.",
+    "Предыдущая задача прервана."
+  ],
+  "Zadanie zakończone błędem.": [
+    "Task failed.",
+    "Задача завершилась ошибкой."
+  ],
+  "Poczekaj na zakończenie zadania.": [
+    "Wait for the task to finish.",
+    "Дождитесь завершения задачи."
+  ],
+  "Łączenie": [
+    "Connecting",
+    "Подключение"
+  ],
+  "Nie udało się przywrócić karty.": [
+    "Couldn’t restore the tab.",
+    "Не удалось восстановить вкладку."
+  ],
+  "Wybierz istniejący folder projektu.": [
+    "Choose an existing project folder.",
+    "Выберите существующую папку проекта."
+  ],
+  "Poczekaj na otwarcie poprzedniej rozmowy.": [
+    "Wait for the previous conversation to open.",
+    "Дождитесь открытия предыдущей беседы."
+  ],
+  "Odśwież historię.": [
+    "Refresh history.",
+    "Обновите историю."
+  ],
+  "Zakończ pracę i usuń zadania tej karty z kolejki przed zamknięciem.": [
+    "Finish work and remove this tab’s queued tasks before closing.",
+    "Перед закрытием завершите работу и удалите задачи этой вкладки из очереди."
+  ],
+  "Karta zawiera szkic. Potwierdź zamknięcie.": [
+    "Tab contains a draft. Confirm closing.",
+    "Во вкладке есть черновик. Подтвердите закрытие."
+  ],
+  "Model nie obsługuje obrazów.": [
+    "Model doesn’t support images.",
+    "Модель не поддерживает изображения."
+  ],
+  "Zatrzymano zadanie.": [
+    "Task stopped.",
+    "Задача остановлена."
+  ],
+  "Zadanie jest już w toku. Dodaj wiadomość do kolejki.": [
+    "A task is already running. Queue the message.",
+    "Задача уже выполняется. Добавьте сообщение в очередь."
+  ],
+  "Wybierz projekt i uzupełnij wiadomość.": [
+    "Choose a project and enter a message.",
+    "Выберите проект и введите сообщение."
+  ],
+  "Kolejka zawiera już 100 zadań.": [
+    "The queue already contains 100 tasks.",
+    "В очереди уже 100 задач."
+  ],
+  "Kolejka czeka na uruchomienie.": [
+    "Queue waiting to start.",
+    "Очередь ожидает запуска."
+  ],
+  "Sprawdź poprzednią próbę wysłania.": [
+    "Check the previous send attempt.",
+    "Проверьте предыдущую попытку отправки."
+  ],
+  "Nie można teraz rozpocząć zadania.": [
+    "Can’t start a task right now.",
+    "Сейчас нельзя запустить задачу."
+  ],
+  "Trwa zamykanie aplikacji.": [
+    "Closing the app.",
+    "Приложение закрывается."
+  ],
+  "Wysyłanie": [
+    "Sending",
+    "Отправка"
+  ],
+  "Nieznana operacja kolejki.": [
+    "Unknown queue operation.",
+    "Неизвестная операция с очередью."
+  ],
+  "Uzupełnij treść zadania.": [
+    "Enter the task description.",
+    "Введите текст задачи."
+  ],
+  "Pozycja poza kolejką.": [
+    "Position outside the queue.",
+    "Позиция за пределами очереди."
+  ],
+  "To zadanie nie znajduje się w kolejce.": [
+    "This task isn’t in the queue.",
+    "Этой задачи нет в очереди."
+  ],
+  "Połącz z CLI przed wznowieniem.": [
+    "Connect to the CLI before resuming.",
+    "Перед возобновлением подключитесь к CLI."
+  ],
+  "Sprawdź niepotwierdzone zadanie i usuń je lub potwierdź ponowienie.": [
+    "Check the unconfirmed task, then remove it or confirm a retry.",
+    "Проверьте неподтверждённую задачу, затем удалите её или подтвердите повторную отправку."
+  ],
+  "Poczekaj na potwierdzenie wysyłki.": [
+    "Wait for delivery confirmation.",
+    "Дождитесь подтверждения отправки."
+  ],
+  "Wstrzymano ręcznie.": [
+    "Paused manually.",
+    "Приостановлено вручную."
+  ],
+  "Nieprawidłowa operacja na historii.": [
+    "Invalid history operation.",
+    "Недопустимая операция с историей."
+  ],
+  "Odśwież historię i spróbuj ponownie.": [
+    "Refresh history and try again.",
+    "Обновите историю и повторите попытку."
+  ],
+  "Najpierw zakończ pracę, zapisz szkic i opróżnij kolejkę tej karty.": [
+    "Finish work, save your draft and clear this tab’s queue first.",
+    "Сначала завершите работу, сохраните черновик и очистите очередь этой вкладки."
+  ],
+  "Podaj nazwę do 140 znaków.": [
+    "Enter a name of up to 140 characters.",
+    "Укажите название длиной до 140 символов."
+  ],
+  "Po ponownym uruchomieniu sprawdź kolejkę i wznów ręcznie.": [
+    "After restarting, check the queue and resume it manually.",
+    "После перезапуска проверьте очередь и возобновите её вручную."
+  ],
+  "Nieprawidłowa wersja.": [
+    "Invalid version.",
+    "Неверная версия."
+  ],
+  "Nieprawidłowa historia zmian.": [
+    "Invalid change history.",
+    "Некорректная история изменений."
+  ],
+  "Nieprawidłowe wydanie.": [
+    "Invalid release.",
+    "Некорректный выпуск."
+  ],
+  "Brak prawidłowego pliku wydania": [
+    "Missing or invalid release file",
+    "Отсутствует или повреждён файл выпуска"
+  ],
+  "Wybierz język": [
+    "Choose your language",
+    "Выберите язык"
+  ],
+  "Język": [
+    "Language",
+    "Язык"
+  ],
+  "Zapamiętaj mój wybór": [
+    "Remember my choice",
+    "Запомнить мой выбор"
+  ],
+  "Dalej": [
+    "Continue",
+    "Продолжить"
+  ],
+  "Nie udało się zapisać wyboru. Sprawdź uprawnienia do folderu danych.": [
+    "Couldn’t save your choice. Check access to the data folder.",
+    "Не удалось сохранить выбор. Проверьте доступ к папке данных."
+  ],
+  "Tylko teraz": [
+    "Just this time",
+    "Только сейчас"
+  ],
+  "Wczytano tylko część rozmowy": [
+    "Only part of the conversation is loaded",
+    "Загружена только часть беседы"
+  ],
+  "Starsze wiadomości nie trafią do pliku. Możesz wczytać kolejną część przed eksportem.": [
+    "Older messages won’t be included. You can load another page before exporting.",
+    "Старые сообщения не попадут в файл. Перед экспортом можно загрузить следующую часть."
+  ],
+  "Eksportuj wczytane": [
+    "Export loaded messages",
+    "Экспортировать загруженное"
+  ],
+  "[ukryto]": [
+    "[hidden]",
+    "[скрыто]"
+  ],
+  "[skrócono podgląd]": [
+    "[preview truncated]",
+    "[предпросмотр сокращён]"
+  ],
+  "Wybierz": [
+    "Choose",
+    "Выбрать"
+  ],
+  "Brak zmian": [
+    "No changes",
+    "Нет изменений"
+  ],
+  "Przebieg zadania": [
+    "Task activity",
+    "Ход задачи"
+  ],
+  "Plan": [
+    "Plan",
+    "План"
+  ],
+  "ms": [
+    "ms",
+    "мс"
+  ]
+}

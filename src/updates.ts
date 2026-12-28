@@ -1,10 +1,18 @@
-export type ReleaseNotes = {
-  version: string
-  date: string
+import type { Language } from './i18n.ts'
+export type ReleaseText = {
   name: string
   added: string[]
   fixed: string[]
   removed: string[]
+}
+export type ReleaseNotes = ReleaseText & {
+  version: string
+  date: string
+  translations?: Record<'en' | 'ru', ReleaseText>
+}
+export function localizedNotes(entry: ReleaseNotes, language: Language): ReleaseNotes {
+  if (language === 'pl' || !entry.translations) return entry
+  return { ...entry, ...entry.translations[language] }
 }
 export type UpdateState = {
   auto: boolean
@@ -78,7 +86,7 @@ export function validateHistory(value: unknown, expectedVersion: string): Releas
     )
       return invalid()
     const { added, fixed, removed } = entry
-    const notes = {
+    const notes: ReleaseNotes = {
       version,
       date,
       name: label(entry.name, 128),
@@ -87,6 +95,21 @@ export function validateHistory(value: unknown, expectedVersion: string): Releas
       removed: items(removed),
     }
     if (!notes.added.length && !notes.fixed.length && !notes.removed.length) return invalid()
+    if (entry.translations !== undefined) {
+      const translated = (language: 'en' | 'ru') => {
+        const copy = entry.translations?.[language]
+        const result = {
+          name: label(copy?.name, 128),
+          added: items(copy?.added),
+          fixed: items(copy?.fixed),
+          removed: items(copy?.removed),
+        }
+        for (const k of ['added', 'fixed', 'removed'] as const)
+          if (result[k].length !== notes[k].length) return invalid()
+        return result
+      }
+      notes.translations = { en: translated('en'), ru: translated('ru') }
+    }
     return notes
   })
 }

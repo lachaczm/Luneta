@@ -71,6 +71,7 @@ export const initial = (): State => ({
   model: '',
   effort: '',
   permissions: '',
+  fullAccess: false,
   action: '',
   retryText: '',
 })
@@ -139,6 +140,10 @@ export class Controller {
   get busy() {
     return !!(this.s.action || this.s.active || this.steering)
   }
+  setWarning(message: string, history = false) {
+    this.s.warning = message
+    this.s.historyWarning = history && !!message
+  }
   private get client() {
     if (!this.online) throw new Error('Najpierw połącz ponownie z CLI.')
     return this.rpc!
@@ -156,8 +161,10 @@ export class Controller {
       model: '',
       effort: '',
       permissions: '',
+      fullAccess: false,
       retryText: '',
       warning: '',
+      historyWarning: false,
     })
   }
   private resetList() {
@@ -182,7 +189,7 @@ export class Controller {
     this.s.connection = 'offline'
     this.onDisconnect?.(reason)
     this.s.problem = problem(reason)
-    this.s.warning = ''
+    this.setWarning('')
     this.s.loadingList = false
     this.listVersion++
     this.changed()
@@ -195,7 +202,7 @@ export class Controller {
     this.rpc = undefined
     this.s.connection = 'connecting'
     this.s.problem = ''
-    this.s.warning = ''
+    this.setWarning('')
     this.changed()
     if (old) await old.stop()
     if (this.closed) return
@@ -276,7 +283,7 @@ export class Controller {
           await this.hydrate(resumeId)
         } catch (e) {
           this.resetThread()
-          this.s.warning = 'Nie udało się przywrócić rozmowy. ' + problem(e)
+          this.setWarning('Nie udało się przywrócić rozmowy. ' + problem(e))
         }
       }
     }
@@ -317,7 +324,7 @@ export class Controller {
         seen.add(t.id)
         list.push({
           id: t.id,
-          name: clean(t.name || t.preview || 'Nowa rozmowa', 140),
+          name: clean(t.name || t.preview, 140),
           at: t.updatedAt * 1000,
         })
       }
@@ -346,9 +353,9 @@ export class Controller {
       this.s.sessions = list
       this.page = page.nextCursor || undefined
       this.s.more = !!this.page
-      if (!this.s.warning || this.s.warning.startsWith('Historia:')) this.s.warning = pinError
+      if (!this.s.warning || this.s.historyWarning) this.setWarning(pinError, true)
     } catch (e) {
-      if (version === this.listVersion) this.s.warning = 'Historia: ' + problem(e)
+      if (version === this.listVersion) this.setWarning('Historia: ' + problem(e), true)
     } finally {
       if (version === this.listVersion) this.s.loadingList = false
       this.changed()
@@ -406,6 +413,7 @@ export class Controller {
       untrusted: 'zgody dla niezaufanych',
       never: 'bez pytań o zgodę',
     }
+    this.s.fullAccess = (data.sandbox ?? data.sandboxPolicy)?.type === 'dangerFullAccess'
     this.s.permissions = [policy[(data.sandbox ?? data.sandboxPolicy)?.type], prompts[data.approvalPolicy]]
       .filter(Boolean)
       .join(' · ')
@@ -469,7 +477,7 @@ export class Controller {
         rows.push({
           id: t.id,
           project: clean(t.cwd, 32768),
-          name: clean(t.name || t.preview || 'Rozmowa bez tytułu', 180),
+          name: clean(t.name || t.preview, 180),
           source: sourceName(t),
           at: t.updatedAt * 1000,
           running: t.status?.type === 'active',
@@ -505,7 +513,7 @@ export class Controller {
     if (!this.s.sessions.some((x) => x.id === id))
       this.s.sessions.unshift({
         id,
-        name: clean(thread.name || thread.preview || 'Rozmowa', 140),
+        name: clean(thread.name || thread.preview, 140),
         at: thread.updatedAt * 1000,
       })
     this.changed()
@@ -589,7 +597,7 @@ export class Controller {
     if (extra.some((x) => x.type === 'image') && !choice?.images)
       throw Error('Wybrany model nie obsługuje obrazów.')
     this.s.retryText = ''
-    this.s.warning = ''
+    this.setWarning('')
     const client = this.client
     const switched = !!this.s.thread && !!model && model !== this.s.model
     if (!this.s.thread) {
@@ -804,13 +812,13 @@ export class Controller {
           t.error ||= 'CLI zakończył zadanie błędem.'
           s.retryText = t.messages.find((m) => m.who === 'user')?.text || ''
         }
-        s.warning = ''
+        this.setWarning('')
       }
       this.onFinish?.(t)
       void this.list()
     } else if (method === 'error') {
       const msg = problem(p.error)
-      if (p.willRetry) s.warning = 'CLI ponawia próbę. ' + msg
+      if (p.willRetry) this.setWarning('CLI ponawia próbę. ' + msg)
       else {
         t.error = msg
         touchTurn(t)
@@ -819,7 +827,7 @@ export class Controller {
       this.settingsVersion++
       s.model = clean(p.toModel, 200)
       if (!s.models.find((x) => x.name === s.model)?.efforts.includes(s.effort)) s.effort = ''
-    } else if (method === 'warning') s.warning = clean(p.message, 300)
+    } else if (method === 'warning') this.setWarning(clean(p.message, 300))
     else if (
       method.startsWith('item/') ||
       (method === 'thread/tokenUsage/updated' && p.tokenUsage) ||
@@ -855,7 +863,7 @@ export class Controller {
         if (this.online)
           this.rpc?.write({ id: msg.id, error: { code: -32601, message: 'Unsupported client request' } })
       }
-      if (t) this.s.warning = 'Pominięto żądanie, którego nie można bezpiecznie obsłużyć w tej rozmowie.'
+      if (t) this.setWarning('Pominięto żądanie, którego nie można bezpiecznie obsłużyć w tej rozmowie.')
     } else {
       this.requests.set(a.key, msg)
       this.s.approvals.push(a)
@@ -892,7 +900,7 @@ export class Controller {
     if (!this.s.active || this.stopped) return
     const id = this.s.active
     this.stopped = true
-    this.s.action = 'Zatrzymywanie'
+    this.s.action = 'stop'
     this.changed()
     try {
       await this.client.call('turn/interrupt', { threadId: this.s.thread, turnId: id }, 8000)

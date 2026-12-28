@@ -1232,3 +1232,143 @@ footer .small {
     transition: none !important;
   }
 }
+
+@font-face {
+  font-family: Inter;
+  src: url('./assets/inter-cyrillic.woff2') format('woff2');
+  font-weight: 100 900;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+.language-dialog {
+  margin: auto;
+  width: min(380px, 92vw);
+  padding: 0;
+  color: #f4f5ff;
+  background: radial-gradient(ellipse at 50% 0%, #353664, transparent 52%), #11162a;
+  border: 1px solid #515887;
+  border-radius: 24px;
+  box-shadow: 0 28px 100px #020516bb;
+  max-height: 94dvh;
+  overflow: auto;
+}
+.language-dialog::backdrop {
+  background: #050817e8;
+  backdrop-filter: blur(14px);
+}
+.language-dialog form {
+  display: grid;
+  gap: 16px;
+  padding: clamp(16px, 5vw, 32px);
+  text-align: center;
+}
+.language-dialog img {
+  margin: auto;
+}
+.language-dialog strong {
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+.language-dialog h2 {
+  font-size: 22px;
+  line-height: 1.24;
+  margin: 0;
+  letter-spacing: -0.025em;
+}
+.language-dialog fieldset {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.language-dialog label,
+.language-change {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  color: #e7e9ff;
+}
+.language-dialog label {
+  padding: 4px;
+  text-align: left;
+}
+.language-dialog input {
+  accent-color: #9482ff;
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.language-dialog fieldset label,
+.language-change {
+  background: #161d35;
+  border: 1px solid #393e65;
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 570;
+  transition:
+    background 0.16s,
+    border-color 0.16s;
+}
+.language-dialog label:has(input[type='radio']:checked),
+.language-change:hover,
+.language-dialog fieldset label:hover {
+  background: #312e58;
+  border-color: #aea4ff;
+}
+.language-links {
+  text-align: center;
+  padding: 16px;
+}
+.language-links a {
+  margin-inline: 6px;
+}
+.language-change {
+  padding: 8px 11px;
+  font-size: 14px;
+}
+html:has(.language-dialog[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1100px) {
+  .topbar nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  .topbar .repo {
+    font-size: 13px;
+    padding: 8px;
+  }
+  .topbar {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 900px) {
+  .topbar .repo {
+    display: none;
+  }
+  .language-change {
+    margin-left: auto;
+  }
+  .topbar nav {
+    margin-inline: auto;
+  }
+}
+@media (max-width: 500px) {
+  .language-change {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  .topbar {
+    gap: 6px;
+  }
+  .toolbar [role='tab'] {
+    padding-inline: 6px;
+  }
+  .actions .button {
+    white-space: normal;
+    text-align: center;
+  }
+}

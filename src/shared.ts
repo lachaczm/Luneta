@@ -58,6 +58,7 @@ export type EventItem = {
   id: string
   kind: 'cmd' | 'file' | 'tool' | 'plan' | 'info' | 'decision'
   title: string
+  externalTitle?: boolean
   at: number
   status: string
   detail?: string
@@ -124,6 +125,8 @@ export type State = {
   version: string
   problem: string
   warning: string
+  historyWarning?: boolean
+  fullAccess?: boolean
   prefs: Prefs
   project: string
   recent: string[]
@@ -153,6 +156,7 @@ export type Draft = {
 // ids describes the entire selection, including unchanged turns.
 export type ViewPacket = { state: State; ids: string[]; full: boolean; sequence: number }
 export type Bridge = {
+  language: (choice?: import('./i18n.ts').LanguageChoice) => Promise<import('./i18n.ts').LanguageState>
   update: (action: UpdateAction) => Promise<UpdateState>
   onUpdate: (fn: (state: UpdateState) => void) => () => void
   profile: (action: ProfileAction) => Promise<ProfileResult>

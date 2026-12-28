@@ -1,3 +1,84 @@
+// Each locale also has a complete static document for browsers without storage or scripts.
+function initLanguage() {
+  const dialog = document.querySelector('.language-dialog')
+  if (!dialog) return
+  const copy = {
+    pl: ['Wybierz język', 'Zapamiętaj mój wybór', 'Dalej'],
+    en: ['Choose your language', 'Remember my choice', 'Continue'],
+    ru: ['Выберите язык', 'Запомнить мой выбор', 'Продолжить'],
+  }
+  const current = document.documentElement.lang
+  const root = document.documentElement.dataset.entry === 'root'
+  const button = document.querySelector('.language-change')
+  const key = 'luneta.language'
+  function read(store) {
+    try {
+      const value = window[store].getItem(key)
+      return Object.hasOwn(copy, value) ? value : null
+    } catch {
+      return null
+    }
+  }
+  function save(store, lang) {
+    try {
+      if (lang) window[store].setItem(key, lang)
+      else window[store].removeItem(key)
+    } catch {
+      /* Navigation still works. */
+    }
+  }
+  const saved = read('localStorage')
+  const session = read('sessionStorage')
+  const suggested = navigator.language.toLowerCase().split('-')[0]
+  const form = dialog.querySelector('form')
+  const base = root ? './' : '../'
+  const url = (lang) => base + lang + '/index.html' + location.search + location.hash
+  if (!dialog.showModal) {
+    button.hidden = false
+    button.onclick = () => {
+      location.href = url(current === 'pl' ? 'en' : current === 'en' ? 'ru' : 'pl')
+    }
+    return
+  }
+  const update = () => {
+    const lang = form.elements.language.value
+    dialog.lang = lang
+    const [heading, remember, next] = copy[lang]
+    dialog.querySelector('h2').textContent = heading
+    dialog.querySelector('label span').textContent = remember
+    dialog.querySelector('button').textContent = next
+  }
+  function open(lang) {
+    form.elements.language.value = lang
+    form.elements.remember.checked = !session
+    update()
+    dialog.showModal()
+    dialog.querySelector(':checked').focus()
+  }
+  form.addEventListener('change', update)
+  let initial = root && !session && !saved
+  dialog.addEventListener('cancel', (event) => {
+    if (initial) event.preventDefault()
+  })
+  form.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const lang = form.elements.language.value
+    const remember = form.elements.remember.checked
+    save('localStorage', remember ? lang : null)
+    save('sessionStorage', remember ? null : lang)
+    initial = false
+    if (lang === current && !root) dialog.close()
+    else location.replace(url(lang))
+  })
+  button.hidden = false
+  button.onclick = () => open(current)
+  if (root) {
+    if (session || saved) location.replace(url(session || saved))
+    else open(Object.hasOwn(copy, suggested) ? suggested : 'pl')
+  }
+}
+initLanguage()
+
 const toggle = document.querySelector('.toggle')
 const navigation = document.querySelector('#nawigacja')
 function menu(open) {

@@ -1,5 +1,51 @@
 [
   {
+    "version": "2.3.0",
+    "date": "2026-12-28",
+    "name": "Trzy języki",
+    "added": [
+      "Przy pierwszym uruchomieniu wybierz język polski, angielski lub rosyjski. Możesz zapamiętać wybór lub decydować przy każdym uruchomieniu.",
+      "Zmień język w Ustawieniach → Wygląd bez restartu. Otwarte karty, szkice i treść rozmów pozostaną bez zmian.",
+      "Przed eksportem niepełnej rozmowy możesz wczytać starsze wiadomości lub zapisać tylko te już wczytane.",
+      "Jeśli zadanie lub prośba o zgodę blokuje instalację aktualizacji, możesz przejść od razu do odpowiedniej karty.",
+      "Instalator, strona, instrukcja offline, historia zmian i README są dostępne we wszystkich trzech językach. Strona i aplikacja zapamiętują wybór osobno."
+    ],
+    "fixed": [
+      "Skróty klawiaturowe działają również przy rosyjskim układzie klawiatury. Dodaliśmy czcionki z cyrylicą do interfejsu i bloków kodu."
+    ],
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "Three languages",
+        "added": [
+          "Choose Polish, English or Russian on first launch. Save your choice or pick a language each time you start Luneta.",
+          "Switch languages in Settings → Appearance without restarting. Your open tabs, drafts and conversation content stay intact.",
+          "Before exporting a partial conversation, you can load older messages or save just the messages already loaded.",
+          "If a task or approval request is blocking an update, you can jump straight to its tab.",
+          "The installer, website, offline guide, change history and README are available in all three languages. The website and app remember your choices separately."
+        ],
+        "fixed": [
+          "Keyboard shortcuts now work with the Russian keyboard layout. The interface and code blocks include fonts with Cyrillic support."
+        ],
+        "removed": []
+      },
+      "ru": {
+        "name": "Три языка",
+        "added": [
+          "При первом запуске выберите польский, английский или русский язык. Можно сохранить выбор или выбирать язык при каждом запуске Luneta.",
+          "Меняйте язык без перезапуска в разделе «Настройки → Внешний вид». Открытые вкладки, черновики и тексты бесед сохранятся.",
+          "Перед экспортом неполной беседы можно загрузить более ранние сообщения или сохранить только уже загруженные.",
+          "Если задача или запрос на подтверждение мешает установить обновление, можно сразу перейти на нужную вкладку.",
+          "Установщик, сайт, автономное руководство, история изменений и README доступны на всех трёх языках. Сайт и приложение запоминают выбор независимо друг от друга."
+        ],
+        "fixed": [
+          "Сочетания клавиш теперь работают и при русской раскладке клавиатуры. В интерфейсе и блоках кода используются шрифты с поддержкой кириллицы."
+        ],
+        "removed": []
+      }
+    }
+  },
+  {
     "version": "2.2.1",
     "date": "2026-12-28",
     "name": "Płynniejsze długie rozmowy",
@@ -11,7 +57,33 @@
       "W długich rozmowach można płynniej pisać i przewijać historię, także gdy odpowiedź powstaje na innej karcie.",
       "Luneta koloruje składnię po zamknięciu bloku kodu lub zakończeniu odpowiedzi. Rozwinięcie podglądu zmian uruchamia formatowanie różnic."
     ],
-    "removed": []
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "Smoother long conversations",
+        "added": [
+          "Load older messages from Find (Ctrl + F) without losing the query or selected result.",
+          "When you’re reading earlier messages, New content tells you there’s more to read. Click it to return to the end of the conversation."
+        ],
+        "fixed": [
+          "Typing and scrolling are smoother in long conversations, even when another tab is streaming a response.",
+          "Luneta highlights code when the code block closes or the response ends. Diffs are formatted when you expand the preview."
+        ],
+        "removed": []
+      },
+      "ru": {
+        "name": "Плавная работа с длинными беседами",
+        "added": [
+          "Загружайте предыдущие сообщения из поиска (Ctrl + F), сохраняя запрос и выбранный результат.",
+          "При чтении предыдущих сообщений кнопка «Новый текст» сообщает о продолжении ответа. Нажмите её, чтобы перейти в конец беседы."
+        ],
+        "fixed": [
+          "В длинных беседах ввод и прокрутка стали плавнее, даже если ответ поступает на другой вкладке.",
+          "Подсветка синтаксиса включается после закрытия блока кода или завершения ответа. Различия форматируются при раскрытии предпросмотра."
+        ],
+        "removed": []
+      }
+    }
   },
   {
     "version": "2.2.0",
@@ -29,7 +101,41 @@
     ],
     "removed": [
       "Znieśliśmy ograniczenie instalatora do wydań z serii 2.1."
-    ]
+    ],
+    "translations": {
+      "en": {
+        "name": "Update center",
+        "added": [
+          "Click the version number to check for updates and review changes. History is also available offline.",
+          "Luneta checks GitHub for releases once a day. Downloads start when you click and can be canceled at any time.",
+          "After SHA-256 verification, you can run the installer or open the folder containing the portable ZIP.",
+          "A one-time welcome after updating highlights the most important changes."
+        ],
+        "fixed": [
+          "The download page shows consistent versions, sizes and links even with JavaScript disabled. The unsigned installer warning remains visible.",
+          "Improved messages about refreshing the project list and the image attachment limit."
+        ],
+        "removed": [
+          "Removed the restriction limiting the installer to the 2.1 series."
+        ]
+      },
+      "ru": {
+        "name": "Центр обновлений",
+        "added": [
+          "Нажмите номер версии, чтобы проверить обновления и просмотреть изменения. История доступна и без интернета.",
+          "Luneta проверяет выпуски на GitHub раз в сутки. Загрузка начинается по нажатию, её можно отменить в любой момент.",
+          "После проверки SHA-256 можно запустить установщик или открыть папку с портативным ZIP-архивом.",
+          "После обновления один раз появится приветствие с основными нововведениями."
+        ],
+        "fixed": [
+          "На странице загрузки даже без JavaScript отображаются верные версии, размеры и ссылки. Предупреждение об отсутствии подписи остаётся видимым.",
+          "Уточнены сообщения об обновлении списка проектов и ограничении числа изображений."
+        ],
+        "removed": [
+          "Снято ограничение установщика на версии серии 2.1."
+        ]
+      }
+    }
   },
   {
     "version": "2.1.0",
@@ -41,6 +147,28 @@
       "Każdy profil ma oddzielne ustawienia, karty, szkice i kolejkę. Windows szyfruje listę profili i ręcznie wprowadzone klucze."
     ],
     "fixed": [],
-    "removed": []
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "Universal Edition",
+        "added": [
+          "The per-user Windows installer and portable version include both Luneta and Codex CLI.",
+          "Configure your provider, API URL and model in the wizard, or select an existing CLI profile on your computer.",
+          "Each profile has separate settings, tabs, drafts and a queue. Windows encrypts the profile list and manually entered keys."
+        ],
+        "fixed": [],
+        "removed": []
+      },
+      "ru": {
+        "name": "Universal Edition",
+        "added": [
+          "Установщик для текущего пользователя Windows и портативная версия содержат приложение и Codex CLI.",
+          "В мастере можно указать своего поставщика, адрес API и модель или выбрать существующий профиль CLI на компьютере.",
+          "У каждого профиля свои настройки, вкладки, черновики и очередь. Windows шифрует список профилей и введённые вручную ключи."
+        ],
+        "fixed": [],
+        "removed": []
+      }
+    }
   }
 ]

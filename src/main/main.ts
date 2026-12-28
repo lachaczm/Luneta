@@ -1,3 +1,5 @@
+import { LanguagePreference } from './language.ts'
+import { tr, language, diagnostic } from '../i18n.ts'
 import { spawn } from 'node:child_process'
 import { version } from '../shared.ts'
 import { installation, Updater } from './updates.ts'
@@ -77,6 +79,7 @@ function assets() {
   })
 }
 const root = app.getPath('userData')
+let preference: LanguagePreference
 const profiles = new Profiles(root, safeStorage, discoverLocal)
 let appState = new Workspace(() => {}),
   recovery = new Recovery(appState)
@@ -224,9 +227,9 @@ async function activate() {
       const n = new Notification({
         title: 'Luneta',
         body: {
-          done: 'Zadanie zakończone.',
-          errors: 'Zadanie przerwane lub zakończone błędem.',
-          decisions: 'Asystent czeka na Twoją decyzję.',
+          done: tr('Zadanie zakończone.'),
+          errors: tr('Zadanie przerwane lub zakończone błędem.'),
+          decisions: tr('Asystent czeka na Twoją decyzję.'),
         }[type],
         silent: true,
         icon: join(__dirname, 'icon.png'),
@@ -248,7 +251,7 @@ function connect() {
   void w.connect().catch((e) => {
     if (w !== appState) return
     if (!w.hub.online) w.hub.offline(problem(e))
-    else w.current.s.warning = problem(e)
+    else w.current.setWarning(problem(e))
     w.changed()
   })
 }
@@ -328,7 +331,7 @@ function notifyUpdate(state: UpdateState) {
 }
 function launchInstaller(path: string) {
   return new Promise<void>((resolve, reject) => {
-    const child = spawn(path, ['/UPDATE'], { detached: true, stdio: 'ignore' })
+    const child = spawn(path, ['/UPDATE', '/LANG=' + language()], { detached: true, stdio: 'ignore' })
     child.once('error', () =>
       reject(Error('Nie udało się otworzyć instalatora. Sprawdź ustawienia Windows i spróbuj ponownie.')),
     )
@@ -365,7 +368,21 @@ async function upgrade(): Promise<UpdateState> {
     throw error
   }
 }
+let started = false
+function startServices() {
+  if (started || closing) return
+  started = true
+  updater.start()
+  connect()
+}
 function handlers() {
+  ipcMain.handle('language', (e, choice) => {
+    if (!trusted(e) || closing || installing) throw Error('Window unavailable')
+    if (choice === undefined) return preference.state
+    const result = preference.choose(choice)
+    if (result.selected) startServices()
+    return result
+  })
   ipcMain.handle('update', async (e, action: UpdateAction) => {
     if (!trusted(e) || closing) throw Error('Okno niedostępne.')
     if (installing) return { ...updater.state(), status: 'installing' }
@@ -414,8 +431,8 @@ function handlers() {
   }
   handle('pick', async () => {
     const result = await dialog.showOpenDialog(win!, {
-      title: 'Wybierz folder projektu',
-      buttonLabel: 'Otwórz projekt',
+      title: tr('Wybierz folder projektu'),
+      buttonLabel: tr('Otwórz projekt'),
       properties: ['openDirectory', 'createDirectory'],
     })
     if (!result.canceled && result.filePaths[0]) await appState.open(result.filePaths[0])
@@ -443,7 +460,7 @@ function handlers() {
   handle('more', () => appState.current.list(true))
   handle('older', () => {
     const c = appState.current
-    return c.run('Pobieranie historii', () => c.older())
+    return c.run('older', () => c.older())
   })
   handle('draft', (id, d) => appState.setDraft(id, d))
   handle('enqueue', (id, d) => appState.enqueue(id, d))
@@ -471,7 +488,7 @@ function handlers() {
     else throw Error('Tekst jest zbyt długi do skopiowania.')
   })
   handle('files', (id, q) => appState.files(id, q), true)
-  function image(id: string, data: Uint8Array, name = 'Wklejony obraz', thumbnail?: Uint8Array) {
+  function image(id: string, data: Uint8Array, name = tr('Wklejony obraz'), thumbnail?: Uint8Array) {
     appState.page(id)
     if (!(data instanceof Uint8Array) || !data.byteLength || data.byteLength > maxImage)
       throw Error('Limit rozmiaru obrazu wynosi 10 MiB.')
@@ -494,9 +511,9 @@ function handlers() {
     async (id) => {
       appState.page(id)
       const result = await dialog.showOpenDialog(win!, {
-        title: 'Dołącz obrazy',
+        title: tr('Dołącz obrazy'),
         properties: ['openFile', 'multiSelections'],
-        filters: [{ name: 'Obrazy', extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
+        filters: [{ name: tr('Obrazy'), extensions: ['png', 'jpg', 'jpeg', 'webp'] }],
       })
       if (result.canceled) return []
       if (result.filePaths.length > 6) throw Error('Wybierz maksymalnie 6 obrazów.')
@@ -512,7 +529,7 @@ function handlers() {
     if (!s.turns.length) throw Error('Brak wiadomości do eksportu.')
     const data = markdown(s)
     const result = await dialog.showSaveDialog(win!, {
-      title: 'Eksportuj wczytaną rozmowę',
+      title: tr('Eksportuj wczytaną rozmowę'),
       defaultPath: 'Luneta-' + new Date().toISOString().slice(0, 10) + '.md',
       filters: [{ name: 'Markdown', extensions: ['md'] }],
     })
@@ -535,7 +552,7 @@ async function shutdown(afterUpgrade = false) {
   } finally {
     // Close the dispatch gate before any async write. Pending RPCs then settle
     // before the final snapshot, including a queued task awaiting confirmation.
-    if (!afterUpgrade) await save().catch(() => {})
+    if (!afterUpgrade && started) await save().catch(() => {})
     quitting = true
     if (win && !win.isDestroyed()) win.destroy()
     app.quit()
@@ -543,6 +560,7 @@ async function shutdown(afterUpgrade = false) {
 }
 async function main() {
   assets()
+  preference = new LanguagePreference(root, app.getLocale())
   await profiles.load()
   profiles.scan()
   updater = new Updater({
@@ -551,7 +569,6 @@ async function main() {
     hasProfiles: profiles.state.list.length > 0,
     notify: notifyUpdate,
   })
-  updater.start()
   await activate()
   nativeTheme.on('updated', () => win?.setTitleBarOverlay(titlebar()))
   Menu.setApplicationMenu(null)
@@ -595,10 +612,12 @@ async function main() {
     if (appState.running) {
       const choice = dialog.showMessageBoxSync(win!, {
         type: 'question',
-        title: 'Zamknąć Lunetę?',
-        message: 'Zadanie jest w toku.',
-        detail: 'Zamknięcie przerwie zadanie i rozłączy CLI. Zapisane zmiany w plikach pozostaną na dysku.',
-        buttons: ['Wróć', 'Zatrzymaj i zamknij'],
+        title: tr('Zamknąć Lunetę?'),
+        message: tr('Zadanie jest w toku.'),
+        detail: tr(
+          'Zamknięcie przerwie zadanie i rozłączy CLI. Zapisane zmiany w plikach pozostaną na dysku.',
+        ),
+        buttons: [tr('Wróć'), tr('Zatrzymaj i zamknij')],
         defaultId: 0,
         cancelId: 0,
       })
@@ -607,7 +626,7 @@ async function main() {
     void shutdown()
   })
   await win.loadURL(destination)
-  connect()
+  if (preference.state.selected) startServices()
 }
 if (!app.requestSingleInstanceLock()) app.quit()
 else {
@@ -626,7 +645,7 @@ else {
     .then(main)
     .catch((e) => {
       if (!app.isPackaged) console.error('Nie udało się uruchomić aplikacji', e)
-      dialog.showErrorBox('Luneta', 'Nie udało się otworzyć aplikacji. ' + problem(e))
+      dialog.showErrorBox('Luneta', tr('Nie udało się otworzyć aplikacji.') + ' ' + diagnostic(problem(e)))
       void shutdown()
     })
 }

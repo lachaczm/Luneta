@@ -1,25 +1,26 @@
+import { tr } from '../i18n.ts'
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Maximize2, Orbit, Sparkles } from 'lucide-react'
 import type { Agent, Prefs, Turn } from '../shared.ts'
 import { CopyButton, Modal, time } from './format.tsx'
 import './agents.css'
 
-const names: Record<Agent['status'], string> = {
-  pendingInit: 'Uruchamianie',
-  running: 'Pracuje',
-  interrupted: 'Przerwano',
-  completed: 'Gotowe',
-  errored: 'Błąd',
-  shutdown: 'Zamknięto',
-  notFound: 'Nie znaleziono',
-  unknown: 'Brak danych',
-}
+const names = (): Record<Agent['status'], string> => ({
+  pendingInit: tr('Uruchamianie'),
+  running: tr('Pracuje'),
+  interrupted: tr('Przerwano'),
+  completed: tr('Gotowe'),
+  errored: tr('Błąd'),
+  shutdown: tr('Zamknięto'),
+  notFound: tr('Nie znaleziono'),
+  unknown: tr('Brak danych'),
+})
 const pageSize = 8
 const active = (a: Agent) => a.status === 'running' || a.status === 'pendingInit'
 const displayName = (a: Agent, index: number) =>
-  a.path?.split('/').filter(Boolean).at(-1) || 'Agent ' + (index + 1)
+  a.path?.split('/').filter(Boolean).at(-1) || tr('Agent') + ' ' + (index + 1)
 const status = (agent: Agent, live: boolean) =>
-  !live && active(agent) ? 'Brak potwierdzenia' : names[agent.status]
+  !live && active(agent) ? tr('Brak potwierdzenia') : names()[agent.status]
 const color = (agent: Agent, live: boolean) =>
   active(agent) && live
     ? agent.status === 'pendingInit'
@@ -46,8 +47,8 @@ function Duration({ agent, live }: { agent: Agent; live: boolean }) {
   const seconds = Math.floor((end - agent.start) / 1000)
   return (
     <span title={time(agent.start) + (agent.end == null ? '' : ' – ' + time(agent.end))}>
-      {seconds >= 60 && Math.floor(seconds / 60) + ' min '}
-      {seconds % 60} s
+      {seconds >= 60 && Math.floor(seconds / 60) + ' ' + tr('min') + ' '}
+      {seconds % 60} {tr('s')}
     </span>
   )
 }
@@ -59,26 +60,26 @@ function Report({ agent, live }: { agent: Agent; live: boolean }) {
       {model && <div className="agent-model">{model}</div>}
       {!live && active(agent) && (
         <p>
-          Luneta nie otrzymała końcowego stanu agenta. Ostatni stan w CLI —{' '}
-          {names[agent.status].toLowerCase()}.
+          {tr('Luneta nie otrzymała końcowego stanu agenta. Ostatni stan w CLI —')}{' '}
+          {names()[agent.status].toLowerCase()}.
         </p>
       )}
       {agent.assignment && (
         <>
-          <b>Zadanie</b>
+          <b>{tr('Zadanie')}</b>
           <p>{agent.assignment}</p>
         </>
       )}
       {agent.result && (
         <>
           <div className="agent-result">
-            <b>{agent.status === 'errored' ? 'Szczegóły błędu' : 'Wynik'}</b>
-            <CopyButton label="Kopiuj wynik agenta" text={agent.result} />
+            <b>{agent.status === 'errored' ? tr('Szczegóły błędu') : tr('Wynik')}</b>
+            <CopyButton label={tr('Kopiuj wynik agenta')} text={agent.result} />
           </div>
           <p>{agent.result}</p>
         </>
       )}
-      {!agent.assignment && !agent.result && <p>CLI nie przesłał treści zadania ani wyniku.</p>}
+      {!agent.assignment && !agent.result && <p>{tr('CLI nie przesłał treści zadania ani wyniku.')}</p>}
     </div>
   )
 }
@@ -127,10 +128,12 @@ export function AgentsView({
         <span>
           <Orbit size={31} />
         </span>
-        <b>Brak dodatkowych agentów</b>
+        <b>{tr('Brak dodatkowych agentów')}</b>
         <p>
-          Gdy {assistant} podzieli zadanie, zobaczysz tu pracę poszczególnych agentów. Delegowanie zależy od
-          modelu i konfiguracji CLI.
+          {tr('Gdy')} {assistant}{' '}
+          {tr(
+            'podzieli zadanie, zobaczysz tu pracę poszczególnych agentów. Delegowanie zależy od modelu i konfiguracji CLI.',
+          )}
         </p>
       </div>
     )
@@ -138,15 +141,18 @@ export function AgentsView({
     <div className={'agent-panel' + (expanded ? ' enlarged' : '')}>
       <div className="agent-orbit">
         <div className="agent-summary">
-          <b>Agenci · {agents.length}</b>
+          <b>
+            {tr('Agenci ·')} {agents.length}
+          </b>
           <span aria-live="polite">
-            {live && 'W toku ' + running + ' · '}Gotowe {completed}
+            {live && tr('W toku') + ' ' + running + ' · '}
+            {tr('Gotowe')} {completed}
           </span>
           {!expanded && (
             <button
               className="icon"
-              title="Powiększ mapę agentów"
-              aria-label="Powiększ mapę agentów"
+              title={tr('Powiększ mapę agentów')}
+              aria-label={tr('Powiększ mapę agentów')}
               disabled={waiting}
               onClick={() => zoom(true)}
             >
@@ -157,7 +163,7 @@ export function AgentsView({
         <div
           className={'agent-map' + (running && fx.map ? ' animated' : '') + (fx.eco ? ' eco' : '')}
           role="group"
-          aria-label="Mapa agentów"
+          aria-label={tr('Mapa agentów')}
         >
           <svg aria-hidden="true" viewBox="0 0 320 224">
             <ellipse cx="160" cy="112" rx="120" ry="80" />
@@ -198,16 +204,16 @@ export function AgentsView({
           <div className="agent-pages">
             <button
               className="icon"
-              aria-label="Poprzednia grupa agentów"
+              aria-label={tr('Poprzednia grupa agentów')}
               disabled={!offset}
               onClick={() => select(agents[offset - pageSize].id)}
             >
               <ChevronLeft size={15} />
             </button>
-            {offset + 1}–{offset + page.length} z {agents.length}
+            {offset + 1}–{offset + page.length} {tr('z')} {agents.length}
             <button
               className="icon"
-              aria-label="Następna grupa agentów"
+              aria-label={tr('Następna grupa agentów')}
               disabled={offset + pageSize >= agents.length}
               onClick={() => select(agents[offset + pageSize].id)}
             >
@@ -241,7 +247,7 @@ export function AgentsView({
     <>
       {panel(false)}
       {large && !waiting && (
-        <Modal title="Mapa agentów" large onClose={() => zoom(false)}>
+        <Modal title={tr('Mapa agentów')} large onClose={() => zoom(false)}>
           {panel(true)}
         </Modal>
       )}

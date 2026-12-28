@@ -27,9 +27,9 @@ const menu = join(target, 'test-menu.lnk')
 const desktop = join(target, 'test-desktop.lnk')
 const extra = join(target, 'plik-uzytkownika.txt')
 
-function run(exe, lastArgument) {
+function run(exe, lastArgument, lang = 'pl') {
   // NSIS reads the entire remainder of the raw command line for /D= and _?=.
-  const result = spawnSync(exe, ['/S', '/ISOLATED', lastArgument + target], {
+  const result = spawnSync(exe, ['/S', '/ISOLATED', '/LANG=' + lang, lastArgument + target], {
     argv0: '"' + exe + '"',
     windowsVerbatimArguments: true,
     windowsHide: true,
@@ -41,7 +41,7 @@ function run(exe, lastArgument) {
 }
 
 try {
-  assert.equal(run(setup, '/D='), 0, 'Pierwsza instalacja')
+  assert.equal(run(setup, '/D=', 'en'), 0, 'Pierwsza instalacja')
   assert.equal(readFileSync(join(target, '.luneta-universal'), 'ascii'), 'Luneta Universal isolated')
   for (const [name, digest] of Object.entries(files))
     assert.equal(await sha256(join(target, name)), digest, name)
@@ -62,7 +62,7 @@ try {
   writeFileSync(extra, 'próba')
   writeFileSync(menu, 'inny skrót')
   writeFileSync(join(target, 'Instrukcja.html'), 'próba')
-  assert.equal(run(setup, '/D='), 0, 'Ponowna instalacja')
+  assert.equal(run(setup, '/D=', 'ru'), 0, 'Ponowna instalacja')
   assert.equal(await sha256(join(target, 'Instrukcja.html')), files['Instrukcja.html'])
   assert.equal(readFileSync(menu, 'utf8'), 'inny skrót')
   assert.equal(readFileSync(extra, 'utf8'), 'próba')
