@@ -1,0 +1,29 @@
+# Luneta Remote protocol 1
+
+The authoritative application types are in `src/remote-protocol.ts`. Production uses TLS WebSockets; never expose Codex app-server. Maximum relay frame: 1 MiB.
+
+## Relay
+
+Base URL is `https://luneta-relay.<account>.workers.dev`. Host connects to `wss://<base>/v1/hosts/<hostId>` with `Authorization: Bearer <hostToken>`. A new UUID host binds permanently to the SHA-256 hash of its first 32-byte random host token. Devices connect to `/v1/hosts/<hostId>/devices/<deviceId>` with a separate bearer token. Host IDs and device IDs are UUIDs. Host-only control frames are declared in `RelayHostFrame`; relay responses in `RelayNotice`. A device sends opaque encryption frames as text and receives opaque text (not wrapped). A host sends `{type:send,deviceId,data}` and receives `{type:message,deviceId,data}`. The host registers a pending device token hash with an expiry, then changes expiry to null after desktop confirmation. Revocation closes its socket. Only one host and one socket per device at a time. Replacing a socket must not let its old close event disconnect the new socket. Disconnecting the host closes device sockets. Never log content, authorization headers, tokens or pairing links.
+
+## Pairing and encryption
+
+QR content is JSON `RemotePairing`: v, relay (HTTPS origin), hostId, deviceId, token, secret (independent random 32-byte values encoded base64url without padding), expiresAt (Unix ms). A QR lasts five minutes, can pair one device and must be confirmed on Windows. The shared secret remains exclusively on Windows/Android.
+
+Use libsodium `crypto_secretstream_xchacha20poly1305` for streams and `crypto_kdf_derive_from_key(32,id,'Luneta01',secret)` for direction keys: id=1 host-to-device, id=2 device-to-host. Each new socket starts a new stream and independently generated nonce. After connection both send JSON `{kind:'hello',nonce:<base64url 32 random bytes>}`. Once both hello messages exist each peer creates its outgoing stream and sends `{kind:'stream',header:<base64url header>}`. After the incoming header is accepted, application JSON messages use `{kind:'data',body:<base64url encrypted bytes>}` and TAG_MESSAGE. Additional authenticated data is UTF-8 of `LunetaRemote/1\n<hostId>\n<deviceId>\n<hostNonce>\n<deviceNonce>\n<senderRole>`; role is exactly `host` or `device`, with literal newline characters. Reject duplicate hello/header, wrong order, unknown frame kinds, invalid sizes, authentication failures and replayed records. Destroy the connection on failure. Queue application output until both streams are ready; bound the queue.
+
+The first device request is `state` with params `{deviceName:<name>}`. Pending pairing publishes no conversations. After desktop confirmation send event `paired`, then `state` containing `RemoteView`. Requests use UUID ids; responses echo ids. Each side handles messages serially.
+
+## Application methods
+
+`state`, `projects`: empty params. `select`: `{tabId}`. `history`: `{projectId,query?,more?}` returns `{rows:[{id,name,at}],more}`. `open`: `{projectId,threadId}`. `fresh`: `{projectId}`. `older`: `{tabId}`. `send`: `{tabId,text,model,effort}`. `steer`: `{tabId,turnId,text}`. `stop`: `{tabId,turnId}`; a changed active turn returns `STALE`. `decide`: `{tabId,turnId,key,allow,answers?}`. `model`: `{tabId,model,effort}` changes the mobile compose defaults only. `request.status`: `{requestId}`. `push.register`: `{token,language?}`. `notification.open`: `{eventId}` resolves an opaque notification target to an allowed conversation. Successful state-changing operations return the current view and also publish state events. A device keeps an independent selected tab and compose draft. Filter every operation/view/history by paired profile and the host's current project allowlist. Remote selection never changes desktop selection.
+
+Large outbound messages are serialized once and carried by encrypted `chunk` events with data `{id,index,total,text}`. Indexes are zero-based and sequential; a segment has at most 48,000 UTF-16 code units, and the reconstructed JSON is limited to 8 Mi code units. Receivers bound outstanding assembly state and reject conflicting or out-of-order chunks. Full state includes `full:true`; incremental state includes `turnIds` and only changed turns, retaining the current ordered turn window. Requests and state sequences remain authoritative after assembly.
+
+Persist request id, payload digest and outcome before/after potentially mutating CLI calls. An identical completed request returns its saved result; different content under the same id fails. An interrupted dispatch stays uncertain and is never automatically resent. Limit ledger retention. Error codes include `BAD_REQUEST`, `NOT_PAIRED`, `FORBIDDEN`, `OFFLINE`, `STALE`, `UNCERTAIN`, `BUSY`, `INCOMPATIBLE`.
+
+Push is host-only metadata: `completed` or `approval`, opaque eventId and deviceId. Only allowed/shared project events are eligible. FCM notification title is Luneta, no conversation contents/paths. Notification data includes only opaque host/device/event ids and kind. Credentials stay in Worker secrets. Duplicate eventIds are suppressed; revoked devices cannot receive new pushes.
+
+A background Android client refreshes FCM registration with an authenticated JSON `POST /v1/hosts/<hostId>/devices/<deviceId>/push` containing `{token,language}`. Only an approved, unexpired device with its own bearer token is accepted. The endpoint does not require an active device WebSocket; registration remains revocable by Windows. Android uses constrained WorkManager retries and refreshes after FCM token rotation.
+
+The host persists opaque notification-to-tab targets locally. Opening one repeats the active-profile and current project allowlist checks; missing or inaccessible targets return `STALE`. Android notifications use generic localized completion/approval text, and denied notification permission leaves chat available.

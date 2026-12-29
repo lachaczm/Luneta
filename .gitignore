@@ -17,3 +17,12 @@ workspace.bin*
 *.pem
 *.pfx
 *.key
+.wrangler/
+.gradle/
+.kotlin/
+**/build/
+local.properties
+google-services.json
+*.jks
+*.keystore
+remote.bin*

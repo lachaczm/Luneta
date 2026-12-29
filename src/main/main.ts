@@ -35,6 +35,8 @@ import { markdown } from './markdown.ts'
 import { problem } from './items.ts'
 import { fullView, ViewPublisher } from './view.ts'
 import type { Draft, Prefs } from '../shared.ts'
+import { RemoteHost } from './remote.ts'
+import type { RemoteAction } from '../remote-settings.ts'
 
 app.setName('Luneta')
 // Keep the original application, its Chromium lock and its window settings independent.
@@ -79,6 +81,7 @@ function assets() {
   })
 }
 const root = app.getPath('userData')
+let remote: RemoteHost | undefined
 let preference: LanguagePreference
 const profiles = new Profiles(root, safeStorage, discoverLocal)
 let appState = new Workspace(() => {}),
@@ -107,6 +110,7 @@ function snapshot() {
   return fullView(viewState())
 }
 function publish() {
+  remote?.observe()
   if (frozen) return
   recovery.observe()
   if (queue || closing) return
@@ -200,6 +204,7 @@ async function activate() {
     },
   )
   appState = w
+  w.remoteChanged = () => { if (appState === w) remote?.observe() }
   recovery = new Recovery(w)
   views.reset()
   locked = false
@@ -215,6 +220,7 @@ async function activate() {
   }
   w.alert = (type, tab) => {
     if (w !== appState || frozen) return
+    if (type === 'done' || type === 'decisions') remote?.notify(type === 'done' ? 'completed' : 'approval', tab)
     if (
       !win ||
       closing ||
@@ -373,9 +379,14 @@ function startServices() {
   if (started || closing) return
   started = true
   updater.start()
+  remote?.start()
   connect()
 }
 function handlers() {
+  ipcMain.handle('remote', async (e, action: RemoteAction) => {
+    if (!trusted(e) || closing || installing || !remote) throw Error('Okno niedostępne.')
+    return remote.action(action)
+  })
   ipcMain.handle('language', (e, choice) => {
     if (!trusted(e) || closing || installing) throw Error('Window unavailable')
     if (choice === undefined) return preference.state
@@ -542,6 +553,7 @@ function handlers() {
 async function shutdown(afterUpgrade = false) {
   if (closing) return
   closing = true
+  remote?.stop()
   win?.hide()
   const stopped = updater?.stop()
   await editing
@@ -560,6 +572,7 @@ async function shutdown(afterUpgrade = false) {
 }
 async function main() {
   assets()
+  remote = new RemoteHost({ root, storage: safeStorage, workspace: () => appState, profile: () => profiles.current, available: () => started && !closing && !installing && !frozen, begin: () => { pending++ }, end: () => { pending-- } })
   preference = new LanguagePreference(root, app.getLocale())
   await profiles.load()
   profiles.scan()

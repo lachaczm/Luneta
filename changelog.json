@@ -1,5 +1,45 @@
 [
   {
+    "version": "2.5.0",
+    "date": "2026-12-29",
+    "name": "Luneta na Androidzie",
+    "added": [
+      "Luneta Android 1.0.0 łączy się przez internet z Codex CLI na Twoim komputerze. Czat, historia, modele, wskazówki, zatrzymywanie i zgody są dostępne w PL, EN i RU.",
+      "W Ustawieniach → Dostęp zdalny wybierz udostępnione projekty, pokaż jednorazowy kod QR i potwierdź telefon. Możesz w każdej chwili odwołać dostęp urządzenia.",
+      "Połączenie jest szyfrowane między urządzeniami. Powiadomienia push informują o zakończeniu zadania i prośbie o decyzję bez treści rozmowy. Komputer z Lunetą musi pozostać włączony."
+    ],
+    "fixed": [
+      "Ponowne połączenie telefonu zachowuje szkice i nie ponawia automatycznie zadań o niepotwierdzonej wysyłce."
+    ],
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "Luneta on Android",
+        "added": [
+          "Luneta Android 1.0.0 connects over the internet to Codex CLI on your computer. Chat, history, models, guidance, task interruption and approvals are available in Polish, English and Russian.",
+          "In Settings → Remote access choose shared projects, display a single-use QR code and confirm your phone. You can revoke device access at any time.",
+          "Communication is encrypted between your devices. Push notifications announce completed tasks and decisions without conversation content. Keep your computer and Luneta running."
+        ],
+        "fixed": [
+          "Reconnecting your phone preserves drafts and never automatically retries tasks with unconfirmed delivery."
+        ],
+        "removed": []
+      },
+      "ru": {
+        "name": "Luneta на Android",
+        "added": [
+          "Luneta Android 1.0.0 подключается через интернет к Codex CLI на вашем компьютере. Чат, история, модели, указания, остановка задач и разрешения доступны на польском, английском и русском языках.",
+          "В Настройках → Удалённый доступ выберите проекты, покажите одноразовый QR-код и подтвердите телефон. Доступ устройства можно отозвать в любой момент.",
+          "Обмен данными зашифрован между устройствами. Push-уведомления сообщают о завершении задачи и запросе решения без содержания разговора. Компьютер с Luneta должен оставаться включённым."
+        ],
+        "fixed": [
+          "Повторное подключение телефона сохраняет черновики и не повторяет задачи с неподтверждённой отправкой автоматически."
+        ],
+        "removed": []
+      }
+    }
+  },
+  {
     "version": "2.4.0",
     "date": "2026-12-28",
     "name": "Aktualizacje OTA",

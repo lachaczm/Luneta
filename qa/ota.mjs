@@ -50,6 +50,8 @@ async function nextBuild() {
     tools = join(stage, 'build-tools')
   mkdirSync(cwd)
   mkdirSync(tools)
+  mkdirSync(join(cwd, 'android'))
+  copyFileSync('android/version.json', join(cwd, 'android/version.json'))
   for (const name of ['src', 'scripts', 'Instrukcja.html'])
     cpSync(resolve(name), join(cwd, name), { recursive: true })
   for (const name of [

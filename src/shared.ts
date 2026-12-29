@@ -156,6 +156,7 @@ export type Draft = {
 // ids describes the entire selection, including unchanged turns.
 export type ViewPacket = { state: State; ids: string[]; full: boolean; sequence: number }
 export type Bridge = {
+  remote: (action: import('./remote-settings.ts').RemoteAction) => Promise<import('./remote-settings.ts').RemoteSettings>
   language: (choice?: import('./i18n.ts').LanguageChoice) => Promise<import('./i18n.ts').LanguageState>
   update: (action: UpdateAction) => Promise<UpdateState>
   onUpdate: (fn: (state: UpdateState) => void) => () => void

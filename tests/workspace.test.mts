@@ -152,6 +152,27 @@ test('tabs keep independent drafts, avoid accidental replacement and protect unf
   assert.notEqual(w.snapshot.tabId, first)
 })
 
+test('remote send and steering preserve the desktop draft, revision and selected tab', async (t) => {
+  const { w, rpc, first } = await setup(t)
+  w.setDraft(first, draft('szkic na komputerze'))
+  const revision = w.snapshot.draftRevision
+  await w.send(first, draft('wiadomość z telefonu'), true)
+  const { thread, active } = w.current.s
+  assert.equal(rpc.args('turn/start').length, 1)
+  assert.equal(w.snapshot.draft.text, 'szkic na komputerze')
+  assert.equal(w.snapshot.draftRevision, revision)
+  await w.steer(active, 'wskazówka z telefonu', first, [], true)
+  assert.equal(rpc.args('turn/steer').length, 1)
+  assert.equal(w.snapshot.draft.text, 'szkic na komputerze')
+  assert.equal(w.snapshot.draftRevision, revision)
+  rpc.complete(thread, active)
+  await w.fresh()
+  const selected = w.snapshot.tabId
+  await w.send(first, draft('drugie zadanie z telefonu'), true)
+  assert.equal(w.snapshot.tabId, selected)
+  assert.equal(w.page(first).ctl.s.draft.text, 'szkic na komputerze')
+})
+
 test('background tab receives only its agent activity, messages, approvals and completion', async (t) => {
   const { w, rpc, first } = await setup(t)
   const alerts: string[][] = []

@@ -1,4 +1,4 @@
-# Luneta 2.4.0
+# Luneta 2.5.0
 
 **Polski** · [English](docs/README.en.md) · [Русский](docs/README.ru.md)
 
@@ -23,6 +23,19 @@ Interfejs Codex CLI na **Windows 11 x64** po polsku, angielsku i rosyjsku. W jed
 - **Ctrl + F** wyszukuje tekst i nazwy załączników. Kliknij **Wczytaj starsze**, aby rozszerzyć wyszukiwanie bez utraty wybranego wyniku.
 - **Ctrl + Q** otwiera kolejkę, w której możesz zmienić kolejność zadań lub wstrzymać ich wykonywanie.
 - Gdy czytasz wcześniejsze wiadomości, przycisk **Nowa treść** pozwala przejść do dalszej części odpowiedzi. Wczytaną część rozmowy możesz zapisać w pliku Markdown. Jeśli są starsze wiadomości, możesz je doładować lub potwierdzić eksport częściowy.
+
+## Luneta Android 1.0.0
+
+Telefon z Androidem 8 lub nowszym łączy się przez internet z Twoim włączonym komputerem. Luneta Windows 2.5.0 i własny Codex CLI wykonują zadania na PC.
+
+1. Zainstaluj podpisany plik Luneta-Android-1.0.0.apk z tego samego wydania na GitHubie. Android może wymagać zgody na instalację z przeglądarki.
+2. Na komputerze otwórz Ustawienia → Dostęp zdalny, zaznacz projekty i włącz połączenie. Wybierz Dodaj telefon.
+3. W aplikacji Android wybierz język, zeskanuj kod QR lub wklej kod parowania. Potwierdź urządzenie w Lunecie na komputerze w ciągu pięciu minut.
+4. Zezwól na powiadomienia, aby otrzymywać informacje o zakończonej odpowiedzi i oczekującej zgodzie. Dostęp do czatu działa również po odmowie powiadomień.
+
+Android obsługuje rozmowy, historię, udostępnione projekty, modele i poziom rozumowania, wskazówki, zatrzymywanie oraz zgody. Szkice telefonu są osobne od szkiców na PC. Po utracie połączenia wiadomość o niepotwierdzonym wysłaniu wymaga sprawdzenia statusu; aplikacja nie wysyła jej ponownie automatycznie.
+
+Komputer i Luneta muszą działać oraz mieć internet. Przełączenie profilu CLI na PC zawiesza dostęp telefonu do poprzedniego profilu. Telefon można odwołać w ustawieniach dostępu zdalnego. Treść rozmów jest szyfrowana pomiędzy telefonem a PC; klucze dostawcy pozostają na PC. Przekaźnik obsługuje połączenia oraz tokeny powiadomień. Android 1.0 nie obejmuje kolejki, mapy agentów ani wysyłania plików.
 
 ## Aktualizacje i dane
 

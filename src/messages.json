@@ -3242,5 +3242,177 @@
   "Przy automatycznym sprawdzaniu Luneta pobierze zmiany do 20 MB. Większe aktualizacje i pełny instalator pobierzesz po kliknięciu. Ty decydujesz o restarcie.": [
     "Automatic checks download changes up to 20 MB. Larger updates and full installers require a click. You choose when to restart.",
     "При автоматической проверке Luneta загрузит изменения до 20 МБ. Крупные обновления и полный установщик загружаются по нажатию. Вы сами выбираете время перезапуска."
+  ],
+  "Dostęp zdalny": [
+    "Remote access",
+    "Удалённый доступ"
+  ],
+  "Luneta na Androidzie": [
+    "Luneta on Android",
+    "Luneta на Android"
+  ],
+  "Poczekaj na zapis dostępu zdalnego.": [
+    "Wait for remote access settings to be saved.",
+    "Дождитесь сохранения настроек удалённого доступа."
+  ],
+  "Korzystaj z własnego Codex CLI przez internet. Komputer musi pozostać włączony z uruchomioną Lunetą.": [
+    "Use your own Codex CLI over the internet. Keep your computer on with Luneta running.",
+    "Используйте собственный Codex CLI через интернет. Компьютер должен быть включён, а Luneta запущена."
+  ],
+  "Włącz połączenie z przekaźnikiem i udostępnij wybrane projekty.": [
+    "Connect to the relay and share selected projects.",
+    "Подключитесь к ретранслятору и предоставьте доступ к выбранным проектам."
+  ],
+  "Powiadomienia push gotowe": [
+    "Push notifications ready",
+    "Push-уведомления готовы"
+  ],
+  "Ta kompilacja nie ma skonfigurowanego przekaźnika.": [
+    "This build has no relay configured.",
+    "В этой сборке не настроен ретранслятор."
+  ],
+  "Powiadomienia push są chwilowo niedostępne. Czat działa po połączeniu.": [
+    "Push notifications are temporarily unavailable. Chat works while connected.",
+    "Push-уведомления временно недоступны. Чат работает при подключении."
+  ],
+  "Udostępnione projekty": [
+    "Shared projects",
+    "Доступные проекты"
+  ],
+  "Telefon korzysta z aktywnego profilu i uprawnień Codexa na komputerze.": [
+    "Your phone uses the active profile and Codex permissions on your computer.",
+    "Телефон использует активный профиль и разрешения Codex на компьютере."
+  ],
+  "Najpierw otwórz projekt w Lunecie.": [
+    "Open a project in Luneta first.",
+    "Сначала откройте проект в Luneta."
+  ],
+  "Parowanie telefonu": [
+    "Pair a phone",
+    "Сопряжение телефона"
+  ],
+  "Zainstaluj Lunetę Android z wydania GitHub, zeskanuj kod i potwierdź urządzenie poniżej.": [
+    "Install Luneta Android from the GitHub release, scan the code and confirm the device below.",
+    "Установите Luneta Android из выпуска GitHub, отсканируйте код и подтвердите устройство ниже."
+  ],
+  "Pokaż nowy kod QR": [
+    "Show new QR code",
+    "Показать новый QR-код"
+  ],
+  "Kod parowania telefonu": [
+    "Phone pairing code",
+    "Код сопряжения телефона"
+  ],
+  "Kod jest jednorazowy i wygasa po pięciu minutach. Udostępnij go tylko swojemu urządzeniu.": [
+    "The code is single-use and expires after five minutes. Share it only with your own device.",
+    "Одноразовый код действует пять минут. Передавайте его только своему устройству."
+  ],
+  "Kopiuj dane parowania": [
+    "Copy pairing details",
+    "Копировать данные сопряжения"
+  ],
+  "Urządzenia": [
+    "Devices",
+    "Устройства"
+  ],
+  "Brak sparowanych urządzeń.": [
+    "No paired devices.",
+    "Нет сопряжённых устройств."
+  ],
+  "Sparowane": [
+    "Paired",
+    "Сопряжено"
+  ],
+  "Oczekuje na potwierdzenie": [
+    "Waiting for confirmation",
+    "Ожидание подтверждения"
+  ],
+  "Potwierdź urządzenie": [
+    "Confirm device",
+    "Подтвердить устройство"
+  ],
+  "Cofnij dostęp": [
+    "Revoke access",
+    "Отозвать доступ"
+  ],
+  "Bez połączenia": [
+    "Offline",
+    "Нет подключения"
+  ],
+  "Wyłączony": [
+    "Disabled",
+    "Отключён"
+  ],
+  "Połączony": [
+    "Connected",
+    "Подключён"
+  ],
+  "Komputer bez połączenia": [
+    "Computer offline",
+    "Компьютер не в сети"
+  ],
+  "Nie można połączyć się z przekaźnikiem.": [
+    "Cannot connect to the relay.",
+    "Не удалось подключиться к ретранслятору."
+  ],
+  "Przekaźnik nie jest skonfigurowany.": [
+    "Relay is not configured.",
+    "Ретранслятор не настроен."
+  ],
+  "Najpierw udostępnij co najmniej jeden projekt.": [
+    "Share at least one project first.",
+    "Сначала предоставьте доступ хотя бы к одному проекту."
+  ],
+  "Najpierw połącz Lunetę z przekaźnikiem.": [
+    "Connect Luneta to the relay first.",
+    "Сначала подключите Luneta к ретранслятору."
+  ],
+  "Parowanie wygasło albo urządzenie nie jest połączone.": [
+    "Pairing expired or the device is offline.",
+    "Срок сопряжения истёк или устройство не подключено."
+  ],
+  "Wybierz dostępne projekty z listy.": [
+    "Select available projects from the list.",
+    "Выберите доступные проекты из списка."
+  ],
+  "Profil niedostępny": [
+    "Profile unavailable",
+    "Профиль недоступен"
+  ],
+  "Błąd protokołu przekaźnika.": [
+    "Relay protocol error.",
+    "Ошибка протокола ретранслятора."
+  ],
+  "Nie można wykonać operacji przekaźnika.": [
+    "The relay operation could not be completed.",
+    "Не удалось выполнить операцию ретранслятора."
+  ],
+  "Zachowano nieczytelne ustawienia dostępu zdalnego. Zapis jest wstrzymany.": [
+    "Unreadable remote access settings were preserved. Saving is suspended.",
+    "Нечитаемые настройки удалённого доступа сохранены. Запись приостановлена."
+  ],
+  "Szyfrowanie Windows jest niedostępne.": [
+    "Windows encryption is unavailable.",
+    "Шифрование Windows недоступно."
+  ],
+  "Urządzenie nie potwierdziło szyfrowanego połączenia.": [
+    "The device did not authenticate its encrypted connection.",
+    "Устройство не подтвердило зашифрованное соединение."
+  ],
+  "Nie można przesłać pełnego widoku rozmowy.": [
+    "Cannot send the complete conversation view.",
+    "Не удалось передать полный вид разговора."
+  ],
+  "Połączenie jest przeciążone. Łączenie ponownie.": [
+    "Connection overloaded. Reconnecting.",
+    "Соединение перегружено. Повторное подключение."
+  ],
+  "Usuń jedno z 12 sparowanych urządzeń.": [
+    "Remove one of the 12 paired devices.",
+    "Удалите одно из 12 сопряжённых устройств."
+  ],
+  "Nie znaleziono urządzenia.": [
+    "Device not found.",
+    "Устройство не найдено."
   ]
 }

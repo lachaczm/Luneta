@@ -21,6 +21,10 @@ export const cliHash = '1ced3037c27ab68bd7e53e7ef5801293fea743ec7474b6318d2788c8
 const openai = 'https://raw.githubusercontent.com/openai/codex/rust-v' + cliVersion + '/'
 const ripgrep = 'https://raw.githubusercontent.com/BurntSushi/ripgrep/16.0.0/'
 const assets = {
+  'Luneta-2.4.0-Setup.exe': [
+    'https://github.com/lachaczm/Luneta/releases/download/v2.4.0/Luneta-2.4.0-Setup.exe',
+    '2f2e1c9320eb97e8a5bef631ff9e03ffca97d87618fe7fecd8f0c773316e381f',
+  ],
   'Luneta-2.3.0-Setup.exe': [
     'https://github.com/lachaczm/Luneta/releases/download/v2.3.0/Luneta-2.3.0-Setup.exe',
     'f30de9566b6cef0b843ad2f1cf7c3beeb11f60cec283317b98041337df02a8d6',

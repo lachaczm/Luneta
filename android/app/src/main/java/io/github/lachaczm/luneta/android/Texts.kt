@@ -1,0 +1,232 @@
+package io.github.lachaczm.luneta.android
+
+object Texts {
+    var language = "pl"
+    private val entries =
+        mapOf(
+            "subtitle" to
+                listOf(
+                    "Twój Codex. Twój komputer. Z dowolnego miejsca.",
+                    "Your Codex. Your computer. From anywhere.",
+                    "Ваш Codex. Ваш компьютер. Из любой точки.",
+                ),
+            "scan" to listOf("Zeskanuj kod QR", "Scan QR code", "Сканировать QR-код"),
+            "paste" to
+                listOf(
+                    "Wklej dane parowania",
+                    "Paste pairing details",
+                    "Вставить данные сопряжения",
+                ),
+            "pair_help" to
+                listOf(
+                    "Na komputerze otwórz Lunetę 2.5 → Ustawienia → Dostęp zdalny. Udostępnij projekt i pokaż kod QR.",
+                    "On your computer open Luneta 2.5 → Settings → Remote access. Share a project and show the QR code.",
+                    "На компьютере откройте Luneta 2.5 → Настройки → Удалённый доступ. Выберите проект и покажите QR-код.",
+                ),
+            "confirm" to
+                listOf(
+                    "Potwierdź urządzenie w Lunecie na komputerze.",
+                    "Confirm this device in Luneta on your computer.",
+                    "Подтвердите устройство в Luneta на компьютере.",
+                ),
+            "connect" to listOf("Połącz ponownie", "Reconnect", "Подключиться снова"),
+            "connecting" to listOf("Łączenie…", "Connecting…", "Подключение…"),
+            "connected" to
+                listOf(
+                    "Połączono · szyfrowanie E2E",
+                    "Connected · E2E encrypted",
+                    "Подключено · сквозное шифрование",
+                ),
+            "offline" to
+                listOf(
+                    "Komputer jest niedostępny",
+                    "Computer is unavailable",
+                    "Компьютер недоступен",
+                ),
+            "projects" to
+                listOf("Projekty i rozmowy", "Projects and conversations", "Проекты и разговоры"),
+            "no_projects" to
+                listOf(
+                    "Udostępnij projekt na komputerze. Sprawdź też aktywny profil Lunety.",
+                    "Share a project on your computer. Also check the active Luneta profile.",
+                    "Предоставьте доступ к проекту на компьютере. Проверьте активный профиль Luneta.",
+                ),
+            "history" to listOf("Historia", "History", "История"),
+            "new" to listOf("Nowa rozmowa", "New conversation", "Новый разговор"),
+            "tabs" to listOf("Otwarte rozmowy", "Open conversations", "Открытые разговоры"),
+            "search" to listOf("Szukaj w historii", "Search history", "Поиск в истории"),
+            "more" to listOf("Wczytaj więcej", "Load more", "Загрузить ещё"),
+            "older" to listOf("Starsze wiadomości", "Older messages", "Предыдущие сообщения"),
+            "empty" to
+                listOf(
+                    "Napisz, nad czym chcesz pracować.",
+                    "Describe what you want to work on.",
+                    "Напишите, над чем хотите работать.",
+                ),
+            "message" to listOf("Wiadomość do Codexa", "Message Codex", "Сообщение Codex"),
+            "hint" to
+                listOf(
+                    "Wskazówka do trwającego zadania",
+                    "Guidance for the running task",
+                    "Указание для текущей задачи",
+                ),
+            "send" to listOf("Wyślij", "Send", "Отправить"),
+            "steer" to listOf("Wyślij wskazówkę", "Send guidance", "Отправить указание"),
+            "stop" to listOf("Zatrzymaj zadanie", "Stop task", "Остановить задачу"),
+            "model" to listOf("Model", "Model", "Модель"),
+            "effort" to listOf("Rozumowanie", "Reasoning", "Рассуждение"),
+            "approve" to listOf("Zezwól", "Allow", "Разрешить"),
+            "deny" to listOf("Odrzuć", "Deny", "Отклонить"),
+            "answers" to listOf("Wyślij odpowiedzi", "Submit answers", "Отправить ответы"),
+            "answer" to listOf("Twoja odpowiedź", "Your answer", "Ваш ответ"),
+            "decision" to
+                listOf("Codex czeka na decyzję", "Codex needs a decision", "Codex ожидает решения"),
+            "copy" to listOf("Kopiuj", "Copy", "Копировать"),
+            "copied" to listOf("Skopiowano", "Copied", "Скопировано"),
+            "back" to listOf("Wróć", "Back", "Назад"),
+            "cancel" to listOf("Anuluj", "Cancel", "Отмена"),
+            "add" to listOf("Dodaj komputer", "Add computer", "Добавить компьютер"),
+            "forget" to
+                listOf("Zapomnij ten komputer", "Forget this computer", "Забыть этот компьютер"),
+            "forget_help" to
+                listOf(
+                    "Usunąć parowanie z telefonu? Dostęp możesz również odwołać w Lunecie na komputerze.",
+                    "Remove pairing from this phone? You can also revoke access in Luneta on your computer.",
+                    "Удалить сопряжение с телефона? Доступ также можно отозвать в Luneta на компьютере.",
+                ),
+            "language" to listOf("Język", "Language", "Язык"),
+            "notifications" to
+                listOf("Włącz powiadomienia", "Enable notifications", "Включить уведомления"),
+            "notification_help" to
+                listOf(
+                    "Powiadomienia informują o odpowiedzi i prośbie o decyzję bez ujawniania treści rozmowy.",
+                    "Notifications announce completed tasks and decisions without revealing conversation content.",
+                    "Уведомления сообщают о завершении задач и запросах решения без содержания разговора.",
+                ),
+            "uncertain" to
+                listOf(
+                    "Brak potwierdzenia wysłania. Sprawdź rozmowę i stan próby przed ponowieniem.",
+                    "Delivery is unconfirmed. Check the conversation and request status before trying again.",
+                    "Доставка не подтверждена. Проверьте разговор и состояние попытки перед повтором.",
+                ),
+            "check" to
+                listOf("Sprawdź stan próby", "Check request status", "Проверить состояние попытки"),
+            "clear_attempt" to
+                listOf(
+                    "Odblokuj po sprawdzeniu",
+                    "Unlock after checking",
+                    "Разблокировать после проверки",
+                ),
+            "clear_attempt_help" to
+                listOf(
+                    "Ta czynność niczego nie wysyła. Przed nową próbą upewnij się, że Codex nie przyjął poprzedniej wiadomości.",
+                    "This sends nothing. Before sending again, make sure Codex did not accept the previous message.",
+                    "Это действие ничего не отправляет. Перед повтором убедитесь, что Codex не принял предыдущее сообщение.",
+                ),
+            "new_content" to listOf("Nowa treść ↓", "New content ↓", "Новое содержимое ↓"),
+            "details" to listOf("Szczegóły zadania", "Task details", "Сведения о задаче"),
+            "SENT" to listOf("Wysłano", "Sent", "Отправлено"),
+            "SENDING" to listOf("Wysyłanie…", "Sending…", "Отправка…"),
+            "PAIRING" to
+                listOf(
+                    "Nieprawidłowy lub wygasły kod parowania.",
+                    "Invalid or expired pairing code.",
+                    "Неверный или просроченный код сопряжения.",
+                ),
+            "PAIRING_EXPIRED" to
+                listOf(
+                    "Kod wygasł. Pokaż nowy kod na komputerze.",
+                    "The code expired. Generate a new code on your computer.",
+                    "Срок кода истёк. Создайте новый код на компьютере.",
+                ),
+            "CRYPTO" to
+                listOf(
+                    "Nie można potwierdzić połączenia. Sparuj urządzenie ponownie.",
+                    "Cannot verify the connection. Pair this device again.",
+                    "Не удалось подтвердить соединение. Выполните сопряжение снова.",
+                ),
+            "REVOKED" to
+                listOf(
+                    "Dostęp odwołano. Sparuj telefon ponownie na komputerze.",
+                    "Access was revoked. Pair your phone again on your computer.",
+                    "Доступ отозван. Повторите сопряжение на компьютере.",
+                ),
+            "STORAGE" to
+                listOf(
+                    "Nie można odczytać zaszyfrowanego zapisu. Zachowano oryginalne dane.",
+                    "Encrypted storage could not be read. Original data was preserved.",
+                    "Не удалось прочитать зашифрованное хранилище. Исходные данные сохранены.",
+                ),
+            "OFFLINE" to
+                listOf(
+                    "Sprawdź, czy komputer i Luneta są włączone oraz mają dostęp do internetu.",
+                    "Check that your computer and Luneta are running and online.",
+                    "Убедитесь, что компьютер и Luneta включены и подключены к интернету.",
+                ),
+            "FORBIDDEN" to
+                listOf(
+                    "Projekt nie jest udostępniony temu urządzeniu.",
+                    "This project is not shared with this device.",
+                    "Этот проект недоступен устройству.",
+                ),
+            "NOT_PAIRED" to
+                listOf(
+                    "Potwierdź parowanie na komputerze.",
+                    "Confirm pairing on your computer.",
+                    "Подтвердите сопряжение на компьютере.",
+                ),
+            "STALE" to
+                listOf(
+                    "Stan zadania się zmienił. Odśwież rozmowę.",
+                    "The task changed. Refresh the conversation.",
+                    "Состояние задачи изменилось. Обновите разговор.",
+                ),
+            "UNCERTAIN" to
+                listOf(
+                    "Wynik poprzedniej próby jest niepewny. Sprawdź rozmowę.",
+                    "The previous request has an uncertain outcome. Check the conversation.",
+                    "Результат предыдущей попытки неизвестен. Проверьте разговор.",
+                ),
+            "BUSY" to
+                listOf(
+                    "Inne zadanie już trwa. Wybierz aktywną rozmowę albo poczekaj.",
+                    "Another task is running. Select its conversation or wait.",
+                    "Уже выполняется другая задача. Выберите её разговор или подождите.",
+                ),
+            "NOT_RECEIVED" to
+                listOf(
+                    "Komputer nie ma zapisu tej próby. Sprawdź rozmowę przed nową wysyłką.",
+                    "The computer has no record of this request. Check the conversation before sending again.",
+                    "На компьютере нет записи этой попытки. Проверьте разговор перед повторной отправкой.",
+                ),
+            "BAD_REQUEST" to
+                listOf(
+                    "Nie można wykonać operacji. Odśwież widok i sprawdź model.",
+                    "Cannot complete this action. Refresh and check the model.",
+                    "Не удалось выполнить действие. Обновите экран и проверьте модель.",
+                ),
+            "ERROR" to
+                listOf(
+                    "Nie można wykonać operacji. Spróbuj odświeżyć widok.",
+                    "Cannot complete this action. Try refreshing.",
+                    "Не удалось выполнить действие. Попробуйте обновить экран.",
+                ),
+        )
+
+    fun get(key: String): String =
+        entries[key]?.get(
+            when (language) {
+                "en" -> 1
+                "ru" -> 2
+                else -> 0
+            }
+        )
+            ?: entries["ERROR"]!![
+                when (language) {
+                    "en" -> 1
+                    "ru" -> 2
+                    else -> 0
+                }]
+}
+
+fun t(key: String) = Texts.get(key)

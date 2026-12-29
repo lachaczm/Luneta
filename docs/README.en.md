@@ -1,4 +1,4 @@
-# Luneta 2.4.0
+# Luneta 2.5.0
 
 [Polski](../README.md) · **English** · [Русский](README.ru.md)
 
@@ -23,6 +23,19 @@ A desktop interface for Codex CLI on **Windows 11 x64** in Polish, English and R
 - **Ctrl + F** finds text and attachment names. Click **Load older** to search more messages without losing the selected result.
 - **Ctrl + Q** opens the queue. Reorder tasks or pause execution.
 - **New content** jumps to the rest of an answer when you’re reading earlier messages. Export loaded messages as Markdown. If the conversation is incomplete, load more or confirm a partial export.
+
+## Luneta Android 1.0.0
+
+A phone running Android 8 or later connects over the internet to your powered-on computer. Luneta Windows 2.5.0 and your own Codex CLI run tasks on the PC.
+
+1. Install the signed Luneta-Android-1.0.0.apk from the same GitHub release. Android may ask you to allow installation from your browser.
+2. On the PC open Settings → Remote access, select projects and enable the connection. Choose Add phone.
+3. Choose a language on Android, scan the QR code or paste the pairing code. Confirm the device in Luneta on the PC within five minutes.
+4. Allow notifications to receive task completion and approval alerts. Chat also works if you deny notification permission.
+
+Android supports chat, history, shared projects, models and reasoning effort, steering, stopping and approvals. Phone drafts are separate from PC drafts. If delivery is unconfirmed after a connection loss, check its status; the app does not automatically send it again.
+
+The PC and Luneta must remain running and online. Switching CLI profiles on the PC suspends phone access to the previous profile. Revoke a phone in Remote access settings. Chat content is encrypted between the phone and PC; provider keys stay on the PC. The relay handles connections and notification tokens. Android 1.0 does not include the queue, agent map or file uploads.
 
 ## Updates and data
 

@@ -61,7 +61,7 @@ export function testEnvironment(
     env.USERPROFILE = user
     env.LOCALAPPDATA = user
     for (const name of Object.keys(env))
-      if (name.toLowerCase() === 'path') env[name] = join(env.SystemRoot, 'System32')
+      if (name.toLowerCase() === 'path') env[name] = join(process.env.SystemRoot, 'System32')
   }
   if (outage || steer || menus || studio) {
     // The test uses an isolated USERPROFILE and no path to a real CLI.

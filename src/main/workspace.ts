@@ -38,6 +38,7 @@ export class Workspace {
   dirty: () => void = () => {}
   checkpoint: () => Promise<void> = async () => {}
   alert: (type: keyof Prefs['notifications'], tab: string) => void = () => {}
+  remoteChanged: () => void = () => {}
   constructor(changed: () => void, creator = () => new Rpc()) {
     this.changed = changed
     this.hub = new Controller(changed, creator)
@@ -113,6 +114,7 @@ export class Workspace {
     if (this.pages.length >= 40) throw Error('Zamknij jedną z 40 otwartych kart.')
     let waiting = 0
     const ctl = new Controller((kind) => {
+      this.remoteChanged()
       const n = ctl.s.approvals.length
       if (n > waiting) this.alert('decisions', ctl.s.tabId)
       waiting = n
@@ -228,6 +230,26 @@ export class Workspace {
     this.selected = p
     this.mark()
     await p.ctl.list()
+  }
+  async remoteReady(id: string) { await this.ready(this.page(id)) }
+  async remoteOpen(project: string, thread?: string) {
+    if (!folder(project)) throw Error('Folder jest niedostępny.')
+    if (thread) {
+      const existing = this.pages.find(p => p.ctl.s.thread === thread || p.pending === thread)
+      if (existing) {
+        if (existing.ctl.s.project.toLowerCase() !== project.toLowerCase()) throw Error('FORBIDDEN')
+        await this.ready(existing); return existing.ctl.s.tabId
+      }
+      const result = await this.hub.rpc!.call('thread/list', { includedThreadIds: [thread], cwd: project, sourceKinds: sources, limit: 1 })
+      const row = result.data?.find((r: Wire) => r.id === thread && !r.parentThreadId && !r.ephemeral && typeof r.cwd === 'string' && r.cwd.toLowerCase() === project.toLowerCase())
+      if (!row) throw Error('FORBIDDEN')
+    }
+    const page = this.add(project)
+    try {
+      if (thread) { await page.ctl.run('resume', () => page.ctl.hydrate(thread, project, true)); page.title = page.ctl.s.sessions.find(s => s.id === thread)?.name || 'Rozmowa' }
+      else await page.ctl.list()
+      this.mark(); return page.ctl.s.tabId
+    } catch (error) { this.pages = this.pages.filter(p => p !== page); this.mark(); throw error }
   }
   async open(path: string) {
     if (!folder(path)) throw Error('Wybierz istniejący folder projektu.')
@@ -346,7 +368,7 @@ export class Workspace {
     }
     this.mark()
   }
-  async steer(expected: string, text: string, id: string, attachments: Attachment[] = []) {
+  async steer(expected: string, text: string, id: string, attachments: Attachment[] = [], preserveDraft = false) {
     const ctl = this.page(id).ctl,
       s = ctl.s,
       old = s.draft,
@@ -358,7 +380,7 @@ export class Workspace {
     this.changed()
     try {
       await ctl.steer(expected, text, this.assets.input(id, s.project, d))
-      this.consume(s, d, old)
+      if (!preserveDraft) this.consume(s, d, old)
     } finally {
       s.draftPending = false
       this.changed()
@@ -370,7 +392,7 @@ export class Workspace {
     this.mark()
     await this.page(id).ctl.interrupt()
   }
-  async send(id: string, raw: Draft) {
+  async send(id: string, raw: Draft, preserveDraft = false) {
     if (this.running || this.global.action || (this.queue.length && !this.paused))
       throw Error('Zadanie jest już w toku. Dodaj wiadomość do kolejki.')
     const p = this.page(id),
@@ -378,7 +400,7 @@ export class Workspace {
       d = this.assets.validate(id, raw),
       old = s.draft
     await this.execute(p, d)
-    this.consume(s, d, old)
+    if (!preserveDraft) this.consume(s, d, old)
   }
   enqueue(id: string, raw: Draft) {
     const s = this.page(id).ctl.s,

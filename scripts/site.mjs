@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import copy from './site-copy.json' with { type: 'json' }
 import { languages, locales, tr } from '../src/i18n.ts'
 import bundled from '../changelog.json' with { type: 'json' }
+import mobile from '../android/version.json' with { type: 'json' }
 import {
   localizedNotes,
   compareVersions,
@@ -240,6 +241,20 @@ export function renderIndex(release, history, language) {
     if (key !== 'checksums') text[key + '-size'] = Math.max(1, Math.round(size / 1_000_000)) + ' MB'
   }
   let html = labels(translatedTemplate(lang, !language), text)
+  const begin = html.indexOf('<!-- android -->'),
+    end = html.indexOf('<!-- /android -->')
+  if (begin < 0 || end < begin) throw Error('Missing Android download section')
+  const name = 'Luneta-Android-' + mobile.version + '.apk'
+  let android = ''
+  if (release.assets?.some((asset) => asset.name === name)) {
+    const asset = releaseAsset(release, version, name)
+    android = html
+      .slice(begin, end)
+      .replaceAll('{{ANDROID_VERSION}}', mobile.version)
+      .replaceAll('{{ANDROID_URL}}', asset.url)
+      .replaceAll('{{ANDROID_SIZE}}', Math.max(1, Math.round(asset.size / 1_000_000)) + ' MB')
+  }
+  html = html.slice(0, begin) + android + html.slice(end + '<!-- /android -->'.length)
   for (const [key, href] of Object.entries(links)) {
     const pattern = new RegExp(`(data-release="${key}"\\s+href=")[^"]*`, 'g')
     html = fill(html, pattern, key === 'notes' ? 1 : 2, (_, start) => start + href)

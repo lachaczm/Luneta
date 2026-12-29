@@ -15,6 +15,7 @@ import {
 import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import pkg from '../package.json' with { type: 'json' }
+import { androidName, verifyAndroid } from './android-release.mjs'
 import history from '../changelog.json' with { type: 'json' }
 import { tr } from '../src/i18n.ts'
 import {
@@ -116,11 +117,19 @@ function releaseSection(entry, lang) {
       'Instalator nie ma podpisu Authenticode. Sprawdź sumę SHA-256 pobranego pliku w **SHA256SUMS.txt**.',
       '[Strona Lunety](https://lachaczm.github.io/Luneta/) · [Instrukcja](https://lachaczm.github.io/Luneta/instrukcja.html)',
     )
+  if (compareVersions(entry.version, '2.5.0') >= 0) {
+    const instructions = {
+      pl: 'Android 8.0 lub nowszy: pobierz **' + androidName + '** i zainstaluj APK. Na komputerze włącz dostęp zdalny, udostępnij projekty i potwierdź sparowanie telefonu. PC z Lunetą i własnym Codex CLI musi pozostać włączony. Zezwól na powiadomienia, aby odbierać informacje o zakończeniu i oczekujących zgodach.',
+      en: 'Android 8.0 or later: download **' + androidName + '** and install the APK. Enable remote access on your PC, share projects and approve phone pairing. Keep the PC running Luneta and your own Codex CLI. Allow notifications for completion and pending approvals.',
+      ru: 'Android 8.0 или новее: скачайте **' + androidName + '** и установите APK. Включите удалённый доступ на ПК, откройте доступ к проектам и подтвердите сопряжение телефона. ПК с Luneta и вашим Codex CLI должен оставаться включённым. Разрешите уведомления о завершении задач и ожидающих решениях.',
+    }
+    sections.push('### Android ' + androidName.slice('Luneta-Android-'.length, -4), instructions[lang])
+  }
   return sections.join('\n\n') + '\n'
 }
 async function checksums(folder) {
   const lines = []
-  for (const name of files) lines.push((await hash(join(folder, name))) + '  ' + name)
+  for (const name of [...files, ...(lstatSync(join(folder, androidName), { throwIfNoEntry: false }) ? [androidName] : [])]) lines.push((await hash(join(folder, name))) + '  ' + name)
   return lines.join('\n') + '\n'
 }
 
@@ -143,7 +152,7 @@ async function prepare() {
   console.log('Wydanie próbne', tag, site, '\n' + readFileSync(join(out, sums), 'utf8'))
 }
 async function inspect(folder = out, signed = false) {
-  const names = signed ? [...files, ota] : files
+  const names = [...files, ...(lstatSync(join(folder, androidName), { throwIfNoEntry: false }) ? [androidName] : []), ...(signed ? [ota] : [])]
   check()
   assert.deepEqual(readdirSync(folder).sort(), [...names, sums].sort())
   for (const name of [...names, sums]) assert(lstatSync(join(folder, name)).isFile())
@@ -251,6 +260,7 @@ function target() {
   }
 }
 function publish(candidate) {
+  assert(candidate.assets.some(asset => asset.name === androidName), 'The coordinated release requires the Android APK')
   const env = process.env
   assert.equal(env.GITHUB_EVENT_NAME, 'workflow_dispatch')
   assert.equal(env.GITHUB_REPOSITORY, repo)
@@ -382,6 +392,14 @@ if (import.meta.main) {
   const [action, mode] = process.argv.slice(2)
   if (action === 'check') check()
   else if (action === 'prepare') await prepare()
+  else if (action === 'attach-android') {
+    const source = resolve(mode || join('release/android', androidName))
+    verifyAndroid(source)
+    assert(!lstatSync(join(out, ota), { throwIfNoEntry: false }), 'Attach Android before signing OTA')
+    copyFileSync(source, join(out, androidName))
+    writeFileSync(join(out, sums), await checksums(out))
+    await inspect()
+  }
   else if (action === 'inspect') {
     const candidate = await inspect()
     buildSite(candidate, history, '_site')

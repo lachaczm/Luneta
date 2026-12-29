@@ -12,12 +12,14 @@ import {
   Plus,
   Cable,
   CloudDownload,
+  Smartphone,
 } from 'lucide-react'
 import { version, type State, type Prefs } from '../shared.ts'
 import { Modal } from './format.tsx'
 import { previewEffect } from './effects.tsx'
 import { Profiles } from './profiles.tsx'
 import { UpdateCenter, useInstallBlock, useInstalling } from './updates.tsx'
+import { RemoteCenter } from './remote.tsx'
 const levels = (): Record<string, string> => ({
   none: tr('Brak'),
   minimal: tr('Minimalne'),
@@ -74,6 +76,8 @@ export function Settings({
   }
   sections.push(tr('Aktualizacje i zmiany'))
   icons.push(CloudDownload)
+  sections.push(tr('Dostęp zdalny'))
+  icons.push(Smartphone)
   const fx = p.fx
   const toggle = (title: string, value: boolean, set: (v: boolean) => void, detail = '') => (
     <label className="pref-row">
@@ -391,6 +395,7 @@ export function Settings({
             </div>
           )}
           {tab === updatesIndex && <UpdateCenter s={s} close={close} report={report} />}
+          {tab === updatesIndex + 1 && <RemoteCenter report={report} />}
         </div>
       </div>
     </Modal>

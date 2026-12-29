@@ -398,5 +398,25 @@
   "Wersja zainstalowana pobiera w tle zmiany do 20 MB. Możesz wyłączyć tę opcję. Większe aktualizacje i pełny instalator wymagają kliknięcia. Luneta sprawdza podpis mapy OTA i sumę SHA-256 gotowego pliku.": [
     "Installed copies download changes up to 20 MB in the background. You can disable this. Larger updates and full installers require a click. Luneta checks the OTA manifest signature and the final SHA-256 checksum.",
     "Установленная версия загружает изменения до 20 МБ в фоне. Эту функцию можно отключить. Для загрузки крупных обновлений и полного установщика требуется нажатие. Luneta проверяет подпись манифеста OTA и сумму SHA-256 готового файла."
+  ],
+  "Twój Codex CLI z telefonu, także poza domem.": [
+    "Your Codex CLI from your phone, wherever you are.",
+    "Ваш Codex CLI с телефона, в том числе вне дома."
+  ],
+  "Wymaga Androida 8 lub nowszego oraz włączonej Lunety 2.5.0 na komputerze. Czat, historia, projekty, modele, wskazówki, stop i zgody. Powiadomienia o odpowiedzi i oczekującej decyzji.": [
+    "Requires Android 8 or later and Luneta 2.5.0 running on your PC. Chat, history, projects, models, steering, stop and approvals. Notifications for answers and pending decisions.",
+    "Нужны Android 8 или новее и запущенная Luneta 2.5.0 на ПК. Чат, история, проекты, модели, указания, остановка и подтверждения. Уведомления об ответах и ожидающих решениях."
+  ],
+  "Pobierz APK": [
+    "Download APK",
+    "Скачать APK"
+  ],
+  "Zainstaluj APK, włącz Dostęp zdalny w Lunecie na PC, zeskanuj kod QR i potwierdź telefon na komputerze.": [
+    "Install the APK, enable Remote access in Luneta on your PC, scan the QR code and confirm your phone on the computer.",
+    "Установите APK, включите Удалённый доступ в Luneta на ПК, отсканируйте QR-код и подтвердите телефон на компьютере."
+  ],
+  "Parowanie i instrukcja Androida": [
+    "Pairing and Android guide",
+    "Сопряжение и руководство Android"
   ]
 }

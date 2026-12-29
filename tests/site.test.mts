@@ -7,6 +7,7 @@ import { buildSite, renderGuide, renderIndex } from '../scripts/site.mjs'
 import type { ReleaseNotes } from '../src/updates.ts'
 import history from '../changelog.json' with { type: 'json' }
 import pkg from '../package.json' with { type: 'json' }
+import mobile from '../android/version.json' with { type: 'json' }
 
 function fixture(version: string, short = false) {
   const prefix = 'Luneta-' + (short ? version.split('.').slice(0, 2).join('.') : version) + '-'
@@ -95,6 +96,32 @@ test('2.1.0 alone accepts historical short filenames and omits updater controls 
   assert.match(index, /\/v2\.1\.0\/Luneta-2\.1-Portable\.zip/)
   assert.doesNotMatch(renderGuide('2.1.0'), /Uruchom ponownie i zaktualizuj/)
   assert.throws(() => renderIndex(fixture(future.version, true), [future]))
+})
+
+test('Android download is rendered in every language only with a valid published APK', () => {
+  const release = fixture(pkg.version)
+  const name = `Luneta-Android-${mobile.version}.apk`
+  const apk = {
+    ...release.assets[0],
+    name,
+    size: 32_000_000,
+    browser_download_url: `https://github.com/lachaczm/Luneta/releases/download/v${pkg.version}/${name}`,
+  }
+  for (const language of ['pl', 'en', 'ru']) {
+    assert(!renderIndex(release, history, language).includes(name))
+    const html = renderIndex({ ...release, assets: [...release.assets, apk] }, history, language)
+    assert(html.includes(apk.browser_download_url))
+    assert(html.includes(`Android ${mobile.version}`))
+    assert(html.includes('32 MB'))
+    assert.doesNotMatch(html, /\{\{ANDROID_/)
+  }
+  for (const invalid of [
+    { ...apk, size: 0 },
+    { ...apk, browser_download_url: 'https://example.invalid/app.apk' },
+    { ...apk, state: 'starter' },
+  ])
+    assert.throws(() => renderIndex({ ...release, assets: [...release.assets, invalid] }, history))
+  assert.throws(() => renderIndex({ ...release, assets: [...release.assets, apk, apk] }, history))
 })
 
 test('site rejects unpublished, incomplete, conflicting or mismatched release data', () => {
