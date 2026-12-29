@@ -68,7 +68,9 @@ try {
   await partial.getByRole('button', { name: 'Anuluj' }).click()
   await partial.waitFor({ state: 'detached' })
   assert.equal((await read()).turns.length, beforeExport)
+  await page.evaluate(() => document.fonts.ready)
   const initialHeight = await box.evaluate((el) => el.clientHeight)
+  console.log('Composer baseline', initialHeight)
   const initial = await page.evaluate(() => window.clockCalls)
   assert(initial >= 2)
   await box.pressSequentially('Szkic', { delay: 65 })
@@ -175,6 +177,19 @@ try {
 } catch (error) {
   // Preserve the original assertion even if closing the failed scenario times out.
   console.error(error)
+  console.error(
+    'Composer at failure',
+    await box
+      .evaluate((el) => ({
+        value: el.value,
+        height: el.clientHeight,
+        content: el.scrollHeight,
+        font: getComputedStyle(el).font,
+        minimum: getComputedStyle(el).minHeight,
+        fonts: document.fonts.status,
+      }))
+      .catch(() => null),
+  )
   throw error
 } finally {
   await app.stop()
