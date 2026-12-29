@@ -94,7 +94,8 @@ jobs:
       - name: Sprawdź klienta Android w emulatorze i przekaźnik
         run: |
           mkdir -p qa-results
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;36.0.0' 'system-images;android-36;google_apis;x86_64'
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platform-tools' 'emulator' 'platforms;android-36' 'build-tools;36.0.0' 'system-images;android-36;google_apis;x86_64'
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n Luneta_QA -k 'system-images;android-36;google_apis;x86_64' --device pixel_2
           sudo chmod a+rw /dev/kvm
           (cd relay && npm run dev > ../qa-results/relay.log 2>&1) &

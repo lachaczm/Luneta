@@ -118,7 +118,10 @@ class RemoteJourneyTest {
     }
     waitFor("background disconnected") { repo.state.value.status == "offline" }
     main { repo.foreground(true) }
-    waitFor("foreground reconnect") { repo.state.value.status == "connected" }
+    waitFor("foreground reconnect and full chat restored") {
+      repo.state.value.status == "connected" &&
+          repo.state.value.view?.obj("chat")?.s("tabId") == tab
+    }
     control("/uncertain")
     main {
       repo.saveDraft(tab, "Niepewna wiadomość")
