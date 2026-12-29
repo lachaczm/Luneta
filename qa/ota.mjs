@@ -9,9 +9,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
-  rmSync,
   writeFileSync,
 } from 'node:fs'
+import { rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import { artifact, sha256 } from '../scripts/runtime.mjs'
@@ -168,6 +168,11 @@ try {
   )
 } finally {
   await updater?.stop()
-  rmSync(stage, { recursive: true, force: true, maxRetries: 4 })
-  rmSync(root, { recursive: true, force: true, maxRetries: 4 })
+  // Chromium and Windows can release profile handles after the main process exits.
+  // Keep cleanup asynchronous and allow those handles to settle before failing QA.
+  try {
+    await rm(stage, { recursive: true, force: true, maxRetries: 12, retryDelay: 250 })
+  } finally {
+    await rm(root, { recursive: true, force: true, maxRetries: 12, retryDelay: 250 })
+  }
 }
