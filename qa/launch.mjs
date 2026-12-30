@@ -192,18 +192,22 @@ export async function launch(user, options = {}) {
         .catch(() => {})
       await until(page, (s) => !s.runningTab && !s.action, 10000).catch(() => {})
       const title = Buffer.from(await page.title(), 'utf16le').toString('base64')
-      const request = execFileSync(
-        'powershell.exe',
-        [
-          '-NoProfile',
-          '-NonInteractive',
-          '-Command',
-          `
+      const request = JSON.parse(
+        execFileSync(
+          'powershell.exe',
+          [
+            '-NoProfile',
+            '-NonInteractive',
+            '-Command',
+            `
           # An IME indicator can be MainWindowHandle on an isolated desktop.
           # Match the app title as Chromium popups can use the same window class.
           Add-Type -TypeDefinition @'
 using System;
 using System.Text;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
 using System.Runtime.InteropServices;
 public class TestWindow {
   delegate bool Visitor(IntPtr window,IntPtr unused);
@@ -213,27 +217,46 @@ public class TestWindow {
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr window,StringBuilder name,int length);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr window,StringBuilder name,int length);
   [DllImport("user32.dll")] static extern bool PostMessage(IntPtr window,uint msg,IntPtr w,IntPtr l);
-  public static bool Close(uint target,string expectedTitle) {
-    bool sent=false;
-    EnumWindows((window,unused)=>{
-      uint pid;GetWindowThreadProcessId(window,out pid);
-      if(pid!=target || !IsWindowVisible(window)) return true;
-      var name=new StringBuilder(128);GetClassName(window,name,128);
-      var title=new StringBuilder(1024);GetWindowText(window,title,1024);
-      if(name.ToString()=="Chrome_WidgetWin_1" && title.ToString()==expectedTitle)
-        sent=PostMessage(window,0x10,IntPtr.Zero,IntPtr.Zero);
-      return !sent;
-    },IntPtr.Zero);
-    return sent;
+  public static string[] ObservedWindows;
+  public static long ElapsedMs;
+  public static bool Close(uint target,string expectedTitle,int timeoutMs) {
+    var clock=Stopwatch.StartNew();
+    do {
+      bool sent=false;
+      var observed=new List<string>();
+      EnumWindows((window,unused)=>{
+        uint pid;GetWindowThreadProcessId(window,out pid);
+        if(pid!=target) return true;
+        bool visible=IsWindowVisible(window);
+        var name=new StringBuilder(128);GetClassName(window,name,128);
+        var title=new StringBuilder(1024);GetWindowText(window,title,1024);
+        observed.Add(window.ToString()+" visible="+visible+" class="+name+" title="+title);
+        if(visible && name.ToString()=="Chrome_WidgetWin_1" && title.ToString()==expectedTitle)
+          sent=PostMessage(window,0x10,IntPtr.Zero,IntPtr.Zero);
+        return !sent;
+      },IntPtr.Zero);
+      ObservedWindows=observed.ToArray();
+      ElapsedMs=clock.ElapsedMilliseconds;
+      if(sent) return true;
+      // DOM readiness can precede BrowserWindow's ready-to-show and native title update.
+      Thread.Sleep(50);
+    } while(clock.ElapsedMilliseconds<timeoutMs);
+    return false;
   }
 }
 '@
-          [TestWindow]::Close(${child.pid},[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String("${title}")))`,
-        ],
-        { windowsHide: true, encoding: 'utf8' },
-      ).trim()
-      console.log('CloseMainWindow', request)
-      assert.equal(request, 'True', 'Close the visible test app window by PID and title')
+          $sent=[TestWindow]::Close(${child.pid},[Text.Encoding]::Unicode.GetString([Convert]::FromBase64String("${title}")),5000)
+          [pscustomobject]@{ sent=$sent; elapsedMs=[TestWindow]::ElapsedMs; windows=[TestWindow]::ObservedWindows } | ConvertTo-Json -Compress`,
+          ],
+          { windowsHide: true, encoding: 'utf8', timeout: 15000 },
+        ).trim(),
+      )
+      console.log('CloseMainWindow', request.sent, request.elapsedMs + ' ms')
+      assert.equal(
+        request.sent,
+        true,
+        'Close the visible test app window by PID and title: ' + JSON.stringify(request.windows),
+      )
     }
     const timeout = AbortSignal.timeout(12000)
     while (child.exitCode === null && !timeout.aborted) await delay(80)
