@@ -81,7 +81,10 @@ test('Only deliberate dispatch can publish, with separate release and Pages perm
     /publish:\s+needs: \[windows, android\]\s+if: inputs.tryb == 'wydanie' && github.ref == 'refs\/heads\/main'/,
   )
   assert.match(flow, /ANDROID_GOOGLE_SERVICES_JSON/)
-  assert.match(flow, /:app:connectedDebugAndroidTest :app:lintDebug/)
+  assert.match(flow, /:app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug/)
+  assert.match(flow, /LUNETA_ANDROID_MATERIAL_QA=1 node qa\/android-host\.mts/)
+  assert.match(flow, /node qa\/android-journeys\.mjs/)
+  assert.match(flow, /windows:\s+needs: validate\s+if: inputs.tryb != 'strona' && inputs.tryb != 'android'/)
   assert.match(flow, /:app:assembleRelease/)
   assert.equal(flow.match(/node scripts\/release\.mjs attach-android/g)?.length, 2)
 })

@@ -4,7 +4,7 @@ import { realpathSync, statSync } from 'node:fs'
 import type { Draft, Attachment } from '../shared.ts'
 import type { Wire } from './rpc.ts'
 
-export type Asset = { tabId: string; meta: Attachment; url?: string }
+export type Asset = { tabId: string; meta: Attachment; url?: string; path?: string }
 export const maxImage = 10485760
 export function filePath(project: string, name: string) {
   if (!project || !name || isAbsolute(name) || name.includes(':') || name.includes('\0'))
@@ -64,6 +64,13 @@ export class Attachments {
     this.entries.set(id, { tabId, meta })
     return meta
   }
+  importedFile(tabId: string, project: string, path: string, name: string) {
+    const relative = filePath(project, path)
+    const meta: Attachment = { id: randomUUID(), name, kind: 'file' }
+    this.issued.set(meta.id, Date.now())
+    this.entries.set(meta.id, { tabId, meta, path: relative })
+    return meta
+  }
   validate(tabId: string, d: Draft) {
     if (
       typeof d?.text !== 'string' ||
@@ -91,7 +98,11 @@ export class Attachments {
   input(tabId: string, project: string, d: Draft): Wire[] {
     return this.validate(tabId, d).attachments.map((a) => {
       if (a.kind === 'file')
-        return { type: 'mention', name: a.name, path: resolve(project, filePath(project, a.name)) }
+        return {
+          type: 'mention',
+          name: a.name,
+          path: resolve(project, filePath(project, this.entries.get(a.id)?.path || a.name)),
+        }
       const url = this.entries.get(a.id)?.url
       if (!url) throw Error('Dodaj obraz ponownie.')
       return { type: 'image', url }

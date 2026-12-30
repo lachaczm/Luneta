@@ -231,25 +231,47 @@ export class Workspace {
     this.mark()
     await p.ctl.list()
   }
-  async remoteReady(id: string) { await this.ready(this.page(id)) }
+  async remoteReady(id: string) {
+    await this.ready(this.page(id))
+  }
   async remoteOpen(project: string, thread?: string) {
     if (!folder(project)) throw Error('Folder jest niedostępny.')
     if (thread) {
-      const existing = this.pages.find(p => p.ctl.s.thread === thread || p.pending === thread)
+      const existing = this.pages.find((p) => p.ctl.s.thread === thread || p.pending === thread)
       if (existing) {
         if (existing.ctl.s.project.toLowerCase() !== project.toLowerCase()) throw Error('FORBIDDEN')
-        await this.ready(existing); return existing.ctl.s.tabId
+        await this.ready(existing)
+        return existing.ctl.s.tabId
       }
-      const result = await this.hub.rpc!.call('thread/list', { includedThreadIds: [thread], cwd: project, sourceKinds: sources, limit: 1 })
-      const row = result.data?.find((r: Wire) => r.id === thread && !r.parentThreadId && !r.ephemeral && typeof r.cwd === 'string' && r.cwd.toLowerCase() === project.toLowerCase())
+      const result = await this.hub.rpc!.call('thread/list', {
+        includedThreadIds: [thread],
+        cwd: project,
+        sourceKinds: sources,
+        limit: 1,
+      })
+      const row = result.data?.find(
+        (r: Wire) =>
+          r.id === thread &&
+          !r.parentThreadId &&
+          !r.ephemeral &&
+          typeof r.cwd === 'string' &&
+          r.cwd.toLowerCase() === project.toLowerCase(),
+      )
       if (!row) throw Error('FORBIDDEN')
     }
     const page = this.add(project)
     try {
-      if (thread) { await page.ctl.run('resume', () => page.ctl.hydrate(thread, project, true)); page.title = page.ctl.s.sessions.find(s => s.id === thread)?.name || 'Rozmowa' }
-      else await page.ctl.list()
-      this.mark(); return page.ctl.s.tabId
-    } catch (error) { this.pages = this.pages.filter(p => p !== page); this.mark(); throw error }
+      if (thread) {
+        await page.ctl.run('resume', () => page.ctl.hydrate(thread, project, true))
+        page.title = page.ctl.s.sessions.find((s) => s.id === thread)?.name || 'Rozmowa'
+      } else await page.ctl.list()
+      this.mark()
+      return page.ctl.s.tabId
+    } catch (error) {
+      this.pages = this.pages.filter((p) => p !== page)
+      this.mark()
+      throw error
+    }
   }
   async open(path: string) {
     if (!folder(path)) throw Error('Wybierz istniejący folder projektu.')
@@ -368,7 +390,13 @@ export class Workspace {
     }
     this.mark()
   }
-  async steer(expected: string, text: string, id: string, attachments: Attachment[] = [], preserveDraft = false) {
+  async steer(
+    expected: string,
+    text: string,
+    id: string,
+    attachments: Attachment[] = [],
+    preserveDraft = false,
+  ) {
     const ctl = this.page(id).ctl,
       s = ctl.s,
       old = s.draft,
@@ -392,14 +420,14 @@ export class Workspace {
     this.mark()
     await this.page(id).ctl.interrupt()
   }
-  async send(id: string, raw: Draft, preserveDraft = false) {
+  async send(id: string, raw: Draft, preserveDraft = false, beforeDispatch?: () => void) {
     if (this.running || this.global.action || (this.queue.length && !this.paused))
       throw Error('Zadanie jest już w toku. Dodaj wiadomość do kolejki.')
     const p = this.page(id),
       s = p.ctl.s,
       d = this.assets.validate(id, raw),
       old = s.draft
-    await this.execute(p, d)
+    await this.execute(p, d, undefined, beforeDispatch)
     if (!preserveDraft) this.consume(s, d, old)
   }
   enqueue(id: string, raw: Draft) {
@@ -429,7 +457,7 @@ export class Workspace {
       })
     }, 100)
   }
-  private async execute(p: Page, d: Draft, job?: Queued) {
+  private async execute(p: Page, d: Draft, job?: Queued, beforeDispatch?: () => void) {
     const ctl = p.ctl,
       s = ctl.s
     if (this.running || ctl.busy || this.quitting || !this.hub.online)
@@ -441,6 +469,7 @@ export class Workspace {
     const checkDispatch = () => {
       if (this.quitting) throw Error('Trwa zamykanie aplikacji.')
       if (job && this.paused) throw Error(this.paused)
+      beforeDispatch?.()
     }
     try {
       if (p.pending) await this.ready(p)

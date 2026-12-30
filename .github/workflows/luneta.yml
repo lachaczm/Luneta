@@ -4,11 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       tryb:
-        description: 'Próba bez publikacji, nowe wydanie lub ponowne wdrożenie strony'
+        description: 'Próba, wspólne wydanie, sama weryfikacja Androida lub ponowne wdrożenie strony'
         type: choice
         required: true
         default: proba
-        options: [proba, wydanie, strona]
+        options: [proba, wydanie, strona, android]
 
 permissions: {}
 concurrency:
@@ -26,8 +26,11 @@ jobs:
           MODE: ${{ inputs.tryb }}
         run: |
           test "$GITHUB_REPOSITORY" = lachaczm/Luneta
-          test "$GITHUB_REF" = refs/heads/main
-          case "$MODE" in proba|wydanie|strona) ;; *) exit 1 ;; esac
+          case "$MODE" in
+            android) case "$GITHUB_REF" in refs/heads/main|refs/heads/release/android-*) ;; *) exit 1 ;; esac ;;
+            proba|wydanie|strona) test "$GITHUB_REF" = refs/heads/main ;;
+            *) exit 1 ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -35,13 +38,13 @@ jobs:
         with:
           node-version: '26'
       - name: Sprawdź wersję, historię zmian, tag i stan main
-        if: inputs.tryb != 'strona'
+        if: inputs.tryb != 'strona' && inputs.tryb != 'android'
         env:
           GH_TOKEN: ${{ github.token }}
         run: node scripts/release.mjs preflight
   windows:
     needs: validate
-    if: inputs.tryb != 'strona'
+    if: inputs.tryb != 'strona' && inputs.tryb != 'android'
     runs-on: windows-2025
     timeout-minutes: 60
     permissions:
@@ -136,7 +139,7 @@ jobs:
             sleep 1
           done
           curl -fsS --max-time 2 http://127.0.0.1:8787/health >/dev/null
-          node qa/android-host.mts > qa-results/android-host.log 2>&1 &
+          LUNETA_ANDROID_MATERIAL_QA=1 node qa/android-host.mts > qa-results/android-host.log 2>&1 &
           host_pid=$!
           "$ANDROID_HOME/emulator/emulator" -avd Luneta_QA -port 5554 -accel on -no-window -no-audio -no-snapshot -no-boot-anim -gpu swiftshader -feature -Vulkan -memory 2048 -cores 2 -verbose > qa-results/emulator.log 2>&1 &
           emulator_pid=$!
@@ -165,9 +168,11 @@ jobs:
           curl -fsS --max-time 2 http://127.0.0.1:8788/health >/dev/null
           timeout 15s adb -s emulator-5554 reverse tcp:8787 tcp:8787
           timeout 15s adb -s emulator-5554 reverse tcp:8788 tcp:8788
+          timeout 15s adb -s emulator-5554 reverse tcp:8798 tcp:8788
           node qa/remote-relay.mjs
           node qa/remote-host.mts
-          bash android/gradlew -p android :app:connectedDebugAndroidTest :app:lintDebug --no-daemon --max-workers=2
+          bash android/gradlew -p android :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --no-daemon --max-workers=2
+          node qa/android-journeys.mjs
       - name: Zbuduj i zweryfikuj podpisany APK
         env:
           LUNETA_ANDROID_KEYSTORE: ${{ runner.temp }}/luneta-signing.jks

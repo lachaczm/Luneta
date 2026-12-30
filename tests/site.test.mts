@@ -111,7 +111,7 @@ test('Android download is rendered in every language only with a valid published
     assert(!renderIndex(release, history, language).includes(name))
     const html = renderIndex({ ...release, assets: [...release.assets, apk] }, history, language)
     assert(html.includes(apk.browser_download_url))
-    assert(html.includes(`Android ${mobile.version}`))
+    assert(html.replace(/<[^>]+>/g, '').includes(`Android ${mobile.version}`))
     assert(html.includes('32 MB'))
     assert.doesNotMatch(html, /\{\{ANDROID_/)
   }

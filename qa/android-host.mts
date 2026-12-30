@@ -1,7 +1,7 @@
 // Synthetic CLI state, real desktop host, relay and Android native transport.
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
-import { mkdtempSync, mkdirSync, rmSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { createHash, randomUUID } from 'node:crypto'
@@ -22,7 +22,12 @@ desktop.ctl.s.draft.text = 'Szkic na komputerze — zachowaj'
 w.global.recent = [shared, hidden]
 w.global.connection = 'online'
 desktop.ctl.s.connection = 'online'
-w.global.models = [{ name: 'qa-model', default: true, efforts: ['high', 'low'] }]
+w.global.models = [{ name: 'qa-model', default: true, efforts: ['high', 'low'], images: true }]
+const materialQA = process.env.LUNETA_ANDROID_MATERIAL_QA === '1'
+const sentMaterials: unknown[] = []
+const sendAttempts: unknown[] = []
+const chunkOffsets: number[] = []
+let legacy = false, chunkDelay = 0, dropSendReply = false, dropSendRequest = false
 let requests = 0,
   steers = 0,
   stops = 0,
@@ -48,9 +53,18 @@ const historyId = randomUUID()
     return { data: [] }
   },
 }
-;(w as any).send = async (id: string, draft: any, preserve: boolean) => {
+;(w as any).send = async (id: string, draft: any, preserve: boolean, guard?: () => void) => {
   assert.equal(preserve, true)
+  guard?.()
   requests++
+  if (materialQA) sentMaterials.push({
+    tabId: id, text: draft.text,
+    attachments: (draft.attachments || []).map((a: any, index: number) => {
+      const input = w.assets.input(id, shared, draft)[index] as any
+      const bytes = input.type === 'image' ? Buffer.from(input.url.split(',')[1], 'base64') : readFileSync(input.path)
+      return { name: a.name, kind: a.kind, size: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }
+    }),
+  })
   const p = w.pages.find((p) => p.ctl.s.tabId === id)!
   p.ctl.s.active = 'qa-turn-' + requests
   p.ctl.s.turns = [
@@ -104,6 +118,34 @@ host = new RemoteHost({
   end: () => {},
   relay: process.env.LUNETA_RELAY_TEST_URL || 'http://127.0.0.1:8787',
 })
+if (materialQA) {
+  const realView = (host as any).view.bind(host)
+  ;(host as any).view = (...args: unknown[]) => {
+    const view = realView(...args)
+    if (legacy) delete view.capabilities
+    return view
+  }
+  const realRequest = (host as any).request.bind(host)
+  ;(host as any).request = async (peer: any, message: any) => {
+    if (message.method === 'send') {
+      sendAttempts.push({ id: message.id, params: message.params })
+      if (dropSendRequest) { dropSendRequest = false; return }
+    }
+    if (message.method === 'attachment.chunk') {
+      chunkOffsets.push(message.params.offset)
+      if (chunkDelay) await new Promise(r => setTimeout(r, chunkDelay))
+    }
+    return realRequest(peer, message)
+  }
+  const realSend = (host as any).send.bind(host)
+  ;(host as any).send = (peer: any, message: any) => {
+    if (dropSendReply && message.type === 'response' && sendAttempts.some((a: any) => a.id === message.id)) {
+      dropSendReply = false
+      return
+    }
+    return realSend(peer, message)
+  }
+}
 await host.action({ action: 'projects', paths: [shared] })
 await host.action({ action: 'enable', enabled: true })
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms))
@@ -127,6 +169,13 @@ const server = createServer(async (req, res) => {
       stops = 0
       decisions = 0
       uncertain = false
+      sentMaterials.length = 0
+      sendAttempts.length = 0
+      chunkOffsets.length = 0
+      legacy = false
+      chunkDelay = 0
+      dropSendReply = false
+      dropSendRequest = false
       desktop.ctl.s.active = ''
       desktop.ctl.s.approvals = []
       desktop.ctl.s.turns = []
@@ -219,7 +268,14 @@ const server = createServer(async (req, res) => {
         },
       ]
       host!.observe(true)
-    } else if (route === '/uncertain') uncertain = true
+    } else if (materialQA && route === '/materials/slow') chunkDelay = 200
+    else if (materialQA && route === '/materials/normal') chunkDelay = 0
+    else if (materialQA && route === '/materials/drop-reply') dropSendReply = true
+    else if (materialQA && route === '/materials/drop-request') dropSendRequest = true
+    else if (materialQA && route === '/materials/legacy') { legacy = true; host!.observe(true) }
+    else if (materialQA && route === '/materials/modern') { legacy = false; host!.observe(true) }
+    else if (materialQA && route === '/materials/summary') result = { sentMaterials, sendAttempts, chunkOffsets, requests }
+    else if (route === '/uncertain') uncertain = true
     else if (route === '/summary')
       result = {
         requests,

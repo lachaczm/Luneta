@@ -51,8 +51,9 @@ async function nextBuild() {
   mkdirSync(cwd)
   mkdirSync(tools)
   mkdirSync(join(cwd, 'android'))
-  copyFileSync('android/version.json', join(cwd, 'android/version.json'))
-  for (const name of ['src', 'scripts', 'Instrukcja.html'])
+  for (const name of ['version.json', 'README.md'])
+    copyFileSync(join('android', name), join(cwd, 'android', name))
+  for (const name of ['src', 'scripts', 'Instrukcja.html', 'README.md', 'docs'])
     cpSync(resolve(name), join(cwd, name), { recursive: true })
   for (const name of [
     'codex-package.tar.gz',

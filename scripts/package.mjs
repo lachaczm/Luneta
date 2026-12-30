@@ -18,7 +18,16 @@ try {
     css.match(/(?:inter|jetbrains-mono)-(?:latin(?:-ext)?|cyrillic)-(?:wght|400)-normal-[A-Z0-9]+\.woff2/g),
   )
   if (fonts.size !== 6) throw new Error('Sprawdź listę fontów w dist/ui.css.')
-  for (const f of ['main.cjs', 'preload.cjs', 'ota-worker.cjs', 'ui.js', 'ui.css', 'index.html', 'icon.png', ...fonts]) {
+  for (const f of [
+    'main.cjs',
+    'preload.cjs',
+    'ota-worker.cjs',
+    'ui.js',
+    'ui.css',
+    'index.html',
+    'icon.png',
+    ...fonts,
+  ]) {
     copyFileSync(join('dist', f), join(dir, 'dist', f))
   }
   writeFileSync(join(dir, 'package.json'), JSON.stringify({ name, version, productName, main }))
@@ -55,6 +64,17 @@ try {
   })
   copyFileSync('dist/NOTICES.txt', join(target, 'NOTICES.txt'))
   writeFileSync(join(target, 'Instrukcja.html'), renderGuide(version))
+  copyFileSync('README.md', join(target, 'README.md'))
+  mkdirSync(join(target, 'android'), { recursive: true })
+  copyFileSync(join('android', 'README.md'), join(target, 'android', 'README.md'))
+  mkdirSync(join(target, 'docs'), { recursive: true })
+  for (const lang of ['en', 'ru'])
+    copyFileSync(join('docs', 'README.' + lang + '.md'), join(target, 'docs', 'README.' + lang + '.md'))
+  for (const lang of ['pl', 'en', 'ru']) {
+    const assets = join('docs', 'assets', lang)
+    mkdirSync(join(target, assets), { recursive: true })
+    copyFileSync(join(assets, 'agents.png'), join(target, assets, 'agents.png'))
+  }
   await bundleCli(join(target, 'resources', 'cli'))
   writeFileSync(
     'release/payload.json',

@@ -20,7 +20,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -51,14 +53,16 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.*
 
 class MainActivity : ComponentActivity() {
+    private lateinit var materialPicker: MaterialPicker
     private val repository
         get() = (application as LunetaApp).repository
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        materialPicker = MaterialPicker(this, repository)
         enableEdgeToEdge()
         notification(intent)
-        setContent { LunetaScreen(repository) }
+        setContent { LunetaScreen(repository, materialPicker.actions) }
     }
 
     override fun onStart() {
@@ -101,7 +105,7 @@ private val Palette =
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LunetaScreen(repo: RemoteRepository) {
+fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = null) {
     val state by repo.state.collectAsStateWithLifecycle()
     MaterialTheme(colorScheme = Palette) {
         var paste by remember { mutableStateOf(false) }
@@ -375,7 +379,7 @@ fun LunetaScreen(repo: RemoteRepository) {
                                         CircularProgressIndicator()
                                     }
                                 state.historyProject.isNotBlank() -> HistoryScreen(state, repo)
-                                chat != null -> ChatScreen(state, chat, repo, Modifier.weight(1f))
+                                chat != null -> ChatScreen(state, chat, repo, Modifier.weight(1f), materialActions)
                                 paired ->
                                     LazyColumn(
                                         contentPadding = PaddingValues(20.dp),
@@ -697,11 +701,15 @@ private fun ChatScreen(
     chat: JsonObject,
     repo: RemoteRepository,
     modifier: Modifier,
+    materialActions: MaterialActions?,
 ) {
     val tab = chat.s("tabId")
+    val target = DraftTarget(state.activeHost, tab)
+    val selectedMaterials = repo.draftMaterials(target)
+    val supportsMaterials = MaterialLimits.from(state.view) != null
     val active = chat.s("active").isNotBlank()
     val online = state.status == "connected" && chat.b("online")
-    var draft by rememberSaveable(tab) { mutableStateOf(repo.draft(tab)) }
+    var draft by rememberSaveable(target.key) { mutableStateOf(repo.draft(tab)) }
     val models = chat.rows("models")
     var model by
         rememberSaveable(tab) {
@@ -742,165 +750,157 @@ private fun ChatScreen(
         )
             list.scrollToItem(list.layoutInfo.totalItemsCount - 1)
     }
-    Column(modifier) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                chat.s("title").ifBlank { "Luneta" },
-                style = MaterialTheme.typography.titleSmall,
-                maxLines = 2,
-                modifier = Modifier.weight(1f),
-            )
-            if (active)
-                IconButton(onClick = repo::stop, enabled = online) {
-                    Icon(
-                        Icons.Outlined.StopCircle,
-                        t("stop"),
-                        tint = MaterialTheme.colorScheme.error,
-                    )
-                }
-        }
-        LazyColumn(
-            state = list,
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
-            item(key = "older") {
-                if (chat.b("older"))
-                    TextButton(onClick = repo::older, enabled = online) { Text(t("older")) }
-            }
-            if (messages.isEmpty())
-                item {
-                    Text(
-                        t("empty"),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(vertical = 40.dp),
-                    )
-                }
-            items(messages, key = { it.first }) { (_, message) ->
-                val user = message.s("who") == "user"
-                Column(
-                    Modifier.fillMaxWidth(),
-                    horizontalAlignment = if (user) Alignment.End else Alignment.Start,
-                ) {
-                    if (user)
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            shape = MaterialTheme.shapes.large,
-                            modifier = Modifier.widthIn(max = 340.dp),
-                        ) {
-                            SelectionContainer {
-                                Text(
-                                    message.s("text"),
-                                    modifier = Modifier.padding(14.dp),
-                                    lineHeight = 23.sp,
-                                )
-                            }
-                        }
-                    else {
-                        MarkdownText(message.s("text"))
-                        CopyButton(message.s("text"))
+    BoxWithConstraints(modifier) {
+        val composerHeight = maxHeight * 0.8f
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    chat.s("title").ifBlank { "Luneta" },
+                    style = MaterialTheme.typography.titleSmall,
+                    maxLines = 2,
+                    modifier = Modifier.weight(1f),
+                )
+                if (active)
+                    IconButton(onClick = repo::stop, enabled = online) {
+                        Icon(
+                            Icons.Outlined.StopCircle,
+                            t("stop"),
+                            tint = MaterialTheme.colorScheme.error,
+                        )
                     }
-                }
             }
-            val last = turns.lastOrNull()
-            val events = last?.rows("events") ?: emptyList()
-            if (events.isNotEmpty())
-                item(key = "events") {
-                    var expanded by remember { mutableStateOf(false) }
-                    OutlinedCard(Modifier.fillMaxWidth()) {
-                        TextButton(onClick = { expanded = !expanded }) {
-                            Icon(Icons.Outlined.Terminal, null, modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(7.dp))
-                            Text(t("details") + " (" + events.size + ")")
-                        }
-                        if (expanded)
-                            Column(
-                                Modifier.padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+            LazyColumn(
+                state = list,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                item(key = "older") {
+                    if (chat.b("older"))
+                        TextButton(onClick = repo::older, enabled = online) { Text(t("older")) }
+                }
+                if (messages.isEmpty())
+                    item {
+                        Text(
+                            t("empty"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(vertical = 40.dp),
+                        )
+                    }
+                items(messages, key = { it.first }) { (_, message) ->
+                    val user = message.s("who") == "user"
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        horizontalAlignment = if (user) Alignment.End else Alignment.Start,
+                    ) {
+                        if (user)
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                shape = MaterialTheme.shapes.large,
+                                modifier = Modifier.widthIn(max = 340.dp),
                             ) {
-                                events.takeLast(20).forEach { event ->
+                                SelectionContainer {
                                     Text(
-                                        event.s("title"),
-                                        fontSize = 13.sp,
-                                        fontWeight = FontWeight.SemiBold,
+                                        message.s("text"),
+                                        modifier = Modifier.padding(14.dp),
+                                        lineHeight = 23.sp,
                                     )
-                                    val output = event.s("output").ifBlank { event.s("detail") }
-                                    if (output.isNotBlank())
-                                        SelectionContainer {
-                                            Text(
-                                                output.take(16000),
-                                                fontFamily = FontFamily.Monospace,
-                                                fontSize = 11.sp,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
                                 }
                             }
+                        else {
+                            MarkdownText(message.s("text"))
+                            CopyButton(message.s("text"))
+                        }
                     }
                 }
-            items(chat.rows("approvals"), key = { "approval:" + it.s("key") }) { approval ->
-                ApprovalCard(approval, online) { allow, answers ->
-                    repo.decide(approval, allow, answers)
+                val last = turns.lastOrNull()
+                val events = last?.rows("events") ?: emptyList()
+                if (events.isNotEmpty())
+                    item(key = "events") {
+                        var expanded by remember { mutableStateOf(false) }
+                        OutlinedCard(Modifier.fillMaxWidth()) {
+                            TextButton(onClick = { expanded = !expanded }) {
+                                Icon(Icons.Outlined.Terminal, null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(7.dp))
+                                Text(t("details") + " (" + events.size + ")")
+                            }
+                            if (expanded)
+                                Column(
+                                    Modifier.padding(14.dp),
+                                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                                ) {
+                                    events.takeLast(20).forEach { event ->
+                                        Text(
+                                            event.s("title"),
+                                            fontSize = 13.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                        )
+                                        val output = event.s("output").ifBlank { event.s("detail") }
+                                        if (output.isNotBlank())
+                                            SelectionContainer {
+                                                Text(
+                                                    output.take(16000),
+                                                    fontFamily = FontFamily.Monospace,
+                                                    fontSize = 11.sp,
+                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                )
+                                            }
+                                    }
+                                }
+                        }
+                    }
+                items(chat.rows("approvals"), key = { "approval:" + it.s("key") }) { approval ->
+                    ApprovalCard(approval, online) { allow, answers ->
+                        repo.decide(approval, allow, answers)
+                    }
                 }
+                if (last?.s("error")?.isNotBlank() == true)
+                    item { Text(last.s("error"), color = MaterialTheme.colorScheme.error) }
             }
-            if (last?.s("error")?.isNotBlank() == true)
-                item { Text(last.s("error"), color = MaterialTheme.colorScheme.error) }
-        }
-        if (state.outbox.isNotEmpty())
-            Surface(color = MaterialTheme.colorScheme.secondaryContainer) {
-                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                    Text(t("uncertain"), fontSize = 12.sp)
-                    state.outbox.forEach { record ->
+            Column(Modifier.fillMaxWidth().heightIn(max = composerHeight).verticalScroll(rememberScrollState())) {
+                PendingMaterials(state, repo, online) { clearAttempt = it }
+                Surface(tonalElevation = 4.dp) {
+                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
                         Row {
-                            TextButton(
-                                onClick = { repo.checkRequest(record.s("id")) },
-                                enabled = online,
+                            Choice(t("model"), model, models.map { it.s("name") }, !active) { model = it }
+                            Choice(t("effort"), effort.ifBlank { efforts.first() }, efforts, !active) {
+                                effort = it
+                            }
+                        }
+                        MaterialComposer(state, target, repo, materialActions)
+                        OutlinedTextField(
+                            value = draft,
+                            onValueChange = {
+                                if (it.length <= 64000) {
+                                    draft = it
+                                    repo.saveDraft(tab, it)
+                                }
+                            },
+                            placeholder = { Text(t(if (active) "hint" else "message")) },
+                            minLines = 2,
+                            maxLines = 6,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                            if (selectedMaterials.isNotEmpty() && (active || !supportsMaterials))
+                                TextButton(onClick = { repo.send(draft, model, effort.ifBlank { efforts.first() }, active, textOnly = true) },
+                                    enabled = online && draft.isNotBlank() && state.outbox.isEmpty() && state.preparing == null) { Text(t("send_text_only"), fontSize = 12.sp) }
+                            Button(
+                                onClick = {
+                                    repo.send(draft, model, effort.ifBlank { efforts.first() }, active)
+                                },
+                                enabled = online && draft.isNotBlank() && state.outbox.isEmpty() && state.preparing == null &&
+                                    (selectedMaterials.isEmpty() || (supportsMaterials && !active)),
+                                modifier = Modifier.padding(top = 8.dp),
                             ) {
-                                Text(t("check"), fontSize = 11.sp)
-                            }
-                            TextButton(onClick = { clearAttempt = record.s("id") }) {
-                                Text(t("clear_attempt"), fontSize = 11.sp)
+                                Icon(Icons.Outlined.Send, null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(t(if (active) "steer" else "send"))
                             }
                         }
-                    }
-                }
-            }
-        Surface(tonalElevation = 4.dp) {
-            Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Row {
-                    Choice(t("model"), model, models.map { it.s("name") }, !active) { model = it }
-                    Choice(t("effort"), effort.ifBlank { efforts.first() }, efforts, !active) {
-                        effort = it
-                    }
-                }
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = {
-                        if (it.length <= 64000) {
-                            draft = it
-                            repo.saveDraft(tab, it)
-                        }
-                    },
-                    placeholder = { Text(t(if (active) "hint" else "message")) },
-                    minLines = 2,
-                    maxLines = 6,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    Button(
-                        onClick = {
-                            repo.send(draft, model, effort.ifBlank { efforts.first() }, active)
-                        },
-                        enabled = online && draft.isNotBlank() && state.outbox.isEmpty(),
-                        modifier = Modifier.padding(top = 8.dp),
-                    ) {
-                        Icon(Icons.Outlined.Send, null, modifier = Modifier.size(17.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text(t(if (active) "steer" else "send"))
                     }
                 }
             }

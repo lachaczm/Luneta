@@ -1,4 +1,4 @@
-# Luneta 2.5.0
+# Luneta 2.6.0
 
 [Polski](../README.md) · **English** · [Русский](README.ru.md)
 
@@ -24,18 +24,29 @@ A desktop interface for Codex CLI on **Windows 11 x64** in Polish, English and R
 - **Ctrl + Q** opens the queue. Reorder tasks or pause execution.
 - **New content** jumps to the rest of an answer when you’re reading earlier messages. Export loaded messages as Markdown. If the conversation is incomplete, load more or confirm a partial export.
 
-## Luneta Android 1.0.0
+## Photos and files from your phone
 
-A phone running Android 8 or later connects over the internet to your powered-on computer. Luneta Windows 2.5.0 and your own Codex CLI run tasks on the PC.
+Windows 2.6.0 accepts gallery photos, camera photos and files from Luneta Android 1.1.0. Android 1.0.0 remains compatible for text chat, and Android 1.1.0 keeps text chat working with Windows 2.5.0.
 
-1. Install the signed Luneta-Android-1.0.0.apk from the same GitHub release. Android may ask you to allow installation from your browser.
+- PNG, JPEG and WebP images: up to 10 MiB. Other files of any format: up to 20 MiB. A message accepts up to 6 materials and 32 MiB total, together with a task description. Images require an image-capable model.
+- The phone previews selected materials locally; the PC conversation shows their names and kinds. Luneta never automatically opens or executes uploaded files.
+- Encrypted chunks allow the client to resume from the confirmed offset after a disconnect or host restart, for 24 hours from the start. Check the status of an uncertain task delivery; it is never automatically resent.
+- Pending materials are encrypted under your Windows account. Sending a task creates an ordinary project file at `.luneta/attachments/<id>/<name>` in the correct project. That copy remains with the task, and the model provider receives the attachments with your request.
+- Changing projects or conversations never retargets an existing transfer. Removing project access blocks further operations; revoking a phone removes its staged materials.
+
+## Luneta Android 1.1.0
+
+A phone running Android 8 or later connects over the internet to your powered-on computer. Luneta and your own Codex CLI run tasks on the PC. Text requires Windows 2.5.0 or later; photos and files require Windows 2.6.0 or later.
+
+1. Install the signed Luneta-Android-1.1.0.apk from the supplied package. Android may ask you to allow installation from your browser. Install the update yourself, keeping the existing app and data.
 2. On the PC open Settings → Remote access, select projects and enable the connection. Choose Add phone.
 3. Choose a language on Android, scan the QR code or paste the pairing code. Confirm the device in Luneta on the PC within five minutes.
 4. Allow notifications to receive task completion and approval alerts. Chat also works if you deny notification permission.
+5. In a conversation, choose **Add attachment**, then the gallery, camera or files. Tap an attachment to preview it; the cross removes it from the draft. Add a task description and send. Progress, cancellation and resume stay with the selected conversation. Text and attachments remain until delivery is confirmed. The [full Android guide](../android/README.md) also covers errors, limits and checking uncertain delivery.
 
 Android supports chat, history, shared projects, models and reasoning effort, steering, stopping and approvals. Phone drafts are separate from PC drafts. If delivery is unconfirmed after a connection loss, check its status; the app does not automatically send it again.
 
-The PC and Luneta must remain running and online. Switching CLI profiles on the PC suspends phone access to the previous profile. Revoke a phone in Remote access settings. Chat content is encrypted between the phone and PC; provider keys stay on the PC. The relay handles connections and notification tokens. Android 1.0 does not include the queue, agent map or file uploads.
+The PC and Luneta must remain running and online. Switching CLI profiles on the PC suspends phone access to the previous profile. Revoke a phone in Remote access settings. Chat content is encrypted between the phone and PC; provider keys stay on the PC. The relay handles connections and notification tokens. Android 1.1 does not include the queue or agent map.
 
 ## Updates and data
 

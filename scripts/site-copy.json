@@ -418,5 +418,9 @@
   "Parowanie i instrukcja Androida": [
     "Pairing and Android guide",
     "Сопряжение и руководство Android"
+  ],
+  "Android 1.1.0 dodaje zdjęcia z galerii i aparatu oraz pliki, z podglądem i wznawianiem przesyłania. Materiały wymagają Windows 2.6.0; z Windows 2.5.0 działa czat tekstowy.": [
+    "Android 1.1.0 adds gallery and camera photos and files, with previews and resumable uploads. Attachments require Windows 2.6.0; text chat works with Windows 2.5.0.",
+    "Android 1.1.0 добавляет фотографии из галереи и с камеры и файлы, с просмотром и продолжением передачи. Для вложений нужна Windows 2.6.0; с Windows 2.5.0 работает текстовый чат."
   ]
 }

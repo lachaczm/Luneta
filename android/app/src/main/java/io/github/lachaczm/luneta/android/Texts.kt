@@ -1,7 +1,11 @@
 package io.github.lachaczm.luneta.android
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 object Texts {
-    var language = "pl"
+    var language by mutableStateOf("pl")
     private val entries =
         mapOf(
             "subtitle" to
@@ -71,6 +75,37 @@ object Texts {
                     "Указание для текущей задачи",
                 ),
             "send" to listOf("Wyślij", "Send", "Отправить"),
+            "add_material" to listOf("Dodaj materiał", "Add attachment", "Добавить вложение"),
+            "gallery" to listOf("Zdjęcia z galerii", "Photos from gallery", "Фото из галереи"),
+            "camera" to listOf("Zrób zdjęcie", "Take a photo", "Сделать фото"),
+            "files" to listOf("Wybierz pliki", "Choose files", "Выбрать файлы"),
+            "preview" to listOf("Podgląd materiału", "Preview attachment", "Просмотр вложения"),
+            "close" to listOf("Zamknij", "Close", "Закрыть"),
+            "preview_unavailable" to listOf("Podgląd zdjęcia jest niedostępny", "Photo preview is unavailable", "Предпросмотр фото недоступен"),
+            "remove_material" to listOf("Usuń materiał", "Remove attachment", "Удалить вложение"),
+            "material_missing_short" to listOf("Brak lokalnej kopii", "Local copy is missing", "Нет локальной копии"),
+            "material_importing" to listOf("Zapisywanie materiałów…", "Saving attachments…", "Сохранение вложений…"),
+            "material_uploading" to listOf("Przesyłanie materiałów na komputer…", "Uploading attachments to your computer…", "Передача вложений на компьютер…"),
+            "material_paused" to listOf("Przesyłanie wstrzymane. Szkic i materiały są zapisane.", "Upload paused. Your draft and attachments are saved.", "Передача приостановлена. Черновик и вложения сохранены."),
+            "material_cancelling" to listOf("Anulowanie przesyłania. Połącz się, aby dokończyć. Szkic jest zapisany.", "Cancelling upload. Reconnect to finish. Your draft is saved.", "Отмена передачи. Подключитесь для завершения. Черновик сохранён."),
+            "resume_upload" to listOf("Wznów przesyłanie", "Resume upload", "Продолжить передачу"),
+            "retry_same_send" to listOf("Ponów tę samą wysyłkę", "Retry the same send", "Повторить эту отправку"),
+            "cancel_upload" to listOf("Anuluj przesyłanie", "Cancel upload", "Отменить передачу"),
+            "send_text_only" to listOf("Wyślij tylko tekst", "Send text only", "Отправить только текст"),
+            "MATERIAL_UPDATE" to listOf("Zdjęcia i pliki wymagają Lunety 2.6 lub nowszej na komputerze. Czat tekstowy działa.", "Photos and files require Luneta 2.6 or later on your computer. Text chat is available.", "Для фото и файлов нужна Luneta 2.6 или новее на компьютере. Текстовый чат доступен."),
+            "MATERIAL_COUNT" to listOf("Do jednej wiadomości możesz dodać najwyżej 6 materiałów. Pozostałe zachowano.", "You can attach up to 6 items to a message. Existing attachments are saved.", "К сообщению можно добавить до 6 вложений. Остальные сохранены."),
+            "MATERIAL_SIZE" to listOf("Materiał jest za duży. Limit zdjęcia to 10 MiB, a innego pliku 20 MiB.", "This attachment is too large. Photos can be up to 10 MiB and other files up to 20 MiB.", "Вложение слишком большое. Лимит фото — 10 МиБ, другого файла — 20 МиБ."),
+            "MATERIAL_TOTAL" to listOf("Materiały jednej wiadomości mogą zajmować łącznie do 32 MiB.", "Attachments in one message can total up to 32 MiB.", "Общий размер вложений сообщения не должен превышать 32 МиБ."),
+            "MATERIAL_EMPTY" to listOf("Wybrany plik jest pusty. Wybierz inny materiał.", "The selected file is empty. Choose another attachment.", "Выбранный файл пуст. Выберите другое вложение."),
+            "MATERIAL_TYPE" to listOf("Nie można przygotować tego zdjęcia. Wybierz PNG, JPEG lub WebP.", "This photo could not be prepared. Choose PNG, JPEG or WebP.", "Не удалось подготовить фото. Выберите PNG, JPEG или WebP."),
+            "MATERIAL_READ" to listOf("Nie można odczytać materiału. Sprawdź plik i wybierz go ponownie. Zapisane materiały zachowano.", "This attachment could not be read. Check the file and select it again. Saved attachments are preserved.", "Не удалось прочитать вложение. Проверьте файл и выберите его снова. Сохранённые вложения не потеряны."),
+            "MATERIAL_MISSING" to listOf("Brakuje lokalnej kopii materiału. Szkic zachowano. Usuń ten materiał i wybierz go ponownie.", "A local attachment copy is missing. Your draft is saved. Remove that attachment and select it again.", "Локальная копия вложения отсутствует. Черновик сохранён. Удалите вложение и выберите его снова."),
+            "MATERIAL_PICKER" to listOf("Nie można otworzyć wyboru materiałów lub aparatu. Sprawdź, czy odpowiednia aplikacja jest dostępna.", "The picker or camera could not be opened. Check that a suitable app is available.", "Не удалось открыть выбор файлов или камеру. Проверьте наличие подходящего приложения."),
+            "CAMERA_DENIED" to listOf("Aparat wymaga uprawnienia. Możesz nadal wybrać zdjęcie z galerii lub plik.", "Camera permission is required. You can still choose a gallery photo or file.", "Для камеры нужно разрешение. Можно выбрать фото из галереи или файл."),
+            "MATERIAL_REPLY" to listOf("Komputer zwrócił nieprawidłowe potwierdzenie materiału. Szkic zachowano; połącz się ponownie.", "The computer returned an invalid attachment receipt. Your draft is saved; reconnect.", "Компьютер вернул неверное подтверждение вложения. Черновик сохранён; подключитесь снова."),
+            "MATERIAL_STEER" to listOf("Wskazówka do trwającego zadania może zawierać tylko tekst. Materiały zachowano na kolejną wiadomość.", "Guidance for a running task supports text only. Attachments are saved for the next message.", "Указание для текущей задачи может содержать только текст. Вложения сохранены для следующего сообщения."),
+            "MATERIAL_CANCELLED" to listOf("Przesyłanie anulowano. Tekst i materiały pozostają w szkicu.", "Upload cancelled. Text and attachments remain in your draft.", "Передача отменена. Текст и вложения остаются в черновике."),
+            "INCOMPATIBLE" to listOf("Wybrany model lub komputer nie obsługuje tych materiałów. Wybierz model obsługujący obrazy. Szkic zachowano.", "The selected model or computer does not support these attachments. Choose a model with image support. Your draft is saved.", "Выбранная модель или компьютер не поддерживает эти вложения. Выберите модель с поддержкой изображений. Черновик сохранён."),
             "steer" to listOf("Wyślij wskazówkę", "Send guidance", "Отправить указание"),
             "stop" to listOf("Zatrzymaj zadanie", "Stop task", "Остановить задачу"),
             "model" to listOf("Model", "Model", "Модель"),

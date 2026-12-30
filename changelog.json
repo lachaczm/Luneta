@@ -1,5 +1,48 @@
 [
   {
+    "version": "2.6.0",
+    "date": "2026-12-30",
+    "name": "Materiały z telefonu",
+    "added": [
+      "Host Windows przyjmuje zdjęcia PNG, JPEG i WebP do 10 MiB oraz inne pliki do 20 MiB od klienta Android obsługującego rozszerzenie załączników 1. Do zadania można dołączyć 6 materiałów, razem do 32 MiB.",
+      "Szyfrowany transfer w porcjach można wznowić po rozłączeniu lub restarcie hosta przez 24 godziny. Materiały trafiają do właściwego projektu, karty i rozmowy; w historii widoczne są ich nazwy.",
+      "Android 1.0.0 zachowuje zgodność czatu tekstowego. Wysyłanie materiałów wymaga nowszego klienta Android."
+    ],
+    "fixed": [
+      "Powtórzenie potwierdzonego żądania nie tworzy kolejnego zadania również wtedy, gdy poprzednie zadanie nadal trwa. Niepewne wysyłki pozostają zablokowane przed automatycznym powtórzeniem.",
+      "Dostęp do projektu i rozmowy jest ponownie sprawdzany bezpośrednio przed uruchomieniem zadania. Przesłane pliki nie są automatycznie otwierane ani uruchamiane."
+    ],
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "Materials from your phone",
+        "added": [
+          "The Windows host accepts PNG, JPEG and WebP images up to 10 MiB and other files up to 20 MiB from Android clients supporting attachments extension 1. Each task accepts up to 6 materials and 32 MiB total.",
+          "Encrypted chunk transfers can resume after disconnects or host restarts for 24 hours. Materials stay with the correct project, tab and conversation; history shows their original names.",
+          "Android 1.0.0 remains compatible for text chat. Uploads require a newer Android client."
+        ],
+        "fixed": [
+          "Repeating a confirmed request never creates another task, including while the original task is still running. Uncertain deliveries stay protected against automatic retries.",
+          "Project and conversation access is rechecked immediately before task dispatch. Uploaded files are never opened or executed automatically."
+        ],
+        "removed": []
+      },
+      "ru": {
+        "name": "Материалы с телефона",
+        "added": [
+          "Хост Windows принимает изображения PNG, JPEG и WebP до 10 МиБ и другие файлы до 20 МиБ от клиентов Android с поддержкой расширения вложений 1. К задаче можно добавить до 6 материалов общим размером 32 МиБ.",
+          "Передачу зашифрованными порциями можно продолжить после разрыва связи или перезапуска хоста в течение 24 часов. Материалы привязаны к нужному проекту, вкладке и разговору; в истории видны исходные имена.",
+          "Android 1.0.0 остаётся совместимым для текстового чата. Для отправки файлов нужен более новый клиент Android."
+        ],
+        "fixed": [
+          "Повтор подтверждённого запроса не создаёт новую задачу, даже если исходная задача ещё выполняется. Отправки с неопределённым результатом защищены от автоматического повтора.",
+          "Доступ к проекту и разговору проверяется повторно непосредственно перед запуском задачи. Полученные файлы не открываются и не запускаются автоматически."
+        ],
+        "removed": []
+      }
+    }
+  },
+  {
     "version": "2.5.0",
     "date": "2026-12-29",
     "name": "Luneta na Androidzie",

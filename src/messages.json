@@ -3414,5 +3414,13 @@
   "Nie znaleziono urządzenia.": [
     "Device not found.",
     "Устройство не найдено."
+  ],
+  "Nie udało się usunąć wygasłych materiałów telefonu.": [
+    "Could not remove expired phone materials.",
+    "Не удалось удалить просроченные материалы телефона."
+  ],
+  "Zadanie przyjęto. Nie udało się usunąć tymczasowych materiałów telefonu.": [
+    "Task accepted. Could not remove temporary phone materials.",
+    "Задача принята. Не удалось удалить временные материалы телефона."
   ]
 }

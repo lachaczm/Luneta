@@ -2,6 +2,32 @@
 import type { Approval, Model, Turn } from './shared.ts'
 export const remoteProtocol = 1 as const
 export const remoteFrameLimit = 1024 * 1024
+export const remoteAttachmentLimits = {
+  version: 1,
+  maxImageBytes: 10 * 1024 * 1024,
+  maxFileBytes: 20 * 1024 * 1024,
+  maxMessageBytes: 32 * 1024 * 1024,
+  maxAttachments: 6,
+  chunkBytes: 192 * 1024,
+  maxChunks: 512,
+  deviceBytes: 128 * 1024 * 1024,
+  hostBytes: 512 * 1024 * 1024,
+  deviceUploads: 24,
+  hostUploads: 96,
+  ttlMs: 24 * 60 * 60 * 1000,
+  imageMimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
+} as const
+export type RemoteAttachment = {
+  id: string
+  name: string
+  mime: string
+  kind: 'image' | 'file'
+  size: number
+  received: number
+  state: 'uploading' | 'ready' | 'submitted'
+  expiresAt: number
+  requestId?: string
+}
 export type RemotePairing = {
   v: 1
   relay: string
@@ -33,6 +59,7 @@ export type RemoteView = {
   full?: boolean
   turnIds?: string[]
   paired: boolean
+  capabilities?: { attachments: typeof remoteAttachmentLimits }
   host: { name: string; version: string; profileId: string; profileName: string }
   projects: RemoteProject[]
   tabs: RemoteTab[]
@@ -48,6 +75,11 @@ export type RemoteMethod =
   | 'fresh'
   | 'older'
   | 'send'
+  | 'attachment.begin'
+  | 'attachment.chunk'
+  | 'attachment.status'
+  | 'attachment.finish'
+  | 'attachment.cancel'
   | 'steer'
   | 'stop'
   | 'decide'

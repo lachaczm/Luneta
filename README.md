@@ -1,4 +1,4 @@
-# Luneta 2.5.0
+# Luneta 2.6.0
 
 **Polski** · [English](docs/README.en.md) · [Русский](docs/README.ru.md)
 
@@ -24,18 +24,29 @@ Interfejs Codex CLI na **Windows 11 x64** po polsku, angielsku i rosyjsku. W jed
 - **Ctrl + Q** otwiera kolejkę, w której możesz zmienić kolejność zadań lub wstrzymać ich wykonywanie.
 - Gdy czytasz wcześniejsze wiadomości, przycisk **Nowa treść** pozwala przejść do dalszej części odpowiedzi. Wczytaną część rozmowy możesz zapisać w pliku Markdown. Jeśli są starsze wiadomości, możesz je doładować lub potwierdzić eksport częściowy.
 
-## Luneta Android 1.0.0
+## Zdjęcia i pliki z telefonu
 
-Telefon z Androidem 8 lub nowszym łączy się przez internet z Twoim włączonym komputerem. Luneta Windows 2.5.0 i własny Codex CLI wykonują zadania na PC.
+Windows 2.6.0 przyjmuje zdjęcia z galerii i aparatu oraz pliki z Lunety Android 1.1.0. Android 1.0.0 nadal działa jako klient tekstowy, a Android 1.1.0 zachowuje czat tekstowy z Windows 2.5.0.
 
-1. Zainstaluj podpisany plik Luneta-Android-1.0.0.apk z tego samego wydania na GitHubie. Android może wymagać zgody na instalację z przeglądarki.
+- Zdjęcia PNG, JPEG i WebP: do 10 MiB. Pozostałe pliki dowolnego formatu: do 20 MiB. Do wiadomości dołączysz maksymalnie 6 materiałów o łącznej wielkości 32 MiB; dodaj też opis zadania. Obrazy wymagają modelu z obsługą obrazu.
+- Telefon pokazuje lokalny podgląd wybranych materiałów, a rozmowa na PC ich nazwy i rodzaje. Luneta nie otwiera ani nie uruchamia przesłanych plików automatycznie.
+- Transfer odbywa się w szyfrowanych porcjach. Po rozłączeniu lub restarcie hosta klient może wznowić go od potwierdzonego miejsca przez 24 godziny od rozpoczęcia. Niepewna wysyłka zadania wymaga sprawdzenia statusu; nie jest ponawiana automatycznie.
+- Materiały oczekujące na wysłanie są szyfrowane na koncie Windows. Przy wysłaniu zadania kopia trafia do `.luneta/attachments/<identyfikator>/<nazwa>` we właściwym projekcie i pozostaje zwykłym plikiem projektu. Dostawca modelu otrzymuje załączniki wraz z zadaniem.
+- Przełączenie projektu lub rozmowy nie przenosi rozpoczętego transferu. Cofnięcie udostępnienia blokuje dostęp, a odwołanie telefonu usuwa jego tymczasowe materiały.
+
+## Luneta Android 1.1.0
+
+Telefon z Androidem 8 lub nowszym łączy się przez internet z Twoim włączonym komputerem. Luneta i własny Codex CLI wykonują zadania na PC. Tekst wymaga Windows 2.5.0 lub nowszego, a zdjęcia i pliki — Windows 2.6.0 lub nowszego.
+
+1. Zainstaluj podpisany plik Luneta-Android-1.1.0.apk z otrzymanego pakietu. Android może wymagać zgody na instalację z przeglądarki. Aktualizację instaluje użytkownik, zachowując dotychczasową aplikację i dane.
 2. Na komputerze otwórz Ustawienia → Dostęp zdalny, zaznacz projekty i włącz połączenie. Wybierz Dodaj telefon.
 3. W aplikacji Android wybierz język, zeskanuj kod QR lub wklej kod parowania. Potwierdź urządzenie w Lunecie na komputerze w ciągu pięciu minut.
 4. Zezwól na powiadomienia, aby otrzymywać informacje o zakończonej odpowiedzi i oczekującej zgodzie. Dostęp do czatu działa również po odmowie powiadomień.
+5. W rozmowie wybierz **Dodaj materiał**, następnie galerię, aparat lub pliki. Dotknij materiału, aby go obejrzeć; krzyżyk usuwa go ze szkicu. Dodaj opis zadania i wyślij. Postęp, anulowanie i wznowienie dotyczą wybranej rozmowy. Tekst i materiały pozostają do potwierdzenia wysyłki. [Pełna instrukcja Androida](android/README.md) opisuje też błędy, limity i sprawdzanie niepewnej wysyłki.
 
 Android obsługuje rozmowy, historię, udostępnione projekty, modele i poziom rozumowania, wskazówki, zatrzymywanie oraz zgody. Szkice telefonu są osobne od szkiców na PC. Po utracie połączenia wiadomość o niepotwierdzonym wysłaniu wymaga sprawdzenia statusu; aplikacja nie wysyła jej ponownie automatycznie.
 
-Komputer i Luneta muszą działać oraz mieć internet. Przełączenie profilu CLI na PC zawiesza dostęp telefonu do poprzedniego profilu. Telefon można odwołać w ustawieniach dostępu zdalnego. Treść rozmów jest szyfrowana pomiędzy telefonem a PC; klucze dostawcy pozostają na PC. Przekaźnik obsługuje połączenia oraz tokeny powiadomień. Android 1.0 nie obejmuje kolejki, mapy agentów ani wysyłania plików.
+Komputer i Luneta muszą działać oraz mieć internet. Przełączenie profilu CLI na PC zawiesza dostęp telefonu do poprzedniego profilu. Telefon można odwołać w ustawieniach dostępu zdalnego. Treść rozmów jest szyfrowana pomiędzy telefonem a PC; klucze dostawcy pozostają na PC. Przekaźnik obsługuje połączenia oraz tokeny powiadomień. Android 1.1 nie obejmuje kolejki ani mapy agentów.
 
 ## Aktualizacje i dane
 

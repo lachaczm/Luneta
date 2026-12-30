@@ -129,6 +129,23 @@ async function setup(t: TestContext) {
   return { w, rpc, advance, first: w.snapshot.tabId }
 }
 
+test('remote authorization is rechecked after thread creation before turn dispatch', async (t) => {
+  const { w, rpc, first } = await setup(t)
+  let allowed = true
+  rpc.onThreadStart = async () => {
+    allowed = false
+  }
+  w.setDraft(first, draft('local draft'))
+  await assert.rejects(
+    w.send(first, draft('phone draft'), true, () => {
+      if (!allowed) throw Error('FORBIDDEN')
+    }),
+    /FORBIDDEN/,
+  )
+  assert.equal(rpc.args('thread/start').length, 1)
+  assert.equal(rpc.args('turn/start').length, 0)
+  assert.equal(w.current.s.draft.text, 'local draft')
+})
 test('tabs keep independent drafts, avoid accidental replacement and protect unfinished work', async (t) => {
   const { w, first } = await setup(t)
   w.setDraft(first, draft('pierwsza'))

@@ -7,6 +7,8 @@ import { randomUUID } from 'node:crypto'
 import { createRemoteCipher } from '../remote-crypto.ts'
 import { remoteRelay } from '../remote-config.ts'
 import { RemoteStore, secretToken, digest, type RemoteDevice, type SecretStorage } from './remote-store.ts'
+import { RemoteUploads, type UploadScope } from './remote-uploads.ts'
+import { remoteAttachmentLimits } from '../remote-protocol.ts'
 import type { Workspace } from './workspace.ts'
 import { Controller, sources } from './controller.ts'
 import { version } from '../shared.ts'
@@ -33,6 +35,7 @@ type Peer = {
   serial: Promise<void>
   history: Map<string, Controller>
   requestTimes: number[]
+  chunkTimes: number[]
 }
 type Options = {
   root: string
@@ -60,12 +63,14 @@ const text = (value: unknown, max = 100000) => {
 }
 export class RemoteHost {
   readonly store: RemoteStore
+  readonly uploads: RemoteUploads
   private socket?: WebSocket
   private peers = new Map<string, Peer>()
   private stateTimer?: ReturnType<typeof setTimeout>
   private retryTimer?: ReturnType<typeof setTimeout>
   private heartbeat?: ReturnType<typeof setInterval>
   private expiry?: ReturnType<typeof setInterval>
+  private uploadExpiry: ReturnType<typeof setInterval>
   private pump?: ReturnType<typeof setInterval>
   private output: string[] = []
   private outputBytes = 0
@@ -80,6 +85,17 @@ export class RemoteHost {
   constructor(options: Options) {
     this.options = options
     this.store = new RemoteStore(join(options.root, 'remote.bin'), options.storage)
+    this.uploads = new RemoteUploads(join(options.root, 'remote-uploads'), options.storage)
+    const expireUploads = () => {
+      try {
+        this.uploads.expire()
+      } catch {
+        this.error = 'Nie udało się usunąć wygasłych materiałów telefonu.'
+      }
+    }
+    expireUploads()
+    this.uploadExpiry = setInterval(expireUploads, 60000)
+    this.uploadExpiry.unref()
     this.endpoint = options.relay ?? process.env.LUNETA_RELAY_URL ?? remoteRelay
     if (this.endpoint) {
       const u = new URL(this.endpoint)
@@ -224,6 +240,11 @@ export class RemoteHost {
     this.peers.delete(id)
     this.store.data.devices = this.store.data.devices.filter((d) => d.id !== id)
     this.store.save()
+    try {
+      this.uploads.revoke(id)
+    } catch {
+      this.error = 'Nie udało się usunąć wygasłych materiałów telefonu.'
+    }
   }
   private register(d: RemoteDevice) {
     this.relay({
@@ -327,6 +348,7 @@ export class RemoteHost {
   }
   stop() {
     this.stopped = true
+    clearInterval(this.uploadExpiry)
     clearTimeout(this.stateTimer)
     this.stateTimer = undefined
     this.disconnect()
@@ -361,6 +383,7 @@ export class RemoteHost {
         serial: Promise.resolve(),
         history: new Map(),
         requestTimes: [],
+        chunkTimes: [],
       }
       this.peers.set(id, peer)
       peer.cipher = await createRemoteCipher({
@@ -436,7 +459,17 @@ export class RemoteHost {
       status: t.status,
       start: t.start,
       ...(t.end ? { end: t.end } : {}),
-      messages: t.messages.map(({ attachments, ...m }) => m),
+      messages: t.messages.map(({ attachments, ...m }) => ({
+        ...m,
+        ...(attachments?.length
+          ? {
+              attachments: attachments.map(({ name, kind }) => ({
+                name: basename(name.replaceAll('\\', '/')),
+                kind,
+              })),
+            }
+          : {}),
+      })),
       events: t.events.map(({ files, ...e }) => ({
         ...e,
         ...(files
@@ -468,6 +501,7 @@ export class RemoteHost {
       full,
       turnIds: turns.map((t) => t.id),
       paired: peer.device.approved,
+      ...(peer.device.approved ? { capabilities: { attachments: remoteAttachmentLimits } } : {}),
       host: {
         name: hostname(),
         version,
@@ -553,6 +587,7 @@ export class RemoteHost {
                     UNCERTAIN: 'Sprawdź rozmowę przed ponownym wysłaniem. Wynik żądania jest niepewny.',
                     BUSY: 'Inne zadanie już trwa.',
                     BAD_REQUEST: 'Nieprawidłowe żądanie.',
+                    INCOMPATIBLE: 'Wybrany model nie obsługuje obrazów.',
                   } as Record<string, string>
                 )[String(value)] || 'Nie można wykonać operacji. Odśwież rozmowę.',
             },
@@ -560,9 +595,10 @@ export class RemoteHost {
     try {
       const params = request.params || {}
       if (!params || typeof params !== 'object' || Array.isArray(params)) throw Error('BAD_REQUEST')
-      peer.requestTimes = peer.requestTimes.filter((t) => t > Date.now() - 60000)
-      if (peer.requestTimes.length >= 120) throw Error('BUSY')
-      peer.requestTimes.push(Date.now())
+      const times = request.method === 'attachment.chunk' ? 'chunkTimes' : 'requestTimes'
+      peer[times] = peer[times].filter((t) => t > Date.now() - 60000)
+      if (peer[times].length >= (times === 'chunkTimes' ? 1200 : 120)) throw Error('BUSY')
+      peer[times].push(Date.now())
       if (!peer.device.approved) {
         if (peer.device.expiresAt < Date.now()) throw Error('NOT_PAIRED')
         if (request.method !== 'state') throw Error('NOT_PAIRED')
@@ -572,6 +608,16 @@ export class RemoteHost {
         return
       }
       peer.verified = true
+      const authorize = () => {
+        if (
+          !this.store.data.enabled ||
+          !this.store.data.devices.some((d) => d === peer.device && d.approved)
+        )
+          throw Error('NOT_PAIRED')
+        if (this.profile().id !== peer.device.profileId || this.peers.get(peer.device.id) !== peer)
+          throw Error('OFFLINE')
+      }
+      authorize()
       const profile = this.profile()
       if (profile.id !== peer.device.profileId) throw Error('OFFLINE')
       const w = this.options.workspace(),
@@ -582,11 +628,24 @@ export class RemoteHost {
         return p
       }
       const page = () => {
+        authorize()
         const p = w.pages.find((p) => p.ctl.s.tabId === params.tabId)
-        if (!p || !allowed.some((a) => a.key === canonicalProject(p.ctl.s.project)))
+        if (!p || !this.allowed(peer.device).some((a) => a.key === canonicalProject(p.ctl.s.project)))
           throw Error('FORBIDDEN')
         return p
       }
+      const scope = (): UploadScope => {
+        const p = page().ctl.s
+        return {
+          deviceId: peer.device.id,
+          profileId: profile.id,
+          tabId: p.tabId,
+          project: canonicalProject(p.project),
+          thread: p.thread,
+        }
+      }
+      let sendInput:
+        { text: string; model: string; effort: string; ids: string[]; scope: UploadScope } | undefined
       if (request.method === 'request.status') {
         const prior = this.store.data.ledger[peer.device.id + ':' + text(params.requestId, 40)]
         this.send(
@@ -603,16 +662,32 @@ export class RemoteHost {
       if (mutations.has(request.method)) {
         if (['send', 'steer', 'stop', 'decide'].includes(request.method)) page()
         else project()
-        if (request.method === 'send' && (w.running || w.global.action || (w.queue.length && !w.paused)))
-          throw Error('BUSY')
-        const prior = this.store.begin(peer.device.id, request.id, JSON.stringify(request))
+        const body = JSON.stringify(request),
+          prior = this.store.data.ledger[peer.device.id + ':' + request.id]
         if (prior) {
+          if (prior.digest !== digest(body)) throw Error('STALE')
           this.send(
             peer,
             prior.state === 'done' ? (prior.response as RemoteResponse) : response(false, 'UNCERTAIN'),
           )
           return
         }
+        if (request.method === 'send') {
+          if (w.running || w.global.action || (w.queue.length && !w.paused)) throw Error('BUSY')
+          const s = scope(),
+            value = text(params.text, 64000),
+            model = text(params.model, 200),
+            effort = text(params.effort, 40)
+          if (!value.trim()) throw Error('BAD_REQUEST')
+          const attachments = this.uploads.ready(s, params.attachmentIds)
+          const selected = model || page().ctl.s.model
+          const choice =
+            w.global.models.find((m) => m.name === selected) ||
+            (!selected ? w.global.models.find((m) => m.default) : undefined)
+          if (attachments.some((a) => a.kind === 'image') && !choice?.images) throw Error('INCOMPATIBLE')
+          sendInput = { text: value, model, effort, ids: attachments.map((a) => a.id), scope: s }
+        }
+        this.store.begin(peer.device.id, request.id, body)
         began = true
       }
       this.options.begin()
@@ -662,14 +737,36 @@ export class RemoteHost {
           if (p.ctl.s.turns.length <= peer.turnWindow) await p.ctl.run('older', () => p.ctl.older())
           peer.turnWindow = Math.min(peer.turnWindow + 20, 200)
           result = this.view(peer)
+        } else if (request.method.startsWith('attachment.')) {
+          const s = scope(),
+            id = text(params.uploadId, 40)
+          if (request.method === 'attachment.begin') result = { attachment: this.uploads.begin(s, params) }
+          else if (request.method === 'attachment.chunk')
+            result = { attachment: this.uploads.chunk(s, id, params.offset, params.data) }
+          else if (request.method === 'attachment.status')
+            result = { attachment: this.uploads.status(s, id) }
+          else if (request.method === 'attachment.finish')
+            result = { attachment: this.uploads.finish(s, id) }
+          else if (request.method === 'attachment.cancel') result = this.uploads.cancel(s, id)
+          else throw Error('BAD_REQUEST')
         } else if (request.method === 'send') {
           const p = page(),
-            value = text(params.text, 64000)
-          if (!value.trim()) throw Error('BAD_REQUEST')
+            input = sendInput!
+          const attachments = this.uploads.materialize(input.scope, input.ids, request.id, w.assets)
           await w.send(
             p.ctl.s.tabId,
-            { text: value, model: text(params.model, 200), effort: text(params.effort, 40) },
+            { text: input.text, model: input.model, effort: input.effort, attachments },
             true,
+            () => {
+              const current = page().ctl.s
+              if (
+                current.tabId !== input.scope.tabId ||
+                canonicalProject(current.project) !== input.scope.project ||
+                (input.scope.thread && current.thread !== input.scope.thread)
+              )
+                throw Error('STALE')
+              this.uploads.verifySubmitted(input.scope, input.ids, request.id)
+            },
           )
         } else if (request.method === 'steer') {
           const p = page()
@@ -728,12 +825,19 @@ export class RemoteHost {
       }
       const reply = response(true, result)
       if (began) this.store.finish(peer.device.id, request.id, reply)
+      if (sendInput) {
+        try {
+          this.uploads.settle(sendInput.scope, sendInput.ids)
+        } catch {
+          this.error = 'Zadanie przyjęto. Nie udało się usunąć tymczasowych materiałów telefonu.'
+        }
+      }
       this.send(peer, reply)
-      this.sendView(peer, true)
+      if (!request.method.startsWith('attachment.')) this.sendView(peer, true)
     } catch (error) {
       const code = began
         ? 'UNCERTAIN'
-        : ['BAD_REQUEST', 'FORBIDDEN', 'OFFLINE', 'NOT_PAIRED', 'STALE', 'BUSY'].includes(
+        : ['BAD_REQUEST', 'FORBIDDEN', 'OFFLINE', 'NOT_PAIRED', 'STALE', 'BUSY', 'INCOMPATIBLE'].includes(
               (error as Error).message,
             )
           ? (error as Error).message
