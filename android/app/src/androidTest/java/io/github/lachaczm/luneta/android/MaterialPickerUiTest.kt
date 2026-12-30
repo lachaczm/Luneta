@@ -69,9 +69,30 @@ class MaterialPickerUiTest : UiJourney("qa-materials") {
                 source("camera")
                 click("allow camera permission") { it.viewIdResourceName?.endsWith("permission_allow_foreground_only_button") == true || it.text?.toString() == "While using the app" }
                 // The stock emulator camera exposes the shutter through its description.
-                click("camera shutter") { it.contentDescription?.toString()?.let { d -> d.equals("Shutter", true) || d.equals("Take photo", true) || d.equals("Capture photo", true) } == true }
-                click("accept captured photo") { it.contentDescription?.toString()?.let { d -> d.equals("Done", true) || d.equals("Save", true) } == true || it.text?.toString() in listOf("OK", "Done", "Save") }
-                waitFor("camera callback imported") { repo.state.value.preparing == null && selected(target).size == 3 }; connected()
+                var cameraPackage: String? = null
+                click("camera shutter") {
+                    val label = it.contentDescription?.toString()
+                    val shutter = listOf("Shutter", "Take photo", "Capture photo").any { name -> name.equals(label, true) }
+                    if (shutter) cameraPackage = it.packageName?.toString()
+                    shutter
+                }
+                // The system camera may ignore Done while the capture is still being saved.
+                var nextConfirmation = 0L
+                waitFor("camera callback imported") {
+                    if (repo.state.value.preparing == null && selected(target).size == 3) return@waitFor true
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    if (now >= nextConfirmation) {
+                        val accepted = tryClick { node ->
+                            cameraPackage != null &&
+                                cameraPackage != app.packageName && node.packageName?.toString() == cameraPackage &&
+                                (node.contentDescription?.toString() in listOf("Done", "Save") ||
+                                    node.text?.toString() in listOf("OK", "Done", "Save"))
+                        }
+                        if (accepted) nextConfirmation = now + 1500
+                    }
+                    false
+                }
+                connected()
                 assertEquals("image/jpeg", selected(target).last().mime)
                 scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
                 waitFor("landscape recreation") { app.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE }

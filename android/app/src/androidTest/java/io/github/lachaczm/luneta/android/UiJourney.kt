@@ -54,14 +54,16 @@ abstract class UiJourney(private val screenshotDir: String) {
     }
 
     protected fun click(label: String, predicate: (AccessibilityNodeInfo) -> Boolean) {
-        waitFor(label) {
-            var node = nodes().firstOrNull { it.isVisibleToUser && predicate(it) }
-            while (node != null) {
-                if (node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return@waitFor true
-                node = node.parent
-            }
-            false
+        waitFor(label) { tryClick(predicate) }
+    }
+
+    protected fun tryClick(predicate: (AccessibilityNodeInfo) -> Boolean): Boolean {
+        var node = nodes().firstOrNull { it.isVisibleToUser && predicate(it) }
+        while (node != null) {
+            if (node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+            node = node.parent
         }
+        return false
     }
 
     private fun AccessibilityNodeInfo.matches(value: String) =
