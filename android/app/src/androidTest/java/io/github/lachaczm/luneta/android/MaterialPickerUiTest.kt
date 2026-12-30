@@ -1,79 +1,24 @@
 package io.github.lachaczm.luneta.android
 
 import android.content.ContentValues
-import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.net.Uri
 import android.provider.MediaStore
-import android.view.KeyEvent
-import android.view.accessibility.AccessibilityNodeInfo
-import androidx.test.core.app.ActivityScenario
 import androidx.core.content.FileProvider
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import java.io.File
-import kotlinx.serialization.json.*
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
 
 /** Exercises the actual system pickers/camera and Activity Result callbacks in the headless AVD. */
 @RunWith(AndroidJUnit4::class)
-class MaterialPickerUiTest {
-    private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private val app get() = instrumentation.targetContext.applicationContext as LunetaApp
-    private val repo get() = app.repository
-    private val automation get() = instrumentation.uiAutomation
-    private val http = OkHttpClient()
-    private fun main(action: () -> Unit) = instrumentation.runOnMainSync(action)
-    private fun control(path: String): JsonObject = http.newCall(Request.Builder().url("http://127.0.0.1:8798" + path).build()).execute().use {
-        val text = it.body!!.string(); check(it.isSuccessful) { text }; wireJson.parseToJsonElement(text).jsonObject
-    }
-    private fun nodes(): List<AccessibilityNodeInfo> {
-        val all = mutableListOf<AccessibilityNodeInfo>()
-        fun visit(n: AccessibilityNodeInfo?) { if (n != null) { all += n; for (i in 0 until n.childCount) visit(n.getChild(i)) } }
-        visit(automation.rootInActiveWindow)
-        return all
-    }
-    private fun waitFor(label: String, predicate: () -> Boolean) {
-        val end = System.currentTimeMillis() + 30000
-        while (System.currentTimeMillis() < end) { if (predicate()) return; Thread.sleep(100) }
-        fail(label + " / " + repo.state.value.error + " / " + nodes().mapNotNull { it.text ?: it.contentDescription }.joinToString(" | "))
-    }
-    private fun click(label: String, predicate: (AccessibilityNodeInfo) -> Boolean) {
-        waitFor(label) {
-            var node = nodes().firstOrNull { it.isVisibleToUser && predicate(it) }
-            while (node != null) { if (node.isEnabled && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return@waitFor true; node = node.parent }
-            false
-        }
-    }
-    private fun text(value: String) = click(value) { it.text?.toString() == value || it.contentDescription?.toString() == value }
-    private fun reveal(value: String) {
-        waitFor("reachable: $value") {
-            if (nodes().any { it.isVisibleToUser && it.text?.toString() == value }) true
-            else {
-                nodes().filter { it.isVisibleToUser && it.isScrollable }.reversed().forEach { it.performAction(AccessibilityNodeInfo.ACTION_SCROLL_FORWARD) }
-                Thread.sleep(200)
-                false
-            }
-        }
-    }
-    private fun back() {
-        instrumentation.sendKeyDownUpSync(KeyEvent.KEYCODE_BACK)
-    }
-    private fun screenshot(name: String) {
-        instrumentation.waitForIdleSync()
-        Thread.sleep(350)
-        val file = File(app.getExternalFilesDir(null), "qa-materials/$name.png").apply { parentFile!!.mkdirs() }
-        automation.takeScreenshot()?.let { bitmap -> file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }; bitmap.recycle() }
-    }
+class MaterialPickerUiTest : UiJourney("qa-materials") {
     private fun source(key: String) { text(t("add_material")); text(t(key)) }
-    private fun connected() = waitFor("connected") { repo.state.value.status == "connected" && repo.state.value.view?.obj("chat") != null }
     private fun selected(target: DraftTarget) = repo.draftMaterials(target)
 
     @Test fun systemPickersCameraRotationAndLanguages() {
@@ -104,7 +49,7 @@ class MaterialPickerUiTest {
                 waitFor("system photo picker") { nodes().any { it.packageName?.toString() != app.packageName && it.text?.toString() == "Photos" } }
                 screenshot("system-gallery")
                 back()
-                waitFor("cancelled picker returned") { repo.store.picker() == null && nodes().any { it.text?.toString() == t("add_material") } }
+                waitFor("cancelled picker returned") { repo.store.picker() == null && visible(t("add_material")) }
                 connected(); assertTrue(selected(target).isEmpty()); assertEquals("Szkic wyboru materiałów", repo.draft(target.tabId))
                 source("gallery")
                 click("seeded gallery photo") { it.contentDescription?.toString()?.let { d -> d.contains("Photo taken", true) || d.contains("qa-gallery") } == true }
@@ -141,7 +86,7 @@ class MaterialPickerUiTest {
                 assertEquals(3, selected(target).size); assertEquals("Szkic wyboru materiałów", repo.draft(target.tabId))
                 for (language in listOf("pl", "en", "ru")) {
                     main { repo.language(language) }
-                    waitFor("translated add button") { nodes().any { it.text?.toString() == t("add_material") } }
+                    waitFor("translated add button") { visible(t("add_material")) }
                     screenshot("composer-$language")
                     text(selected(target).first().name)
                     waitFor("preview dialog") { nodes().any { it.text?.toString() == t("close") } }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-  <title>Luneta 2.1.0 · Universal Edition · Instrukcja użytkownika</title>
+  <title>Luneta 2.7.0 · Universal Edition · Instrukcja użytkownika</title>
   <style>
     :root{--bg:#0c101c;--panel:#141a2b;--line:#2d3650;--ink:#f0f4ff;--muted:#bbc8e3;--sky:#88d9ff;--gold:#ffd08b;--violet:#c4b9ff}
     *{box-sizing:border-box}
@@ -69,10 +69,15 @@
       h1,h2,h3,.eyebrow{break-after:avoid}article,blockquote,.note,li,p{break-inside:avoid}
       article,.note,blockquote{padding:10px}code,kbd{color:var(--ink);border-color:var(--line)}.shortcuts{display:block}.shortcuts div{padding:4px 0}
     }
-  </style>
+  .guide-lang{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:18px 4px 0}
+      .guide-page:not([lang=pl]){display:none}
+      .guide-page:target,.guide-page:has(:target){display:block}
+      body:has(.guide-page:not([lang=pl]):target, .guide-page:not([lang=pl]) :target) .guide-page[lang=pl]{display:none}
+      .guide-page:only-of-type{display:block}
+      @media print{.guide-lang{display:none}}
+    </style>
 </head>
-<body id="gora">
-  <div class="page">
+<body id="gora"><div class="guide-page" lang="pl" id="pl"><div class="page">
     <header>
       <svg class="orbit" aria-hidden="true" viewBox="0 0 500 390" fill="none">
         <defs>
@@ -103,7 +108,7 @@
 <path d="M174 35Q176 78 216 85Q176 89 174 133Q166 90 128 85Q166 77 174 35Z" fill="#a5faff"/>
 <circle cx="199" cy="122" r="6" fill="white"/>
 </svg> Universal Edition · Instrukcja</div>
-      <h1>Luneta <span data-release="version">2.1.0</span></h1>
+      <h1>Luneta <span data-release="version">2.7.0</span></h1>
       <p>Połącz własne API lub wybierz lokalny profil CLI. Otwórz projekt i śledź pracę agentów w jednym oknie.</p>
       <a class="jump" href="#start">Pierwsze kroki ↓</a>
     </header>
@@ -127,16 +132,17 @@
           <div class="cards">
             <article>
               <h3>Instalator</h3>
-              <p>Uruchom <code data-release="setup-name">Luneta-2.1-Setup.exe</code>. Po instalacji otwórz <b>Luneta Universal</b> na pulpicie lub w menu Start.</p>
+              <p>Uruchom <code data-release="setup-name">Luneta-2.7.0-Setup.exe</code>. Po instalacji otwórz <b>Luneta Universal</b> na pulpicie lub w menu Start.</p>
               <p>Pliki aplikacji znajdują się w <code>%LOCALAPPDATA%\Programs\Luneta Universal</code>. Program instaluje się na bieżącym koncie Windows.</p>
             </article>
             <article>
               <h3>Wersja ZIP</h3>
-              <p>Rozpakuj całe <code data-release="portable-name">Luneta-2.1-Portable.zip</code>. W folderze <code>Luneta-win32-x64</code> otwórz <b>Luneta.exe</b>. Zachowaj wszystkie sąsiednie pliki i foldery.</p>
+              <p>Rozpakuj całe <code data-release="portable-name">Luneta-2.7.0-Portable.zip</code>. W folderze <code>Luneta-win32-x64</code> otwórz <b>Luneta.exe</b>. Zachowaj wszystkie sąsiednie pliki i foldery.</p>
               <p>Oba warianty korzystają z <a href="#ustawienia">tych samych danych użytkownika</a>.</p>
             </article>
           </div>
           <div class="note"><strong>Instalator nie ma podpisu cyfrowego.</strong> Windows może wyświetlić ostrzeżenie. Przy pobieraniu przez przeglądarkę porównaj SHA-256 pliku z sumą w tym samym wydaniu na GitHubie. Suma kontrolna pomaga wykryć uszkodzony plik. Do potwierdzenia tożsamości wydawcy potrzebny jest podpis cyfrowy.</div>
+          <p>Po uruchomieniu wybierz <b>Polski</b>, <b>English</b> lub <b>Русский</b>. Odznacz <b>Zapamiętaj mój wybór</b>, aby wybrać ponownie przy następnym starcie. Język zmienisz też w kreatorze lub przez <b>Ustawienia → Wygląd</b>. Treść rozmów i instrukcje dla modelu pozostaną bez zmian.</p>
           <h3>Masz klucz od dostawcy?</h3>
           <ol>
             <li>Na ekranie powitalnym wybierz <b>Własne API</b>. W polu <b>Nazwa dostawcy</b> wpisz dowolną nazwę, po której rozpoznasz profil.</li>
@@ -199,10 +205,12 @@
         <section id="historia">
           <div class="eyebrow">05 · Historia i eksport</div>
           <h2>Wróć do wątku i zachowaj wynik</h2>
+          <p>Kliknij ikonę obok kolejki lub naciśnij <kbd>Ctrl + Shift + K</kbd>, aby otworzyć <strong>Centrum pracy</strong>. Wyszukaj kartę po tytule, ścieżce projektu lub ID rozmowy. Filtry pokazują liczbę kart z trwającymi zadaniami, decyzjami, błędami, szkicami lub kolejką. Wybierz kartę strzałkami i naciśnij Enter, aby do niej przejść bez wysyłania szkicu.</p>
           <p><b>Wznawianie.</b> Zakończ pracę w drugim kliencie, zanim otworzysz ten sam wątek w Lunecie. Naciśnij <kbd>Ctrl + K</kbd>, wpisz tytuł lub wklej pełne ID rozmowy. Możesz zawęzić wyniki do <b>Ten projekt</b> lub <b>Z terminala</b>. Jeśli brakuje rozmowy, sprawdź <b>Wszystkie projekty</b>. Wątek otworzy się w swoim folderze.</p>
           <p><b>Porządkowanie.</b> Gwiazdka przy folderze dodaje projekt do ulubionych. W historii po lewej wybierz wielokropek przy rozmowie, by zmienić nazwę, przypiąć ją lub przenieść do archiwum. W oknie <kbd>Ctrl + K</kbd> wybierz <b>Archiwum</b> i kliknij wątek, aby przywrócić go do historii.</p>
-          <p><b>Wyszukiwanie i zapis.</b> Użyj <kbd>Ctrl + F</kbd> w rozmowie. Klawisz <kbd>Enter</kbd> przechodzi do kolejnego wyniku, <kbd>Shift + Enter</kbd> do poprzedniego. W długiej rozmowie najpierw wybierz <b>Wczytaj starsze wiadomości</b>, jeśli chcesz je przeszukać lub zapisać.</p>
-          <p>Kliknij <b>Eksportuj rozmowę do Markdown</b> obok lupy i zapisz plik z rozszerzeniem <code>.md</code>. Eksport obejmuje wczytaną część rozmowy, nazwy załączników oraz dostępne plany i zbiorcze różnice. Same obrazy pozostają poza plikiem.</p>
+          <p><b>Czytanie odpowiedzi.</b> Jeśli przewiniesz rozmowę w górę, przycisk <b>Nowa treść</b> pokaże, że niżej pojawiła się dalsza część odpowiedzi. Kliknij go, aby przejść na koniec. Tekst kodu jest widoczny od razu. Luneta koloruje składnię obsługiwanych języków po domknięciu bloku lub zakończeniu odpowiedzi.</p>
+          <p><b>Wyszukiwanie i zapis.</b> Użyj <kbd>Ctrl + F</kbd>, aby wyszukać tekst lub nazwę załącznika. Klawisz <kbd>Enter</kbd> przechodzi do kolejnego wyniku, <kbd>Shift + Enter</kbd> do poprzedniego. Po zakończeniu zadania przycisk <b>Wczytaj starsze</b> na pasku wyszukiwania pozwala poszerzyć zakres o kolejną część rozmowy. Luneta zachowa zapytanie i wybrany wynik. W wąskim oknie szukaj ikony zegara ze strzałką.</p>
+          <p>Kliknij <b>Eksportuj rozmowę do Markdown</b> obok lupy i zapisz plik z rozszerzeniem <code>.md</code>. Jeśli są starsze wiadomości, możesz je doładować lub potwierdzić eksport częściowy. Eksport obejmuje wczytaną część rozmowy, nazwy załączników oraz dostępne plany i zbiorcze różnice. Same obrazy pozostają poza plikiem.</p>
         </section>
         <section id="ustawienia">
           <div class="eyebrow">06 · Ustawienia i dane</div>
@@ -211,13 +219,24 @@
           <p><b>Praca z AI</b> lub <b>Praca z Astrą.</b> Wybierz domyślny model i poziom rozumowania nowych rozmów lub pozostaw <b>Z profilu</b>. Możesz zmienić skrót wysyłania na <kbd>Ctrl + Enter</kbd> i wyłączyć automatyczne przewijanie.</p>
           <p><b>Animacje.</b> Przyciski <b>Ultra</b> i <b>Persistent</b> uruchamiają lokalny podgląd bez wysyłania zadania. Dostosuj intensywność, efekt wyboru, animację startu, ramkę, cząsteczki i animację mapy. Dźwięk startu jest domyślnie wyłączony. Ograniczenie ruchu w systemie i oszczędzanie energii na baterii mogą uprościć efekty.</p>
           <p><b>Prywatność.</b> Wybierz, czy Windows ma powiadamiać o zakończeniu pracy, błędzie lub potrzebnej decyzji, gdy pracujesz poza oknem Lunety. Powiadomienia pomijają treść rozmów i nazwy plików.</p>
+          <h3 id="aktualizacje">Jak zaktualizować Lunetę?</h3>
+          <p>Jeśli masz jeszcze wersję 2.1.0, pobierz nowe wydanie ze <a href="https://lachaczm.github.io/Luneta/#pobierz">strony Lunety</a>. Zamknij aplikację i uruchom instalator lub rozpakuj ZIP w osobnym folderze. Korzystaj z tego samego konta Windows, aby zachować profile i ustawienia.</p>
+          <p>Kliknij numer wersji w oknie aplikacji albo wejdź w <b>Ustawienia → Aktualizacje i zmiany</b>. Znajdziesz tam historię wydań. Rozwiń starsze wersje i sekcję <b>Usunięto</b>, żeby zobaczyć szczegóły.</p>
+          <p>Luneta sprawdza stabilne wydania na GitHubie po uruchomieniu i co 24 godziny. Do sprawdzania nie używa klucza API ani treści rozmów. Przełącznik <b>Sprawdzaj automatycznie</b> działa dla wszystkich profili. W każdej chwili możesz wybrać <b>Sprawdź teraz</b>.</p>
+          <p>Wersja 2.4.0 instaluje się z pełnego pliku EXE. Przy kolejnych aktualizacjach Luneta wykorzystuje zapisany instalator (około 360 MB na dysku) i pobiera tylko brakujące fragmenty. Jeśli to niemożliwe, możesz pobrać pełny plik.</p>
+          <ol>
+            <li>Wersja zainstalowana pobiera w tle zmiany do 20 MB. Możesz wyłączyć tę opcję. Większe aktualizacje i pełny instalator wymagają kliknięcia. Luneta sprawdza podpis mapy OTA i sumę SHA-256 gotowego pliku.</li>
+            <li>Zakończ zadania i zapisz potrzebne szkice. Przycisk <b>Przejdź do karty</b> prowadzi do oczekującej decyzji lub zadania blokującego instalację. W wersji zainstalowanej wybierz <b>Uruchom ponownie i zaktualizuj</b>. W wersji przenośnej kliknij <b>Pokaż w folderze</b>, zamknij Lunetę i rozpakuj całe archiwum ZIP w nowym folderze.</li>
+            <li>Otwórz zaktualizowaną Lunetę. Sprawdź zmiany i kliknij <b>Zaczynamy</b>. Po przywróceniu kolejki przejrzyj oczekujące zadania i wznów ją ręcznie.</li>
+          </ol>
+          <p>W katalogu danych plik <code>updates.json</code> przechowuje ustawienie automatycznego sprawdzania i numer ostatnio widzianej wersji. W folderze <code>updates</code> znajdziesz pobrane pliki aktualizacji.</p>
           <h3>Jak zmienić dostawcę?</h3>
           <p>Kliknij nazwę aktywnego dostawcy w lewym dolnym rogu albo otwórz <b>Ustawienia → Dostawcy i profile</b>. Możesz zapisać do 50 profili. Użyj <b>Dodaj profil</b>, aby uruchomić kreator, lub wybierz <b>Przełącz</b> przy zapisanej konfiguracji. Zmiana profilu jest dostępna po zakończeniu zadania.</p>
           <p><b>Edytuj</b> pozwala zmienić nazwę wyświetlaną. Przy własnym API możesz też zmienić model i klucz. Pozostaw puste pole klucza, aby zachować go dla tego samego adresu. Zmiana adresu czyści pole klucza i wymaga wpisania go ponownie. Zapis innego adresu utworzy osobny profil, zachowując dotychczasowy. <b>Zapisz i użyj</b> aktywuje edytowany profil.</p>
           <p>Jeśli zapis szkiców jest wyłączony, przed przełączeniem zachowaj potrzebną treść, wyczyść szkice i opróżnij kolejkę lub włącz ich zapis. Po powrocie do profilu sprawdź i wznów kolejkę ręcznie.</p>
           <p><b>Usuń → Usuń profil</b> usuwa wpis z listy. Przy własnym API utracisz dostęp do historii tego profilu w Lunecie. Katalog sesji pozostanie na dysku. Usunięcie odwołania do istniejącego profilu CLI pozostawia jego konfigurację i historię bez zmian. Po usunięciu ostatniego profilu zobaczysz kreator.</p>
           <h3>Gdzie są moje dane?</h3>
-          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Od wersji 2.1 jego nazwa pozostaje taka sama przy aktualizacji. Odinstalowanie aplikacji zachowuje ten folder.</p>
+          <p>Wpisz <code>%APPDATA%\Luneta-2.1</code> w pasku adresu Eksploratora plików. To katalog danych obu wariantów wydania. Od wersji 2.1 jego nazwa pozostaje taka sama przy aktualizacji. Odinstalowanie aplikacji zachowuje ten folder. Zapamiętany język zapisuje się w <code>language.json</code>.</p>
           <p><b>profiles.bin</b> zawiera zaszyfrowaną listę profili i wpisane ręcznie klucze. Każdy profil ma swój folder <code>profiles\&lt;UUID&gt;</code> z danymi opisanymi poniżej. Przy własnym API historia CLI jest przechowywana osobno dla każdego profilu.</p>
           <p><b>workspace.bin</b> przechowuje w postaci zaszyfrowanej w profilu Windows otwarte karty, szkice, powiązane załączniki i kolejkę. Opcja <b>Wyczyść szkice</b> usuwa szkice ze wszystkich kart i zachowuje kolejkę. Wyłączenie <b>Zapisuj szkice i kolejkę</b> po potwierdzeniu usuwa zapis z dysku. Dane robocze pozostaną w pamięci do zamknięcia aplikacji.</p>
           <p><b>luneta.json</b> zawiera jawne ustawienia, szablony, ścieżki projektów i przypięcia. Plik wyeksportowany do Markdown również jest jawny. Sprawdź jego zawartość przed udostępnieniem.</p>
@@ -251,6 +270,7 @@
             <div><dt>Poprzednia karta</dt><dd><kbd>Ctrl + Shift + Tab</kbd></dd></div>
             <div><dt>Zamknij kartę</dt><dd><kbd>Ctrl + W</kbd></dd></div>
             <div><dt>Historia z CLI</dt><dd><kbd>Ctrl + K</kbd></dd></div>
+            <div><dt>Centrum pracy</dt><dd><kbd>Ctrl + Shift + K</kbd></dd></div>
             <div><dt>Szukaj w rozmowie</dt><dd><kbd>Ctrl + F</kbd></dd></div>
             <div><dt>Pole wiadomości</dt><dd><kbd>Ctrl + L</kbd></dd></div>
             <div><dt>Kolejka</dt><dd><kbd>Ctrl + Q</kbd></dd></div>
@@ -261,9 +281,10 @@
             <div><dt>Wklej obraz</dt><dd><kbd>Ctrl + V</kbd></dd></div>
           </dl>
         </section>
-      </main>
+      <section id="phone-materials"><h2>Zdjęcia i pliki z telefonu</h2><p>Luneta 2.7.0 na Windows przyjmuje zdjęcia z galerii i aparatu oraz pliki z Lunety Android 1.2.0. Załączniki działają od wersji 2.6.0 na PC i 1.1.0 na telefonie. Z Lunetą 2.5.0 na PC lub 1.0.0 na telefonie możesz nadal wysyłać tekst.</p><ul><li>Zdjęcia PNG, JPEG i WebP: do 10 MiB. Pozostałe pliki dowolnego formatu: do 20 MiB. Do wiadomości dołączysz maksymalnie 6 materiałów o łącznej wielkości 32 MiB; dodaj też opis zadania. Obrazy wymagają modelu z obsługą obrazu.</li><li>Telefon pokazuje lokalny podgląd wybranych materiałów, a rozmowa na PC ich nazwy i rodzaje. Luneta nie otwiera ani nie uruchamia przesłanych plików automatycznie.</li><li>Transfer odbywa się w szyfrowanych porcjach. Po rozłączeniu lub restarcie hosta klient może wznowić go od potwierdzonego miejsca przez 24 godziny od rozpoczęcia. Niepewna wysyłka zadania wymaga sprawdzenia statusu; nie jest ponawiana automatycznie.</li><li>Materiały oczekujące na wysłanie są szyfrowane na koncie Windows. Przy wysłaniu zadania kopia trafia do <code>.luneta/attachments/&lt;identyfikator&gt;/&lt;nazwa&gt;</code> we właściwym projekcie i pozostaje zwykłym plikiem projektu. Dostawca modelu otrzymuje załączniki wraz z zadaniem.</li><li>Przełączenie projektu lub rozmowy nie przenosi rozpoczętego transferu. Cofnięcie udostępnienia blokuje dostęp, a odwołanie telefonu usuwa jego tymczasowe materiały.</li></ul></section>
+      <section id="android"><h2>Luneta Android 1.2.0</h2><p>Telefon z Androidem 8 lub nowszym łączy się przez internet z Twoim włączonym komputerem. Luneta i własny Codex CLI wykonują zadania na PC. Tekst wymaga Windows 2.5.0 lub nowszego, a zdjęcia i pliki — Windows 2.6.0 lub nowszego.</p><ol><li>Pobierz i zainstaluj podpisany plik <a href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-Android-1.2.0.apk">Luneta-Android-1.2.0.apk</a>. Android może poprosić o zgodę na instalację z przeglądarki. Aby zachować dane i parowanie, zainstaluj aktualizację bez usuwania poprzedniej wersji.</li><li>Na komputerze otwórz Ustawienia → Dostęp zdalny, zaznacz projekty i włącz połączenie. Wybierz Dodaj telefon.</li><li>W aplikacji Android wybierz język, zeskanuj kod QR lub wklej kod parowania. Potwierdź urządzenie w Lunecie na komputerze w ciągu pięciu minut.</li><li>Zezwól na powiadomienia, aby otrzymywać informacje o zakończonej odpowiedzi i oczekującej zgodzie. Dostęp do czatu działa również po odmowie powiadomień.</li><li>W rozmowie wybierz <strong>Dodaj materiał</strong>, następnie galerię, aparat lub pliki. Dotknij materiału, aby go obejrzeć; krzyżyk usuwa go ze szkicu. Dodaj opis zadania i wyślij. Postęp, anulowanie i wznowienie dotyczą wybranej rozmowy. Tekst i materiały pozostają do potwierdzenia wysyłki. <a href="https://github.com/lachaczm/Luneta/blob/v2.7.0/android/README.md#polski">Pełna instrukcja Androida</a>.</li></ol><p><strong>Wyszukiwanie w czacie.</strong> Dotknij lupy, aby przeszukać wczytane wiadomości i nazwy załączników. Strzałki przełączają pasujące wiadomości, zaczynając od najnowszej. Zamknij wyszukiwanie, aby wrócić do szkicu z zachowanym modelem i poziomem rozumowania. Strzałka w dół pod rozmową przenosi do najnowszej odpowiedzi. Ustawienia modelu otworzysz ikoną suwaków obok pola wiadomości.</p><p>Android obsługuje rozmowy, historię, udostępnione projekty, modele i poziom rozumowania, wskazówki, zatrzymywanie oraz zgody. Szkice telefonu są osobne od szkiców na PC. Po utracie połączenia wiadomość o niepotwierdzonym wysłaniu wymaga sprawdzenia statusu; aplikacja nie wysyła jej ponownie automatycznie.</p><p>Komputer i Luneta muszą działać oraz mieć internet. Przełączenie profilu CLI na PC zawiesza dostęp telefonu do poprzedniego profilu. Telefon można odwołać w ustawieniach dostępu zdalnego. Treść rozmów jest szyfrowana pomiędzy telefonem a PC; klucze dostawcy pozostają na PC. Przekaźnik obsługuje połączenia oraz tokeny powiadomień. Android 1.2 nie obejmuje kolejki ani mapy agentów.</p></section>
+</main>
     </div>
-    <footer><span>Luneta <span data-release="version">2.1.0</span> · Universal Edition · Windows 11 x64</span><a href="#gora">Wróć na górę ↑</a></footer>
+    <footer><span>Luneta <span data-release="version">2.7.0</span> · Universal Edition · Windows 11 x64</span><a href="#pl">Wróć na górę ↑</a></footer>
   </div>
-</body>
-</html>
+</div></body></html>

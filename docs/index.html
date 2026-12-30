@@ -122,7 +122,7 @@
       </header>
       <div class="hero wrap" id="tresc">
         <a class="version" href="#zmiany">
-          <span>v<span data-release="version">2.1.0</span></span
+          <span>v<span data-release="version">2.7.0</span></span
           >Zobacz zmiany<svg aria-hidden="true"><use href="#right" /></svg>
         </a>
         <h1>
@@ -139,24 +139,25 @@
           <a
             class="button primary"
             data-release="setup"
-            href="https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Setup.exe"
+            href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-2.7.0-Setup.exe"
             ><svg aria-hidden="true"><use href="#windows" /></svg>Pobierz na Windows</a
           >
           <a
             class="button"
             data-release="portable"
-            href="https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Portable.zip"
+            href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-2.7.0-Portable.zip"
             ><svg aria-hidden="true"><use href="#download" /></svg>Wersja ZIP</a
           >
         </div>
         <div class="meta">
-          <span>Windows 11 x64</span><span data-release="setup-size">359 MB</span
+          <span>Windows 11 x64</span><span data-release="setup-size"></span
           ><a
             data-release="checksums"
-            href="https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-SHA256.txt"
+            href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/SHA256SUMS.txt"
             >Sumy SHA-256</a
           >
         </div>
+        <a class="android-jump" href="#android">Android · APK</a>
       </div>
     </div>
     <main>
@@ -284,9 +285,9 @@
         <div class="grid">
           <article>
             <svg aria-hidden="true"><use href="#project" /></svg>
-            <h3>Projekty i rozmowy</h3>
+            <h3>Centrum pracy</h3>
             <p>
-              Otwórz folder, przypnij projekt i pracuj w kilku kartach. Dodawaj do rozmowy pliki i obrazy.
+              Naciśnij Ctrl + Shift + K, aby znaleźć otwartą kartę po tytule, ścieżce projektu lub ID. Sprawdź, gdzie czekają decyzje, szkice i zadania w kolejce.
             </p>
           </article>
           <article>
@@ -354,43 +355,32 @@
               <use href="#arrow" /></svg
           ></a>
         </div>
-        <!-- android -->
-        <div class="packages" id="android">
-          <h3>Luneta Android <span>{{ANDROID_VERSION}}</span></h3>
-          <p>Twój Codex CLI z telefonu, także poza domem.</p>
-          <p>Android 1.1.0 dodaje zdjęcia z galerii i aparatu oraz pliki, z podglądem i wznawianiem przesyłania. Materiały wymagają Windows 2.6.0; z Windows 2.5.0 działa czat tekstowy.</p>
-          <p>Wymaga Androida 8 lub nowszego oraz włączonej Lunety 2.5.0 na komputerze. Czat, historia, projekty, modele, wskazówki, stop i zgody. Powiadomienia o odpowiedzi i oczekującej decyzji.</p>
-          <a class="button primary" data-mobile="apk" href="{{ANDROID_URL}}">Pobierz APK <span>{{ANDROID_SIZE}}</span></a>
-          <p>Zainstaluj APK, włącz Dostęp zdalny w Lunecie na PC, zeskanuj kod QR i potwierdź telefon na komputerze.</p>
-          <a class="button" href="./instrukcja.html#android">Parowanie i instrukcja Androida</a>
-        </div>
-        <!-- /android -->
         <div class="packages" id="pobierz">
           <img src="./assets/icon.svg" width="56" height="56" alt="" />
           <h3>
-            Luneta <span>v<span data-release="version">2.1.0</span></span>
+            Luneta <span>v<span data-release="version">2.7.0</span></span>
           </h3>
           <p>Universal Edition · Windows 11 x64</p>
           <a
             class="button primary"
             data-release="setup"
-            href="https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Setup.exe"
+            href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-2.7.0-Setup.exe"
             ><svg aria-hidden="true"><use href="#windows" /></svg>Instalator EXE
-            <span data-release="setup-size">359 MB</span></a
+            <span data-release="setup-size"></span></a
           >
           <a
             class="button"
             data-release="portable"
-            href="https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-Portable.zip"
+            href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-2.7.0-Portable.zip"
             ><svg aria-hidden="true"><use href="#download" /></svg>Wersja ZIP
-            <span data-release="portable-size">360 MB</span></a
+            <span data-release="portable-size"></span></a
           >
           <div class="meta">
-            <a data-release="notes" href="https://github.com/lachaczm/Luneta/releases/tag/v2.1.0"
+            <a data-release="notes" href="https://github.com/lachaczm/Luneta/releases/tag/v2.7.0"
               >Opis wydania</a
             ><a
               data-release="checksums"
-              href="https://github.com/lachaczm/Luneta/releases/download/v2.1.0/Luneta-2.1-SHA256.txt"
+              href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/SHA256SUMS.txt"
               >Sumy SHA-256</a
             >
           </div>
@@ -399,6 +389,17 @@
             Przed uruchomieniem sprawdź sumę SHA-256 pobranego pliku.
           </p>
         </div>
+        <!-- android -->
+        <div class="packages" id="android">
+          <h3>Luneta Android <span data-release="android-version">1.2.0</span></h3>
+          <p>Twój Codex CLI z telefonu, także poza domem.</p>
+          <p>W ciemnym czacie z fioletowymi akcentami dotknij lupy, aby znaleźć wiadomość lub nazwę załącznika. Strzałka w dół przenosi do najnowszej odpowiedzi, a suwaki otwierają ustawienia modelu.</p>
+          <p>Wymaga Androida 8 lub nowszego i włączonego komputera. Czat tekstowy działa od Lunety 2.5.0 na PC. Do zdjęć z galerii i aparatu oraz plików potrzebujesz Lunety 2.6.0 lub nowszej na PC.</p>
+          <a class="button primary" data-mobile="apk" href="https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-Android-1.2.0.apk">Pobierz APK <span data-release="android-size"></span></a>
+          <p>Zainstaluj APK, włącz Dostęp zdalny w Lunecie na PC, zeskanuj kod QR i potwierdź telefon na komputerze.</p>
+          <a class="button" href="./instrukcja.html#android">Parowanie i instrukcja Androida</a>
+        </div>
+        <!-- /android -->
       </section>
       <section class="changes wrap section" id="zmiany" aria-labelledby="zmiany-tytul">
         <div>

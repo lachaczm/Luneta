@@ -1,6 +1,6 @@
 {
-  "version": "1.1.0",
-  "versionCode": 2,
+  "version": "1.2.0",
+  "versionCode": 3,
   "applicationId": "io.github.lachaczm.luneta.android",
   "signerSha256": "e5f33a6f81f7e26f57db24df20f9e1c3f806789c613acab7adecfd6f9e27b982"
 }

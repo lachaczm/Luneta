@@ -216,6 +216,7 @@ export function Settings({
                 [tr('Nowa karta'), 'Ctrl + N'],
                 [tr('Następna karta'), 'Ctrl + Tab'],
                 [tr('Zamknij kartę'), 'Ctrl + W'],
+                [tr('Centrum pracy'), 'Ctrl + Shift + K'],
                 [tr('Znajdź rozmowę'), 'Ctrl + K'],
                 [tr('Szukaj w rozmowie'), 'Ctrl + F'],
                 [tr('Kolejka'), 'Ctrl + Q'],

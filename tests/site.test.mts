@@ -108,13 +108,22 @@ test('Android download is rendered in every language only with a valid published
     browser_download_url: `https://github.com/lachaczm/Luneta/releases/download/v${pkg.version}/${name}`,
   }
   for (const language of ['pl', 'en', 'ru']) {
-    assert(!renderIndex(release, history, language).includes(name))
+    assert.doesNotMatch(renderIndex(release, history, language), /href="#android"|data-mobile="apk"|\.apk"/)
     const html = renderIndex({ ...release, assets: [...release.assets, apk] }, history, language)
     assert(html.includes(apk.browser_download_url))
+    assert(html.includes('href="#android"'))
+    assert(html.includes('href="./instrukcja.html#android"'))
     assert(html.replace(/<[^>]+>/g, '').includes(`Android ${mobile.version}`))
     assert(html.includes('32 MB'))
     assert.doesNotMatch(html, /\{\{ANDROID_/)
   }
+  const next = fixture(future.version)
+  const url = apk.browser_download_url.replace('/v' + pkg.version + '/', '/v' + future.version + '/')
+  const html = renderIndex({ ...next, assets: [...next.assets, { ...apk, browser_download_url: url }] }, [
+    future,
+  ])
+  assert(html.includes(url))
+  assert(!html.includes(apk.browser_download_url))
   for (const invalid of [
     { ...apk, size: 0 },
     { ...apk, browser_download_url: 'https://example.invalid/app.apk' },

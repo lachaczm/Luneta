@@ -10,7 +10,17 @@ import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -24,6 +34,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -33,6 +44,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,7 +72,10 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         materialPicker = MaterialPicker(this, repository)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(0xCC0E0E19.toInt()),
+        )
         notification(intent)
         setContent { LunetaScreen(repository, materialPicker.actions) }
     }
@@ -91,17 +106,23 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val Accent = Color(0xFFAC9EFF)
-private val Palette =
-    darkColorScheme(
-        primary = Accent,
-        background = Color(0xFF10131F),
-        surface = Color(0xFF171C2B),
-        surfaceVariant = Color(0xFF232A40),
-        onSurface = Color(0xFFF0F1F8),
-        onSurfaceVariant = Color(0xFFB5BCD0),
-        outline = Color(0xFF3B4360),
-    )
+internal val Accent = Color(0xFFC0ABFF)
+private val Palette = darkColorScheme(
+    primary = Accent,
+    onPrimary = Color(0xFF26154F),
+    primaryContainer = Color(0xFF3B2B68),
+    onPrimaryContainer = Color(0xFFECE5FF),
+    secondaryContainer = Color(0xFF322952),
+    onSecondaryContainer = Color(0xFFDED2FF),
+    background = Color(0xFF0E0E19),
+    surface = Color(0xFF161623),
+    surfaceContainer = Color(0xFF1D1C2D),
+    surfaceVariant = Color(0xFF26243A),
+    onSurface = Color(0xFFF3F1FC),
+    onSurfaceVariant = Color(0xFFB9B6CE),
+    outline = Color(0xFF514C6A),
+    outlineVariant = Color(0xFF36334B),
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -144,16 +165,34 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
         val view = state.view
         val chat = view?.obj("chat")
         val paired = view?.b("paired") == true
+        val inHistory = state.historyProject.isNotBlank()
+        val inChat = chat != null && !inHistory && state.status != "confirm"
+        var searching by rememberSaveable(state.activeHost, chat?.s("tabId"), inChat) { mutableStateOf(false) }
+        val screen = when {
+            state.language.isBlank() -> "language"
+            state.hosts.isEmpty() -> "pair"
+            state.status == "confirm" -> "confirm"
+            inHistory -> "history"
+            inChat -> "chat"
+            paired -> "projects"
+            else -> "offline"
+        }
+        val entrance = remember(screen) { Animatable(0f) }
+        LaunchedEffect(screen) { entrance.animateTo(1f, tween(210)) }
+        BackHandler(enabled = drawer.isClosed && (searching || inHistory)) {
+            if (searching) searching = false else repo.closeHistory()
+        }
         ModalNavigationDrawer(
             drawerState = drawer,
             gesturesEnabled = paired,
             drawerContent = {
-                ModalDrawerSheet(Modifier.widthIn(max = 340.dp)) {
-                    Text(
-                        t("projects"),
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.padding(24.dp),
-                    )
+                ModalDrawerSheet(drawerState = drawer, drawerContainerColor = Palette.surface) {
+                    Row(Modifier.padding(horizontal = 20.dp, vertical = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.FolderOpen, null, tint = Accent)
+                        Spacer(Modifier.width(12.dp))
+                        Text(t("projects"), style = MaterialTheme.typography.titleMedium)
+                    }
+                    HorizontalDivider(color = Palette.outlineVariant)
                     LazyColumn(
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -175,7 +214,7 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
                                         if (tab.s("status") in listOf("running", "waiting"))
                                             Text(
                                                 if (tab.s("status") == "waiting") t("decision")
-                                                else "●",
+                                                else t("working"),
                                                 color = Accent,
                                                 fontSize = 12.sp,
                                             )
@@ -212,35 +251,63 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
                 modifier = Modifier.imePadding(),
                 topBar = {
                     TopAppBar(
+                        colors = TopAppBarDefaults.topAppBarColors(containerColor = Palette.background),
                         title = {
                             Column {
-                                Text("Luneta", fontWeight = FontWeight.Bold)
-                                if (state.hosts.isNotEmpty())
-                                    Text(
-                                        state.hosts
-                                            .find { it.pair.hostId == state.activeHost }
-                                            ?.name ?: "",
-                                        fontSize = 12.sp,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
+                                Text(
+                                    when {
+                                        inHistory -> t("history")
+                                        inChat -> chat!!.s("title").ifBlank { "Luneta" }
+                                        state.hosts.isEmpty() -> ""
+                                        else -> "Luneta"
+                                    },
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                if (state.hosts.isNotEmpty()) StatusBar(state)
                             }
                         },
                         navigationIcon = {
-                            if (paired)
-                                IconButton(onClick = { scope.launch { drawer.open() } }) {
-                                    Icon(Icons.Outlined.Menu, t("projects"))
-                                }
+                            if (inHistory) IconButton(onClick = repo::closeHistory) {
+                                Icon(Icons.AutoMirrored.Outlined.ArrowBack, t("back"))
+                            } else if (paired) IconButton(onClick = { scope.launch { drawer.open() } }) {
+                                Icon(Icons.Outlined.Menu, t("projects"))
+                            }
                         },
                         actions = {
-                            if (state.hosts.isNotEmpty())
-                                IconButton(onClick = repo::reconnect) {
-                                    Icon(Icons.Outlined.Refresh, t("connect"))
+                            if (inChat && chat!!.s("active").isNotBlank()) {
+                                IconButton(onClick = repo::stop, enabled = state.status == "connected" && chat.b("online")) {
+                                    Icon(Icons.Outlined.StopCircle, t("stop"), tint = Palette.error)
                                 }
+                            }
+                            if (inChat && !searching) IconButton(onClick = { searching = true }) {
+                                Icon(Icons.Outlined.Search, t("chat_search"))
+                            }
                             Box {
                                 IconButton(onClick = { menu = true }) {
-                                    Icon(Icons.Outlined.MoreVert, t("language"))
+                                    Icon(Icons.Outlined.MoreVert, t("more_options"))
                                 }
                                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                                    if (state.hosts.isNotEmpty()) {
+                                        DropdownMenuItem(
+                                            text = { Text(t("connect")) },
+                                            leadingIcon = { Icon(Icons.Outlined.Refresh, null) },
+                                            onClick = { menu = false; repo.reconnect() },
+                                        )
+                                        if (!permission && paired && Build.VERSION.SDK_INT >= 33) {
+                                            DropdownMenuItem(
+                                                text = { Text(t("notifications")) },
+                                                leadingIcon = { Icon(Icons.Outlined.Notifications, null) },
+                                                onClick = {
+                                                    menu = false
+                                                    requestPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+                                                },
+                                            )
+                                        }
+                                        HorizontalDivider()
+                                    }
                                     listOf("pl" to "Polski", "en" to "English", "ru" to "Русский")
                                         .forEach { (code, label) ->
                                             DropdownMenuItem(
@@ -281,10 +348,13 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
                     )
                 },
             ) { padding ->
-                Column(Modifier.fillMaxSize().padding(padding)) {
+                Column(Modifier.fillMaxSize().padding(padding).graphicsLayer {
+                    alpha = entrance.value
+                    translationY = (1f - entrance.value) * 12.dp.toPx()
+                }) {
                     if (state.language.isBlank()) {
                         Column(
-                            Modifier.fillMaxSize().padding(28.dp),
+                            Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(28.dp),
                             verticalArrangement = Arrangement.Center,
                         ) {
                             Brand()
@@ -318,7 +388,7 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
                             }
                         if (state.hosts.isEmpty()) {
                             Column(
-                                Modifier.fillMaxSize().padding(26.dp),
+                                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(26.dp),
                                 verticalArrangement = Arrangement.Center,
                                 horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
@@ -343,20 +413,6 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
                                 }
                             }
                         } else {
-                            StatusBar(state)
-                            if (!permission && paired)
-                                TextButton(
-                                    onClick = {
-                                        if (Build.VERSION.SDK_INT >= 33)
-                                            requestPermission.launch(
-                                                Manifest.permission.POST_NOTIFICATIONS
-                                            )
-                                    }
-                                ) {
-                                    Icon(Icons.Outlined.Notifications, NoneDescription)
-                                    Spacer(Modifier.width(7.dp))
-                                    Text(t("notifications"))
-                                }
                             when {
                                 state.status == "confirm" ->
                                     Column(
@@ -379,7 +435,9 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
                                         CircularProgressIndicator()
                                     }
                                 state.historyProject.isNotBlank() -> HistoryScreen(state, repo)
-                                chat != null -> ChatScreen(state, chat, repo, Modifier.weight(1f), materialActions)
+                                chat != null -> key(state.activeHost, chat.s("tabId")) {
+                                    ChatScreen(state, chat, repo, Modifier.weight(1f), materialActions, searching) { searching = false }
+                                }
                                 paired ->
                                     LazyColumn(
                                         contentPadding = PaddingValues(20.dp),
@@ -486,62 +544,51 @@ fun LunetaScreen(repo: RemoteRepository, materialActions: MaterialActions? = nul
     }
 }
 
-private val NoneDescription: String? = null
-
 @Composable
 private fun Brand() {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
-            Modifier.size(90.dp)
+            Modifier.size(84.dp)
                 .background(
-                    Brush.linearGradient(listOf(Color(0xFF7060DC), Color(0xFF41345D))),
+                    Brush.linearGradient(listOf(Color(0xFFAB86FF), Color(0xFF5033A0))),
                     shape = MaterialTheme.shapes.extraLarge,
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Outlined.Devices, null, modifier = Modifier.size(48.dp), tint = Color.White)
+            Icon(painterResource(R.drawable.ic_luneta), null, modifier = Modifier.size(70.dp), tint = Color.Unspecified)
         }
         Spacer(Modifier.height(22.dp))
         Text("Luneta", fontSize = 38.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(10.dp))
-        Text(t("subtitle"), color = MaterialTheme.colorScheme.onSurfaceVariant, lineHeight = 24.sp)
+        Text(t("subtitle"), color = Palette.onSurfaceVariant, lineHeight = 24.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun StatusBar(state: PhoneState) {
-    Row(
-        Modifier.fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = .5f))
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(
-            Modifier.size(7.dp)
-                .background(
-                    if (state.status == "connected") Color(0xFF6BDFB1) else Color(0xFFEBC979),
-                    shape = MaterialTheme.shapes.small,
-                )
-        )
-        Spacer(Modifier.width(9.dp))
+    val connected = state.status == "connected"
+    val dot by animateColorAsState(if (connected) Color(0xFF70E4B9) else Color(0xFFFFCC85), label = "connection")
+    val host = state.hosts.find { it.pair.hostId == state.activeHost }?.name.orEmpty()
+    val status = t(when (state.status) {
+        "connecting", "confirm", "connected" -> state.status
+        else -> "offline"
+    })
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(7.dp).background(dot, CircleShape))
+        Spacer(Modifier.width(7.dp))
         Text(
-            t(
-                when (state.status) {
-                    "confirm" -> "confirm"
-                    "connecting" -> "connecting"
-                    "connected" -> "connected"
-                    else -> "offline"
-                }
-            ),
-            fontSize = 12.sp,
-            maxLines = 2,
+            if (connected) "$host · E2E" else status,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (connected) Palette.onSurfaceVariant else dot,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
 private fun ProjectCard(project: JsonObject, onNew: () -> Unit, onHistory: () -> Unit) {
-    Card(Modifier.fillMaxWidth()) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(22.dp), colors = CardDefaults.cardColors(containerColor = Palette.surfaceContainer)) {
         Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.FolderOpen, null, tint = Accent)
@@ -550,7 +597,7 @@ private fun ProjectCard(project: JsonObject, onNew: () -> Unit, onHistory: () ->
             }
             Spacer(Modifier.height(12.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalButton(onClick = onNew) { Text(t("new")) }
+                FilledTonalButton(onClick = onNew, modifier = Modifier.weight(1f), contentPadding = PaddingValues(horizontal = 10.dp)) { Text(t("new"), textAlign = TextAlign.Center) }
                 TextButton(onClick = onHistory) { Text(t("history")) }
             }
         }
@@ -561,15 +608,12 @@ private fun ProjectCard(project: JsonObject, onNew: () -> Unit, onHistory: () ->
 private fun HistoryScreen(state: PhoneState, repo: RemoteRepository) {
     var query by rememberSaveable(state.historyProject) { mutableStateOf("") }
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        TextButton(onClick = repo::closeHistory) {
-            Icon(Icons.Outlined.ArrowBack, null)
-            Text(t("back"))
-        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
                 query,
                 { query = it },
                 placeholder = { Text(t("search")) },
+                shape = RoundedCornerShape(20.dp),
                 singleLine = true,
                 modifier = Modifier.weight(1f),
             )
@@ -584,9 +628,9 @@ private fun HistoryScreen(state: PhoneState, repo: RemoteRepository) {
         ) {
             items(state.history, key = { it.s("id") }) { row ->
                 Card(
-                    Modifier.fillMaxWidth().clickable {
-                        repo.open(state.historyProject, row.s("id"))
-                    }
+                    onClick = { repo.open(state.historyProject, row.s("id")) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
                 ) {
                     Column(Modifier.padding(16.dp)) {
                         Text(row.s("name").ifBlank { "Luneta" }, fontWeight = FontWeight.SemiBold)
@@ -611,20 +655,47 @@ private fun HistoryScreen(state: PhoneState, repo: RemoteRepository) {
     }
 }
 
+private data class ChatMessage(
+    val key: String,
+    val user: Boolean,
+    val text: String,
+    val live: Boolean,
+    val files: List<String>,
+)
+
 @Composable
-private fun MarkdownText(text: String) {
-    val context = LocalContext.current
-    val markwon =
-        remember(context) {
-            Markwon.builder(context)
-                .usePlugin(TablePlugin.create(context))
-                .usePlugin(StrikethroughPlugin.create())
-                .build()
+private fun MessageRow(message: ChatMessage, selected: Boolean, markdown: Markwon) {
+    val background by animateColorAsState(
+        if (selected) Palette.primaryContainer else if (message.user) Palette.surfaceVariant else Color.Transparent,
+        label = "match",
+    )
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = if (message.user) Alignment.End else Alignment.Start) {
+        Surface(
+            color = background,
+            contentColor = Palette.onSurface,
+            shape = RoundedCornerShape(20.dp, 20.dp, if (message.user) 6.dp else 20.dp, 20.dp),
+            border = if (selected) androidx.compose.foundation.BorderStroke(1.dp, Accent) else null,
+            modifier = if (message.user) Modifier.widthIn(max = 340.dp) else Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(if (message.user) 14.dp else 6.dp)) {
+                for (file in message.files) Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.AttachFile, null, Modifier.size(16.dp), tint = Accent)
+                    Text(file, style = MaterialTheme.typography.labelMedium, color = Accent)
+                }
+                if (message.user || message.live) {
+                    SelectionContainer { Text(message.text, lineHeight = 23.sp) }
+                } else MarkdownText(message.text, markdown)
+            }
         }
-    val rendered by
-        produceState<CharSequence>(text, key1 = text) {
-            value = withContext(Dispatchers.Default) { markwon.toMarkdown(text) }
-        }
+        if (!message.user) CopyButton(message.text)
+    }
+}
+
+@Composable
+private fun MarkdownText(text: String, markwon: Markwon) {
+    val rendered by produceState<CharSequence>(text, text, markwon) {
+        value = withContext(Dispatchers.Default) { synchronized(markwon) { markwon.toMarkdown(text) } }
+    }
     AndroidView(
         factory = {
             TextView(it).apply {
@@ -636,7 +707,12 @@ private fun MarkdownText(text: String) {
                 setPadding(0, 4, 0, 4)
             }
         },
-        update = { it.text = rendered },
+        update = {
+            if (it.tag !== rendered) {
+                it.text = rendered
+                it.tag = rendered
+            }
+        },
         modifier = Modifier.fillMaxWidth(),
     )
 }
@@ -660,7 +736,7 @@ private fun CopyButton(value: String) {
 }
 
 @Composable
-private fun Choice(
+internal fun Choice(
     label: String,
     value: String,
     values: List<String>,
@@ -702,208 +778,194 @@ private fun ChatScreen(
     repo: RemoteRepository,
     modifier: Modifier,
     materialActions: MaterialActions?,
+    searching: Boolean,
+    closeSearch: () -> Unit,
 ) {
-    val tab = chat.s("tabId")
-    val target = DraftTarget(state.activeHost, tab)
-    val selectedMaterials = repo.draftMaterials(target)
-    val supportsMaterials = MaterialLimits.from(state.view) != null
-    val active = chat.s("active").isNotBlank()
     val online = state.status == "connected" && chat.b("online")
-    var draft by rememberSaveable(target.key) { mutableStateOf(repo.draft(tab)) }
-    val models = chat.rows("models")
-    var model by
-        rememberSaveable(tab) {
-            mutableStateOf(
-                chat.s("model").ifBlank {
-                    models.find { it.b("default") }?.s("name")
-                        ?: models.firstOrNull()?.s("name").orEmpty()
-                }
-            )
+    val turns = remember(chat["turns"]) { chat.rows("turns") }
+    val messages = remember(turns) {
+        turns.flatMap { turn ->
+            turn.rows("messages").map { message ->
+                ChatMessage(
+                    key = turn.s("id") + ":" + message.s("id"),
+                    user = message.s("who") == "user",
+                    text = message.s("text"),
+                    live = message.b("live"),
+                    files = message.rows("attachments").map { it.s("name") },
+                )
+            }
         }
-    var effort by rememberSaveable(tab) { mutableStateOf(chat.s("effort")) }
-    val chosen = models.find { it.s("name") == model }
-    val efforts =
-        (chosen?.strings("efforts") ?: emptyList()).ifEmpty { listOf(effort.ifBlank { "medium" }) }
-    LaunchedEffect(model) {
-        if (effort !in efforts)
-            effort = chosen?.s("defaultEffort")?.takeIf { it in efforts } ?: efforts.first()
     }
-    LaunchedEffect(state.outbox) {
-        if (repo.draft(tab).isBlank() && state.outbox.none { it.obj("params")?.s("tabId") == tab })
-            draft = ""
-    }
-    val turns = chat.rows("turns")
-    val messages = turns.flatMap { turn ->
-        turn.rows("messages").map { turn.s("id") + ":" + it.s("id") to it }
+    val approvals = chat.rows("approvals")
+    val context = LocalContext.current
+    val markdown = remember(context) {
+        Markwon.builder(context)
+            .usePlugin(TablePlugin.create(context))
+            .usePlugin(StrikethroughPlugin.create())
+            .build()
     }
     val list = rememberLazyListState()
     val scope = rememberCoroutineScope()
     var clearAttempt by remember { mutableStateOf("") }
-    val lastText = messages.lastOrNull()?.second?.s("text").orEmpty()
-    LaunchedEffect(tab) { if (messages.isNotEmpty()) list.scrollToItem(messages.size) }
-    LaunchedEffect(lastText) {
-        val last = list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
-        if (
-            !list.isScrollInProgress &&
-                last >= list.layoutInfo.totalItemsCount - 3 &&
-                list.layoutInfo.totalItemsCount > 0
-        )
-            list.scrollToItem(list.layoutInfo.totalItemsCount - 1)
+    var following by rememberSaveable { mutableStateOf(true) }
+    var newContent by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable(searching) { mutableStateOf("") }
+    var matches by remember(query) { mutableStateOf<List<String>>(emptyList()) }
+    var selected by rememberSaveable(query) { mutableStateOf<String?>(null) }
+    val older = chat.b("older")
+    val currentMessages by rememberUpdatedState(messages)
+    LaunchedEffect(query) {
+        val term = query.trim()
+        if (term.isEmpty()) return@LaunchedEffect
+        // Finish each search even if another chunk of the response arrives meanwhile.
+        snapshotFlow { currentMessages }.collect { snapshot ->
+            val results = withContext(Dispatchers.Default) {
+                snapshot.filter { message ->
+                    message.text.contains(term, ignoreCase = true) || message.files.any { it.contains(term, ignoreCase = true) }
+                }.map { it.key }
+            }
+            matches = results
+            if (selected !in results) selected = results.lastOrNull()
+        }
+    }
+    val position = matches.indexOf(selected)
+    LaunchedEffect(selected, older) {
+        val index = messages.indexOfFirst { it.key == selected }
+        if (index >= 0) {
+            following = false
+            list.animateScrollToItem(index + if (older) 1 else 0)
+        }
+    }
+    // Only an actual scroll can suspend following. Layout changes from the IME,
+    // streaming text or Markdown must not be mistaken for the reader scrolling up.
+    LaunchedEffect(list, searching) {
+        if (searching) return@LaunchedEffect
+        snapshotFlow { list.isScrollInProgress to list.canScrollForward }.collect { (scrolling, below) ->
+            if (scrolling && below) following = false
+            if (!below && !scrolling) {
+                following = true
+                newContent = false
+            }
+        }
+    }
+    LaunchedEffect(following, searching) {
+        if (!following || searching) return@LaunchedEffect
+        snapshotFlow {
+            if (!list.isScrollInProgress && list.canScrollForward) list.layoutInfo.totalItemsCount else 0
+        }.collect { count ->
+            if (count > 0 && following && !list.isScrollInProgress) list.scrollToItem(count - 1)
+        }
+    }
+    val tail = messages.lastOrNull()
+    val changes = Triple(tail?.key, tail?.text, approvals.lastOrNull()?.s("key"))
+    var lastSeen by remember { mutableStateOf(changes) }
+    LaunchedEffect(changes) {
+        if (changes != lastSeen && (!following || searching)) newContent = true
+        lastSeen = changes
     }
     BoxWithConstraints(modifier) {
-        val composerHeight = maxHeight * 0.8f
+        val available = maxHeight
         Column(Modifier.fillMaxSize()) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(
-                    chat.s("title").ifBlank { "Luneta" },
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 2,
-                    modifier = Modifier.weight(1f),
-                )
-                if (active)
-                    IconButton(onClick = repo::stop, enabled = online) {
-                        Icon(
-                            Icons.Outlined.StopCircle,
-                            t("stop"),
-                            tint = MaterialTheme.colorScheme.error,
-                        )
-                    }
-            }
-            LazyColumn(
-                state = list,
-                modifier = Modifier.weight(1f).fillMaxWidth(),
-                contentPadding = PaddingValues(horizontal = 18.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                item(key = "older") {
-                    if (chat.b("older"))
+            if (searching) ConversationSearch(
+                query = query,
+                change = { query = it },
+                position = position,
+                count = matches.size,
+                move = { delta -> if (matches.isNotEmpty()) selected = matches[(position + delta + matches.size) % matches.size] },
+                close = closeSearch,
+                older = older,
+            )
+            Box(Modifier.weight(1f).fillMaxWidth()) {
+                LazyColumn(
+                    state = list,
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    if (older) item(key = "older") {
                         TextButton(onClick = repo::older, enabled = online) { Text(t("older")) }
-                }
-                if (messages.isEmpty())
-                    item {
-                        Text(
-                            t("empty"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(vertical = 40.dp),
-                        )
                     }
-                items(messages, key = { it.first }) { (_, message) ->
-                    val user = message.s("who") == "user"
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        horizontalAlignment = if (user) Alignment.End else Alignment.Start,
-                    ) {
-                        if (user)
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceVariant,
-                                shape = MaterialTheme.shapes.large,
-                                modifier = Modifier.widthIn(max = 340.dp),
-                            ) {
-                                SelectionContainer {
-                                    Text(
-                                        message.s("text"),
-                                        modifier = Modifier.padding(14.dp),
-                                        lineHeight = 23.sp,
-                                    )
-                                }
-                            }
-                        else {
-                            MarkdownText(message.s("text"))
-                            CopyButton(message.s("text"))
+                    if (messages.isEmpty()) item(key = "empty") {
+                        Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                            Icon(Icons.Outlined.AutoAwesome, null, Modifier.size(34.dp), tint = Accent)
+                            Spacer(Modifier.height(14.dp))
+                            Text(t("empty"), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         }
                     }
-                }
-                val last = turns.lastOrNull()
-                val events = last?.rows("events") ?: emptyList()
-                if (events.isNotEmpty())
-                    item(key = "events") {
-                        var expanded by remember { mutableStateOf(false) }
-                        OutlinedCard(Modifier.fillMaxWidth()) {
-                            TextButton(onClick = { expanded = !expanded }) {
-                                Icon(Icons.Outlined.Terminal, null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(7.dp))
-                                Text(t("details") + " (" + events.size + ")")
-                            }
-                            if (expanded)
-                                Column(
-                                    Modifier.padding(14.dp),
-                                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                                ) {
-                                    events.takeLast(20).forEach { event ->
-                                        Text(
-                                            event.s("title"),
-                                            fontSize = 13.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                        )
-                                        val output = event.s("output").ifBlank { event.s("detail") }
-                                        if (output.isNotBlank())
-                                            SelectionContainer {
-                                                Text(
-                                                    output.take(16000),
-                                                    fontFamily = FontFamily.Monospace,
-                                                    fontSize = 11.sp,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                )
-                                            }
+                    items(messages, key = { it.key }) { message ->
+                        MessageRow(message, message.key == selected, markdown)
+                    }
+                    val last = turns.lastOrNull()
+                    val events = last?.rows("events") ?: emptyList()
+                    if (events.isNotEmpty())
+                        item(key = "events") {
+                            var expanded by remember { mutableStateOf(false) }
+                            OutlinedCard(Modifier.fillMaxWidth()) {
+                                TextButton(onClick = {
+                                    expanded = !expanded
+                                    if (expanded) following = false
+                                }) {
+                                    Icon(Icons.Outlined.Terminal, null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(7.dp))
+                                    Text(t("details") + " (" + events.size + ")")
+                                }
+                                if (expanded)
+                                    Column(
+                                        Modifier.padding(14.dp),
+                                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                                    ) {
+                                        events.takeLast(20).forEach { event ->
+                                            Text(
+                                                event.s("title"),
+                                                fontSize = 13.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                            )
+                                            val output = event.s("output").ifBlank { event.s("detail") }
+                                            if (output.isNotBlank())
+                                                SelectionContainer {
+                                                    Text(
+                                                        output.take(16000),
+                                                        fontFamily = FontFamily.Monospace,
+                                                        fontSize = 11.sp,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    )
+                                                }
+                                        }
                                     }
-                                }
+                            }
+                        }
+                    items(approvals, key = { "approval:" + it.s("key") }) { approval ->
+                        ApprovalCard(approval, online) { allow, answers ->
+                            repo.decide(approval, allow, answers)
                         }
                     }
-                items(chat.rows("approvals"), key = { "approval:" + it.s("key") }) { approval ->
-                    ApprovalCard(approval, online) { allow, answers ->
-                        repo.decide(approval, allow, answers)
-                    }
+                    if (last?.s("error")?.isNotBlank() == true)
+                        item { Text(last.s("error"), color = MaterialTheme.colorScheme.error) }
+                    item(key = "end") { Spacer(Modifier.height(1.dp)) }
                 }
-                if (last?.s("error")?.isNotBlank() == true)
-                    item { Text(last.s("error"), color = MaterialTheme.colorScheme.error) }
-            }
-            Column(Modifier.fillMaxWidth().heightIn(max = composerHeight).verticalScroll(rememberScrollState())) {
-                PendingMaterials(state, repo, online) { clearAttempt = it }
-                Surface(tonalElevation = 4.dp) {
-                    Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Row {
-                            Choice(t("model"), model, models.map { it.s("name") }, !active) { model = it }
-                            Choice(t("effort"), effort.ifBlank { efforts.first() }, efforts, !active) {
-                                effort = it
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = !searching && !following,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp),
+                ) {
+                    FilledTonalButton(
+                        onClick = {
+                            scope.launch {
+                                list.animateScrollToItem((list.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+                                following = true
+                                newContent = false
                             }
-                        }
-                        MaterialComposer(state, target, repo, materialActions)
-                        OutlinedTextField(
-                            value = draft,
-                            onValueChange = {
-                                if (it.length <= 64000) {
-                                    draft = it
-                                    repo.saveDraft(tab, it)
-                                }
-                            },
-                            placeholder = { Text(t(if (active) "hint" else "message")) },
-                            minLines = 2,
-                            maxLines = 6,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            if (selectedMaterials.isNotEmpty() && (active || !supportsMaterials))
-                                TextButton(onClick = { repo.send(draft, model, effort.ifBlank { efforts.first() }, active, textOnly = true) },
-                                    enabled = online && draft.isNotBlank() && state.outbox.isEmpty() && state.preparing == null) { Text(t("send_text_only"), fontSize = 12.sp) }
-                            Button(
-                                onClick = {
-                                    repo.send(draft, model, effort.ifBlank { efforts.first() }, active)
-                                },
-                                enabled = online && draft.isNotBlank() && state.outbox.isEmpty() && state.preparing == null &&
-                                    (selectedMaterials.isEmpty() || (supportsMaterials && !active)),
-                                modifier = Modifier.padding(top = 8.dp),
-                            ) {
-                                Icon(Icons.Outlined.Send, null, modifier = Modifier.size(17.dp))
-                                Spacer(Modifier.width(8.dp))
-                                Text(t(if (active) "steer" else "send"))
-                            }
+                        },
+                        contentPadding = PaddingValues(12.dp),
+                    ) {
+                        Icon(Icons.Outlined.ArrowDownward, t("latest"))
+                        if (newContent) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(t("new_content"))
                         }
                     }
                 }
             }
+            ChatComposer(state, chat, repo, materialActions, available, online, searching) { clearAttempt = it }
         }
     }
     if (clearAttempt.isNotBlank())

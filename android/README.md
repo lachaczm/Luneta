@@ -1,12 +1,14 @@
-# Luneta Android 1.1.0
+# Luneta Android 1.2.0
 
 **Polski** · English · Русский
 
 ## Polski
 
-Wymagania: Android 8 lub nowszy, połączona Luneta na komputerze i własny Codex CLI. Zdjęcia i pliki wymagają **Windows 2.6.0 lub nowszego**. Z Windows 2.5.0 nadal działa czat tekstowy. Aktualizację APK instaluje użytkownik; zachowaj aplikację i jej dane podczas aktualizacji z 1.0.0.
+**Wyszukiwanie w czacie.** Dotknij lupy, aby przeszukać wczytane wiadomości i nazwy załączników. Strzałki przełączają pasujące wiadomości, zaczynając od najnowszej. Zamknij wyszukiwanie, aby wrócić do szkicu z zachowanym modelem i poziomem rozumowania. Strzałka w dół pod rozmową przenosi do najnowszej odpowiedzi. Ustawienia modelu otworzysz ikoną suwaków obok pola wiadomości.
 
-1. Zainstaluj podpisany `Luneta-Android-1.1.0.apk`. Przy pierwszej instalacji Android może poprosić o zgodę na instalowanie z używanej przeglądarki lub menedżera plików.
+Wymagania: Android 8 lub nowszy, połączona Luneta na komputerze i własny Codex CLI. Zdjęcia i pliki wymagają **Windows 2.6.0 lub nowszego**. Z Windows 2.5.0 nadal działa czat tekstowy. Aktualizację APK instaluje użytkownik; zachowaj aplikację i jej dane podczas aktualizacji z 1.0.0 lub 1.1.0.
+
+1. Zainstaluj podpisany [Luneta-Android-1.2.0.apk](https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-Android-1.2.0.apk). Przy pierwszej instalacji Android może poprosić o zgodę na instalowanie z używanej przeglądarki lub menedżera plików.
 2. Na komputerze otwórz **Ustawienia → Dostęp zdalny**, udostępnij wybrane projekty, włącz połączenie i wybierz **Dodaj telefon**. W telefonie zeskanuj QR lub wklej kod. Potwierdź telefon na komputerze w ciągu pięciu minut. Dotychczasowe parowanie pozostaje po aktualizacji.
 3. Otwórz właściwą rozmowę i wybierz **Dodaj materiał → Zdjęcia z galerii / Zrób zdjęcie / Wybierz pliki**. Aparat wymaga uprawnienia; odmowa pozostawia możliwość używania galerii i plików. Wybór systemowy można anulować.
 4. Dotknij miniatury lub nazwy, aby obejrzeć zdjęcie lub dane pliku. Krzyżyk usuwa pojedynczy materiał ze szkicu. Dodaj opis zadania i wyślij wiadomość. Materiały trafią razem z tekstem do wybranej rozmowy.
@@ -21,9 +23,11 @@ Przy starszej Lunecie na PC zobaczysz wymaganie aktualizacji komputera. Możesz 
 
 ## English
 
-Requires Android 8 or later, a connected Luneta computer and your own Codex CLI. Photos and files require **Windows 2.6.0 or later**. Text chat remains available with Windows 2.5.0. Install the APK update yourself, keeping the existing app and its data when updating from 1.0.0.
+**Search in chat.** Tap the magnifying glass to search loaded messages and attachment names. Use the arrows to move between matching messages, starting at the newest one. Close search to return to your draft with the same model and reasoning level. Tap the down arrow below the conversation to jump to the latest reply. The sliders next to the message field open the model settings.
 
-1. Install the signed `Luneta-Android-1.1.0.apk`. Android may ask you to allow installation from your browser or file manager.
+Requires Android 8 or later, a connected Luneta computer and your own Codex CLI. Photos and files require **Windows 2.6.0 or later**. Text chat remains available with Windows 2.5.0. Install the APK update yourself, keeping the existing app and its data when updating from 1.0.0 or 1.1.0.
+
+1. Install the signed [Luneta-Android-1.2.0.apk](https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-Android-1.2.0.apk). Android may ask you to allow installation from your browser or file manager.
 2. On the PC, open **Settings → Remote access**, share your selected projects, enable the connection and choose **Add phone**. Scan the QR code or paste the code on the phone. Confirm the phone on the PC within five minutes. Existing pairing survives the update.
 3. Open the intended conversation and choose **Add attachment → Photos from gallery / Take a photo / Choose files**. The camera needs permission; denying it leaves the gallery and file picker available. You can cancel either system picker.
 4. Tap a thumbnail or name to preview the photo or file details. Use the cross to remove one attachment. Add a task description and send the message. Text and attachments go together to the selected conversation.
@@ -38,9 +42,11 @@ An older PC shows an update requirement. Text can still be sent on its own while
 
 ## Русский
 
-Требуются Android 8 или новее, подключённый компьютер с Luneta и ваш Codex CLI. Для фото и файлов нужна **Windows 2.6.0 или новее**. С Windows 2.5.0 текстовый чат продолжает работать. Обновление APK пользователь устанавливает сам, сохраняя приложение и его данные при переходе с 1.0.0.
+**Поиск в чате.** Нажмите на лупу, чтобы искать в загруженных сообщениях и названиях вложений. Стрелки переключают найденные сообщения, начиная с последнего. Закройте поиск, чтобы вернуться к черновику с выбранной моделью и уровнем рассуждения. Стрелка вниз под беседой ведёт к последнему ответу. Значок с ползунками рядом с полем ввода открывает настройки модели.
 
-1. Установите подписанный `Luneta-Android-1.1.0.apk`. Android может запросить разрешение на установку из браузера или файлового менеджера.
+Требуются Android 8 или новее, подключённый компьютер с Luneta и ваш Codex CLI. Для фото и файлов нужна **Windows 2.6.0 или новее**. С Windows 2.5.0 текстовый чат продолжает работать. Обновление APK пользователь устанавливает сам, сохраняя приложение и его данные при переходе с 1.0.0 или 1.1.0.
+
+1. Установите подписанный [Luneta-Android-1.2.0.apk](https://github.com/lachaczm/Luneta/releases/download/v2.7.0/Luneta-Android-1.2.0.apk). Android может запросить разрешение на установку из браузера или файлового менеджера.
 2. На ПК откройте **Настройки → Удалённый доступ**, разрешите выбранные проекты, включите подключение и нажмите **Добавить телефон**. Отсканируйте QR-код или вставьте код в телефоне. Подтвердите устройство на ПК в течение пяти минут. Существующее сопряжение сохраняется после обновления.
 3. Откройте нужный разговор и выберите **Добавить вложение → Фото из галереи / Сделать фото / Выбрать файлы**. Для камеры нужно разрешение; после отказа галерея и файлы остаются доступны. Системный выбор можно отменить.
 4. Нажмите на миниатюру или название для просмотра фото или сведений о файле. Крестик удаляет одно вложение из черновика. Добавьте описание задачи и отправьте сообщение. Текст и материалы попадут вместе в выбранный разговор.
@@ -55,10 +61,10 @@ An older PC shows an update requirement. Text can still be sent on its own while
 
 ## Build and verification
 
-Application ID: `io.github.lachaczm.luneta.android`; version: `1.1.0`; versionCode: `2`; minSdk: `26`; targetSdk: `36`.
+Application ID: `io.github.lachaczm.luneta.android`; version: `1.2.0`; versionCode: `3`; minSdk: `26`; targetSdk: `36`.
 
 Release certificate SHA-256: `e5f33a6f81f7e26f57db24df20f9e1c3f806789c613acab7adecfd6f9e27b982`.
 
 Use the existing private signing and Firebase configuration. Build with Gradle tasks `:app:assembleRelease :app:testDebugUnitTest :app:lintDebug`; verify and collect with `node scripts/android-release.mjs` from the repository root. The release verifier checks package/version, the expected certificate, APK v2 signing, absence of the debug flag, and Firebase resources. Do not put signing secrets in the repository.
 
-Instrumented transport tests: run `MaterialJourneyTest#prepareAndPauseForProcessRestart`, force-stop the test app, then run `MaterialJourneyTest#resumeAfterProcessRestartAndExerciseFailures`. Run `MaterialPickerUiTest` separately with a fresh test profile. These use `qa/android-host.mts`, its local relay and synthetic CLI. `RemoteJourneyTest` covers the existing text chat. Use a headless emulator and isolated test ports; the normal desktop installation is not needed.
+Instrumented transport tests: run `MaterialJourneyTest#prepareAndPauseForProcessRestart`, force-stop the test app, then run `MaterialJourneyTest#resumeAfterProcessRestartAndExerciseFailures`. Run `MaterialPickerUiTest` separately with a fresh test profile. These use `qa/android-host.mts`, its local relay and synthetic CLI. `RemoteJourneyTest` covers the existing text chat. `ChatUiTest` checks search, incoming messages, model settings, draft retention and navigation to the latest reply. Run the complete sequence with `node qa/android-journeys.mjs` from the repository root on the isolated QA emulator. Use a headless emulator and isolated test ports; the normal desktop installation is not needed.

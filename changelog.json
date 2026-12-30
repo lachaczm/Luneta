@@ -1,5 +1,42 @@
 [
   {
+    "version": "2.7.0",
+    "date": "2026-12-30",
+    "name": "Centrum pracy i nowy czat na Androidzie",
+    "added": [
+      "Windows: otwórz Centrum pracy z paska narzędzi lub skrótem Ctrl+Shift+K. Filtry z licznikami pokazują zadania w toku, oczekujące decyzje, błędy, szkice i kolejkę.",
+      "Znajdź kartę po tytule, projekcie lub identyfikatorze rozmowy. Strzałkami wybierz wynik i naciśnij Enter, aby do niego przejść. Ctrl+K nadal otwiera historię.",
+      "Android 1.2.0: ciemny motyw z fioletowymi akcentami, płynne przejścia, nowy ekran startowy i mniejsze pole wiadomości. Ustawienia modelu i poziomu rozumowania są pod ikoną suwaków.",
+      "Lupa na telefonie przeszukuje wczytane wiadomości i nazwy załączników. Strzałkami przechodzisz między wynikami. Gdy czytasz wcześniejsze wiadomości, możesz wrócić do najnowszej odpowiedzi jednym dotknięciem."
+    ],
+    "fixed": [],
+    "removed": [],
+    "translations": {
+      "en": {
+        "name": "Work center and a new Android chat",
+        "added": [
+          "Windows: open Work center from the toolbar or press Ctrl+Shift+K. Filters show counts for running tasks, pending decisions, errors, drafts and the queue.",
+          "Find a tab by title, project or conversation ID. Use the arrow keys to select a result and press Enter to open it. Ctrl+K still opens history.",
+          "Android 1.2.0 adds a dark theme with purple accents, smooth transitions, a new home screen and a more compact message box. Tap the sliders to choose a model and reasoning level.",
+          "Tap the magnifying glass on your phone to search loaded messages and attachment names. Use the arrows to move between matches. When reading older messages, jump back to the latest reply with one tap."
+        ],
+        "fixed": [],
+        "removed": []
+      },
+      "ru": {
+        "name": "Центр работы и новый чат на Android",
+        "added": [
+          "Windows: откройте Центр работы на панели инструментов или нажмите Ctrl+Shift+K. Фильтры со счётчиками показывают активные задачи, ожидающие решения, ошибки, черновики и очередь.",
+          "Найдите вкладку по названию, проекту или идентификатору беседы. Выберите результат стрелками и нажмите Enter, чтобы открыть его. Ctrl+K по-прежнему открывает историю.",
+          "Android 1.2.0: тёмная тема с фиолетовыми акцентами, плавные переходы, новый начальный экран и компактное поле ввода. Нажмите на значок с ползунками, чтобы выбрать модель и уровень рассуждения.",
+          "Нажмите на лупу на телефоне, чтобы искать в загруженных сообщениях и названиях вложений. Стрелки переключают результаты. При чтении старых сообщений можно вернуться к последнему ответу одним касанием."
+        ],
+        "fixed": [],
+        "removed": []
+      }
+    }
+  },
+  {
     "version": "2.6.0",
     "date": "2026-12-30",
     "name": "Materiały z telefonu",

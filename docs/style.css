@@ -378,6 +378,14 @@ h1 path + path {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
+.android-jump {
+  display: inline-block;
+  margin-top: 12px;
+  color: #b9b9ff;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
 
 /* Screenshot gallery */
 .gallery {
@@ -660,6 +668,37 @@ details a {
 .packages .meta {
   justify-content: center;
   font-size: 14px;
+}
+.start:has(#android) {
+  row-gap: 34px;
+}
+#android {
+  grid-column: 1 / -1;
+}
+#android p + p,
+#android .button + p {
+  margin-top: 12px;
+}
+@media (min-width: 881px) {
+  #android {
+    display: grid;
+    column-gap: 6%;
+    grid-template-columns: 1.18fr 1fr;
+  }
+  #android h3,
+  #android p {
+    grid-column: 1;
+  }
+  #android .button {
+    grid-column: 2;
+    align-self: center;
+  }
+  #android .primary {
+    grid-row: 3;
+  }
+  #android .button:last-child {
+    grid-row: 5;
+  }
 }
 .notice {
   font-size: 14px;

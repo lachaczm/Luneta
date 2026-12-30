@@ -122,6 +122,7 @@ if (materialQA) {
   const realView = (host as any).view.bind(host)
   ;(host as any).view = (...args: unknown[]) => {
     const view = realView(...args)
+    view.host.name = 'Komputer QA'
     if (legacy) delete view.capabilities
     return view
   }
@@ -176,6 +177,7 @@ const server = createServer(async (req, res) => {
       chunkDelay = 0
       dropSendReply = false
       dropSendRequest = false
+      desktop.title = ''
       desktop.ctl.s.active = ''
       desktop.ctl.s.approvals = []
       desktop.ctl.s.turns = []
@@ -229,6 +231,34 @@ const server = createServer(async (req, res) => {
         eventId: kind + ':' + createHash('sha256').update(id).digest('hex').slice(0, 48),
         tabId: s.tabId,
       }
+    } else if (route === '/chat') {
+      const s = desktop.ctl.s
+      desktop.title = 'Plan obserwacji'
+      const topics = [
+        'Jak przygotować się na wieczór?', 'Co zabrać ze sobą?', 'Wybierz punkt obserwacji.',
+        'Zaznacz na mapie gwiazdozbiór Oriona.', 'Zaplanuj drogę powrotną.', 'Jak ustawić statyw?',
+        'Dodaj listę potrzebnych akcesoriów.', 'Przygotuj szkic nieba.', 'Sprawdź ustawienie ostrości.',
+        'Uwzględnij przerwę na herbatę.', 'Ile czasu zostało?', 'Zapisz plan na jutro.',
+      ]
+      s.turns = topics.map((text, i) => {
+        const at = Date.now() - (topics.length - i) * 60_000
+        return {
+          id: 'sky-' + i, start: at, status: 'completed', end: at + 1000, events: [],
+          messages: [
+            { id: 'q', who: 'user', text, at, live: false },
+            { id: 'a', who: 'assistant', at: at + 1000, live: false,
+              text: i === 8 ? 'Odszukaj jasną gwiazdę w pasie Oriona.' : 'Punkt **' + (i + 1) + '** zapisany w planie.' },
+          ],
+        }
+      })
+      host!.observe(true)
+    } else if (route === '/chat-update') {
+      const at = Date.now()
+      desktop.ctl.s.turns.push({
+        id: 'sky-summary', start: at, status: 'completed', end: at, events: [],
+        messages: [{ id: 'a', who: 'assistant', at, live: false, text: 'Podsumowanie obserwacji jest gotowe.' }],
+      })
+      host!.observe()
     } else if (route === '/complete') {
       for (const p of w.pages) {
         p.ctl.s.active = ''

@@ -171,13 +171,13 @@
     "Your AI workspace",
     "Ваше рабочее пространство с ИИ"
   ],
-  "Projekty i rozmowy": [
-    "Projects and conversations",
-    "Проекты и беседы"
+  "Centrum pracy": [
+    "Work center",
+    "Центр работы"
   ],
-  "Otwórz folder, przypnij projekt i pracuj w kilku kartach. Dodawaj do rozmowy pliki i obrazy.": [
-    "Open a folder, pin a project and work across tabs. Add files and images to the chat.",
-    "Откройте папку, закрепите проект и работайте в нескольких вкладках. Добавляйте в беседу файлы и изображения."
+  "Naciśnij Ctrl + Shift + K, aby znaleźć otwartą kartę po tytule, ścieżce projektu lub ID. Sprawdź, gdzie czekają decyzje, szkice i zadania w kolejce.": [
+    "Press Ctrl + Shift + K to find an open tab by title, project path or ID. See which tabs have pending decisions, drafts or queued tasks.",
+    "Нажмите Ctrl + Shift + K, чтобы найти открытую вкладку по названию, пути проекта или ID. Узнайте, где остались черновики, задачи в очереди или вопросы, требующие решения."
   ],
   "Kolejka zadań": [
     "Task queue",
@@ -403,9 +403,9 @@
     "Your Codex CLI from your phone, wherever you are.",
     "Ваш Codex CLI с телефона, в том числе вне дома."
   ],
-  "Wymaga Androida 8 lub nowszego oraz włączonej Lunety 2.5.0 na komputerze. Czat, historia, projekty, modele, wskazówki, stop i zgody. Powiadomienia o odpowiedzi i oczekującej decyzji.": [
-    "Requires Android 8 or later and Luneta 2.5.0 running on your PC. Chat, history, projects, models, steering, stop and approvals. Notifications for answers and pending decisions.",
-    "Нужны Android 8 или новее и запущенная Luneta 2.5.0 на ПК. Чат, история, проекты, модели, указания, остановка и подтверждения. Уведомления об ответах и ожидающих решениях."
+  "Wymaga Androida 8 lub nowszego i włączonego komputera. Czat tekstowy działa od Lunety 2.5.0 na PC. Do zdjęć z galerii i aparatu oraz plików potrzebujesz Lunety 2.6.0 lub nowszej na PC.": [
+    "Requires Android 8 or later and a running PC. Text chat works with Luneta 2.5.0 or later on the PC. Gallery photos, camera photos and files require Luneta 2.6.0 or later on the PC.",
+    "Нужны Android 8 или новее и включённый компьютер. Для текстового чата требуется Luneta 2.5.0 или новее на ПК, а для фотографий из галереи, снимков камеры и файлов — Luneta 2.6.0 или новее на ПК."
   ],
   "Pobierz APK": [
     "Download APK",
@@ -419,8 +419,8 @@
     "Pairing and Android guide",
     "Сопряжение и руководство Android"
   ],
-  "Android 1.1.0 dodaje zdjęcia z galerii i aparatu oraz pliki, z podglądem i wznawianiem przesyłania. Materiały wymagają Windows 2.6.0; z Windows 2.5.0 działa czat tekstowy.": [
-    "Android 1.1.0 adds gallery and camera photos and files, with previews and resumable uploads. Attachments require Windows 2.6.0; text chat works with Windows 2.5.0.",
-    "Android 1.1.0 добавляет фотографии из галереи и с камеры и файлы, с просмотром и продолжением передачи. Для вложений нужна Windows 2.6.0; с Windows 2.5.0 работает текстовый чат."
+  "W ciemnym czacie z fioletowymi akcentami dotknij lupy, aby znaleźć wiadomość lub nazwę załącznika. Strzałka w dół przenosi do najnowszej odpowiedzi, a suwaki otwierają ustawienia modelu.": [
+    "In the dark chat with violet accents, tap the magnifying glass to find a message or attachment name. The down arrow takes you to the latest reply. Tap the sliders to open model settings.",
+    "В тёмном чате с фиолетовыми акцентами нажмите лупу, чтобы найти сообщение или название вложения. Стрелка вниз ведёт к последнему ответу, а значок с ползунками открывает настройки модели."
   ]
 }

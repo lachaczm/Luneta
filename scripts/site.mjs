@@ -248,13 +248,14 @@ export function renderIndex(release, history, language) {
   let android = ''
   if (release.assets?.some((asset) => asset.name === name)) {
     const asset = releaseAsset(release, version, name)
-    android = html
-      .slice(begin, end)
-      .replaceAll('{{ANDROID_VERSION}}', mobile.version)
-      .replaceAll('{{ANDROID_URL}}', asset.url)
-      .replaceAll('{{ANDROID_SIZE}}', Math.max(1, Math.round(asset.size / 1_000_000)) + ' MB')
+    android = labels(html.slice(begin, end), {
+      'android-version': mobile.version,
+      'android-size': Math.max(1, Math.round(asset.size / 1_000_000)) + ' MB',
+    })
+    android = fill(android, /(data-mobile="apk"\s+href=")[^"]*/g, 1, (_, start) => start + asset.url)
   }
   html = html.slice(0, begin) + android + html.slice(end + '<!-- /android -->'.length)
+  if (!android) html = fill(html, /<a class="android-jump" href="#android">[^<]*<\/a>/g, 1, () => '')
   for (const [key, href] of Object.entries(links)) {
     const pattern = new RegExp(`(data-release="${key}"\\s+href=")[^"]*`, 'g')
     html = fill(html, pattern, key === 'notes' ? 1 : 2, (_, start) => start + href)

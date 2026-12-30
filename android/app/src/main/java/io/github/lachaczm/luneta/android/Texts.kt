@@ -23,9 +23,9 @@ object Texts {
                 ),
             "pair_help" to
                 listOf(
-                    "Na komputerze otwórz Lunetę 2.5 → Ustawienia → Dostęp zdalny. Udostępnij projekt i pokaż kod QR.",
-                    "On your computer open Luneta 2.5 → Settings → Remote access. Share a project and show the QR code.",
-                    "На компьютере откройте Luneta 2.5 → Настройки → Удалённый доступ. Выберите проект и покажите QR-код.",
+                    "Na komputerze otwórz Ustawienia → Dostęp zdalny w Lunecie. Udostępnij projekt i pokaż kod QR.",
+                    "In Luneta on your computer, open Settings → Remote access. Share a project and show the QR code.",
+                    "В Luneta на компьютере откройте Настройки → Удалённый доступ. Выберите проект и покажите QR-код.",
                 ),
             "confirm" to
                 listOf(
@@ -59,6 +59,16 @@ object Texts {
             "new" to listOf("Nowa rozmowa", "New conversation", "Новый разговор"),
             "tabs" to listOf("Otwarte rozmowy", "Open conversations", "Открытые разговоры"),
             "search" to listOf("Szukaj w historii", "Search history", "Поиск в истории"),
+            "chat_search" to listOf("Szukaj w rozmowie", "Search conversation", "Поиск в чате"),
+            "loaded_only" to listOf("Przeszukujesz tylko wczytane wiadomości", "Searching loaded messages only", "Поиск только по загруженным сообщениям"),
+            "no_matches" to listOf("Brak wyników", "No matches", "Нет совпадений"),
+            "previous_match" to listOf("Poprzedni wynik", "Previous match", "Предыдущее совпадение"),
+            "next_match" to listOf("Następny wynik", "Next match", "Следующее совпадение"),
+            "latest" to listOf("Na koniec rozmowy", "Jump to latest", "К последнему сообщению"),
+            "new_content" to listOf("Nowa treść", "New content", "Новые сообщения"),
+            "options" to listOf("Model i rozumowanie", "Model and reasoning", "Модель и рассуждение"),
+            "working" to listOf("W toku", "Working", "В работе"),
+            "more_options" to listOf("Więcej opcji", "More options", "Другие параметры"),
             "more" to listOf("Wczytaj więcej", "Load more", "Загрузить ещё"),
             "older" to listOf("Starsze wiadomości", "Older messages", "Предыдущие сообщения"),
             "empty" to
@@ -158,7 +168,6 @@ object Texts {
                     "This sends nothing. Before sending again, make sure Codex did not accept the previous message.",
                     "Это действие ничего не отправляет. Перед повтором убедитесь, что Codex не принял предыдущее сообщение.",
                 ),
-            "new_content" to listOf("Nowa treść ↓", "New content ↓", "Новое содержимое ↓"),
             "details" to listOf("Szczegóły zadania", "Task details", "Сведения о задаче"),
             "SENT" to listOf("Wysłano", "Sent", "Отправлено"),
             "SENDING" to listOf("Wysyłanie…", "Sending…", "Отправка…"),

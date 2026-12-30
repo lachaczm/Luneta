@@ -32,29 +32,32 @@ private fun MaterialImage(material: DraftMaterial, repo: RemoteRepository, modif
 }
 
 @Composable
-fun MaterialComposer(state: PhoneState, target: DraftTarget, repo: RemoteRepository, actions: MaterialActions?) {
-    val selected = repo.draftMaterials(target)
+fun MaterialButton(state: PhoneState, target: DraftTarget, repo: RemoteRepository, actions: MaterialActions?, count: Int) {
+    val limits = MaterialLimits.from(state.view)
+    val enabled = limits != null && count < limits.count && actions != null &&
+        state.preparing == null && !repo.materialsLocked(target)
+    var menu by remember(target.key) { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { menu = true }, enabled = enabled) {
+            Icon(Icons.Outlined.AddCircleOutline, t("add_material"), tint = if (enabled) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+        }
+        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+            DropdownMenuItem(text = { Text(t("gallery")) }, leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, null) }, onClick = { menu = false; actions?.gallery?.invoke(target) })
+            DropdownMenuItem(text = { Text(t("camera")) }, leadingIcon = { Icon(Icons.Outlined.PhotoCamera, null) }, onClick = { menu = false; actions?.camera?.invoke(target) })
+            DropdownMenuItem(text = { Text(t("files")) }, leadingIcon = { Icon(Icons.Outlined.Description, null) }, onClick = { menu = false; actions?.files?.invoke(target) })
+        }
+    }
+}
+
+@Composable
+fun MaterialComposer(state: PhoneState, target: DraftTarget, repo: RemoteRepository, selected: List<DraftMaterial>) {
     val limits = MaterialLimits.from(state.view)
     val supported = limits != null
     val maximum = limits?.count ?: MaterialLimits().count
     val locked = repo.materialsLocked(target) || state.preparing == target
-    var menu by remember(target.key) { mutableStateOf(false) }
     var preview by remember(target.key) { mutableStateOf<DraftMaterial?>(null) }
     val context = LocalContext.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Box {
-            TextButton(onClick = { menu = true }, enabled = supported && !locked && state.preparing == null && selected.size < maximum && actions != null) {
-                Icon(Icons.Outlined.AttachFile, null, Modifier.size(18.dp))
-                Text(t("add_material"), fontSize = 12.sp)
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(text = { Text(t("gallery")) }, leadingIcon = { Icon(Icons.Outlined.PhotoLibrary, null) }, onClick = { menu = false; actions?.gallery?.invoke(target) })
-                DropdownMenuItem(text = { Text(t("camera")) }, leadingIcon = { Icon(Icons.Outlined.PhotoCamera, null) }, onClick = { menu = false; actions?.camera?.invoke(target) })
-                DropdownMenuItem(text = { Text(t("files")) }, leadingIcon = { Icon(Icons.Outlined.Description, null) }, onClick = { menu = false; actions?.files?.invoke(target) })
-            }
-        }
-        if (selected.isNotEmpty()) Text("${selected.size}/$maximum · ${Formatter.formatFileSize(context, selected.sumOf { it.size })}", fontSize = 11.sp)
-    }
+    if (selected.isNotEmpty()) Text("${selected.size}/$maximum · ${Formatter.formatFileSize(context, selected.sumOf { it.size })}", fontSize = 11.sp)
     if (!supported) Text(t("MATERIAL_UPDATE"), fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     if (selected.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().heightIn(max = 92.dp)) {
         items(selected, key = { it.id }) { material ->

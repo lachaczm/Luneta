@@ -5,6 +5,7 @@ import { useEffect, useState, useRef, type PointerEvent, type KeyboardEvent as K
 import { createRoot } from 'react-dom/client'
 import {
   Settings2,
+  LayoutDashboard,
   ListOrdered,
   Ellipsis,
   Star,
@@ -35,6 +36,7 @@ import type { State, Prefs } from '../shared.ts'
 import { observeView } from './view.ts'
 import { nameOf, ago, CopyButton, Modal } from './format.tsx'
 import { HistoryDialog } from './history.tsx'
+import { WorkCenter } from './work-center.tsx'
 import { Chat } from './chat.tsx'
 import { Inspector } from './inspector.tsx'
 import './ui.css'
@@ -318,6 +320,7 @@ function Workbench({ s }: { s: State }) {
   const [drag, dragging] = useState(false)
   const [ignored, ignore] = useState('')
   const [library, browse] = useState(false)
+  const [workCenter, showWorkCenter] = useState(false)
   const [focused, focus] = useState(false)
   const [settings, configure] = useState<boolean | 'profiles' | 'updates'>(false),
     [scope, projectOnly] = useState(false),
@@ -407,23 +410,24 @@ function Workbench({ s }: { s: State }) {
         void run(api.selectTab(s.tabs[(i + (e.shiftKey ? -1 : 1) + s.tabs.length) % s.tabs.length].id))
         return
       }
-      if (e.shiftKey) return
-      if (shortcut(e) === ',') {
-        e.preventDefault()
-        configure(true)
-      }
-      if (shortcut(e) === 'w') {
-        e.preventDefault()
-        closeTab(s.tabId)
-      }
-      if (shortcut(e) === 'q') {
-        e.preventDefault()
-        showQueue()
-      }
       const k = shortcut(e)
       if (k === 'k') {
         e.preventDefault()
-        showHistory()
+        if (e.shiftKey) showWorkCenter(true)
+        else showHistory()
+      }
+      if (e.shiftKey) return
+      if (k === ',') {
+        e.preventDefault()
+        configure(true)
+      }
+      if (k === 'w') {
+        e.preventDefault()
+        closeTab(s.tabId)
+      }
+      if (k === 'q') {
+        e.preventDefault()
+        showQueue()
       }
       if (k === '.') {
         e.preventDefault()
@@ -558,6 +562,16 @@ function Workbench({ s }: { s: State }) {
               {background.waiting ? tr('Decyzja') : tr('W toku')}
             </button>
           )}
+          <button
+            className="icon"
+            aria-label={tr('Centrum pracy')}
+            aria-keyshortcuts="Control+Shift+K"
+            aria-haspopup="dialog"
+            title={tr('Centrum pracy') + ' (Ctrl+Shift+K)'}
+            onClick={() => showWorkCenter(true)}
+          >
+            <LayoutDashboard size={17} />
+          </button>
           <button
             className={'queue-command ' + (s.paused ? 'paused' : '')}
             title={tr('Otwórz kolejkę (Ctrl+Q)')}
@@ -764,6 +778,21 @@ function Workbench({ s }: { s: State }) {
           close={() => configure(false)}
           preview={() => show(1)}
           report={warn}
+        />
+      )}
+      {workCenter && (
+        <WorkCenter
+          s={s}
+          close={() => showWorkCenter(false)}
+          open={(id) => {
+            showWorkCenter(false)
+            show(1)
+            if (id !== s.tabId) void run(api.selectTab(id))
+          }}
+          queue={() => {
+            showWorkCenter(false)
+            showQueue()
+          }}
         />
       )}
       {library && (

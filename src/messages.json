@@ -1491,6 +1491,42 @@
     "Keyboard shortcuts",
     "Сочетания клавиш"
   ],
+  "Centrum pracy": [
+    "Work center",
+    "Центр работы"
+  ],
+  "Szukaj po tytule, projekcie lub ID rozmowy…": [
+    "Search by title, project or conversation ID…",
+    "Поиск по названию, проекту или ID беседы…"
+  ],
+  "Błędy": [
+    "Errors",
+    "Ошибки"
+  ],
+  "Szkice": [
+    "Drafts",
+    "Черновики"
+  ],
+  "Szkic": [
+    "Draft",
+    "Черновик"
+  ],
+  "Bieżąca karta": [
+    "Current tab",
+    "Текущая вкладка"
+  ],
+  "Bez projektu": [
+    "No project",
+    "Без проекта"
+  ],
+  "Brak aktywnego zadania": [
+    "No active task",
+    "Нет активной задачи"
+  ],
+  "Nieznany stan": [
+    "Unknown status",
+    "Неизвестный статус"
+  ],
   "Nowa karta": [
     "New tab",
     "Новая вкладка"
