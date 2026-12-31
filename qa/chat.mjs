@@ -36,6 +36,23 @@ const result = async (counter, label) => {
   await page.locator('.chat-find [role=status]').filter({ hasText: counter }).waitFor()
   if (label) assert((await current.innerText()).includes(label))
 }
+// Let input arrive before the next application animation frame, as it can on
+// a busy CI runner. Playwright's select and Delete are separate browser tasks.
+const deferFrames = () =>
+  page.evaluate(() => {
+    const original = window.requestAnimationFrame
+    const callbacks = []
+    window.requestAnimationFrame = (callback) => {
+      callbacks.push(callback)
+      return 0
+    }
+    window.releaseComposerFrames = () => {
+      window.requestAnimationFrame = original
+      delete window.releaseComposerFrames
+      for (const callback of callbacks) callback(performance.now())
+    }
+  })
+const releaseFrames = () => page.evaluate(() => window.releaseComposerFrames?.())
 
 try {
   await page.setViewportSize({ width: 1360, height: 820 })
@@ -77,9 +94,12 @@ try {
   await waitIdle(page)
   assert.equal(await page.evaluate(() => window.clockCalls), initial)
   const reuse = page.locator('.mine').last().getByTitle('Użyj ponownie jako szkicu')
+  await deferFrames()
   await reuse.click()
   assert.equal(await box.inputValue(), 'Szkic\nObserwacja 200')
-  await box.fill('')
+  await box.selectText()
+  await releaseFrames()
+  await box.press('Delete')
   await page.waitForFunction((height) => {
     const el = document.querySelector('.composer textarea')
     return el.value === '' && el.clientHeight === height
@@ -96,6 +116,20 @@ try {
     (height) => document.querySelector('.composer textarea')?.clientHeight === height,
     initialHeight,
   )
+  await deferFrames()
+  await reuse.click()
+  await page.keyboard.press('Control+n')
+  await page.getByRole('tab', { selected: true }).filter({ hasText: 'Obserwatorium' }).waitFor()
+  await box.fill('Szkic drugiej karty')
+  await box.press('Home')
+  await releaseFrames()
+  assert.equal(await box.evaluate((el) => el.selectionStart), 0)
+  assert.equal(await box.inputValue(), 'Szkic drugiej karty')
+  await page.keyboard.press('Control+Shift+Tab')
+  await reuse.waitFor()
+  assert.equal(await box.inputValue(), 'Obserwacja 200')
+  await box.fill('')
+  console.log('PASS immediate draft selection/delete and caret isolation across tabs')
   await page.keyboard.press('Control+f')
   await find.fill('POMIAR')
   await result('1 / 20', 'Pomiar 181')

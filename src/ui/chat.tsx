@@ -170,6 +170,7 @@ export function Chat({
   const { tabId } = s
   const [draft, setDraft] = useState(s.draft)
   const latest = useRef(draft)
+  const pendingCaret = useRef<{ draft: Draft; position: number } | null>(null)
   const revision = useRef(s.draftRevision)
   const { text, model, effort, attachments = [] } = draft
   const [submittedRevision, submit] = useState<number | null>(null)
@@ -303,23 +304,35 @@ export function Chat({
     mounted.current = true
     return () => {
       mounted.current = false
+      pendingCaret.current = null
     }
   }, [])
   useLayoutEffect(() => {
     // A queue edit or explicit reset replaces the draft. Typing echoes never move the caret.
     if (s.draftRevision === revision.current) return
     revision.current = s.draftRevision
+    pendingCaret.current = null
     latest.current = s.draft
     setDraft(s.draft)
     showMenu(null)
   }, [s.draftRevision, s.draft])
-  function update(patch: Partial<Draft>) {
+  useLayoutEffect(() => {
+    // Apply a requested caret with its committed value, before the next input
+    // event. A later animation frame could collapse the user's new selection.
+    const caret = pendingCaret.current
+    pendingCaret.current = null
+    if (!caret || caret.draft !== draft || box.current?.value !== draft.text) return
+    box.current.focus()
+    box.current.setSelectionRange(caret.position, caret.position)
+  }, [draft, box])
+  function update(patch: Partial<Draft>, caret?: number) {
     if (submitting || posting.current || !mounted.current) return
     const prev = latest.current
     const next = { ...prev, ...patch }
     if (!next.text.trim()) next.target = ''
     else if (!prev.text.trim()) next.target = s.active
     latest.current = next
+    pendingCaret.current = caret === undefined ? null : { draft: next, position: caret }
     setDraft(next)
     // Dispatch synchronously, including the last keystroke before switching tabs.
     void api
@@ -342,12 +355,8 @@ export function Chat({
     const { text } = latest.current
     const merged = text.trim() ? text + '\n' + value : value
     if (merged.length > maxText) return report(tr('Treść przekracza limit 100 000 znaków.'))
-    update({ text: merged })
+    update({ text: merged }, merged.length)
     showMenu(null)
-    box.current?.focus()
-    requestAnimationFrame(() => {
-      if (mounted.current) box.current?.setSelectionRange(merged.length, merged.length)
-    })
   }
   function addAttachments(items: Attachment[], replace?: Menu) {
     if (!mounted.current || !items.length) return
@@ -369,13 +378,12 @@ export function Chat({
     const value = latest.current.text
     const inline =
       start !== undefined && end !== undefined && value.slice(start, end) === '@' + replace?.query
-    update({ attachments: next, text: inline ? value.slice(0, start) + value.slice(end) : value })
+    update(
+      { attachments: next, text: inline ? value.slice(0, start) + value.slice(end) : value },
+      inline ? start : undefined,
+    )
     showMenu(null)
-    box.current?.focus()
-    if (inline)
-      requestAnimationFrame(() => {
-        if (mounted.current) box.current?.setSelectionRange(start, start)
-      })
+    if (!inline) box.current?.focus()
   }
   async function importImages(images?: File[]) {
     if (submitting || posting.current || adding.current) return
